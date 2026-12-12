@@ -9,7 +9,7 @@ from backend.app.models.sms import SMSMessage
 from backend.app.models.report import CommunityReport
 from backend.app.models.enums import ReportSource, ReportStatus, SeverityLevel
 from backend.app.schemas.sms import SMSSimulationRequest, SMSMessageOut, SMSParseResult
-from backend.app.sms.parser import parse_sms_report
+from backend.app.nlp.inference import parse_sms_report
 from backend.app.services.audit_service import log_audit_event
 
 router = APIRouter()

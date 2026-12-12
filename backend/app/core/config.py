@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     # Map Style URL
     MAP_STYLE_URL: str = "https://demotiles.maplibre.org/style.json"
 
+    # NLP Configuration
+    # NLP_MODEL_ENABLED: use the learned BanglaBERT NLU model for SMS parsing.
+    # When false — or when the artifacts are missing — the regex parser is used.
+    NLP_MODEL_ENABLED: bool = True
+    NLP_ARTIFACTS_DIR: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
