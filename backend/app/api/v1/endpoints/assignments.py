@@ -102,10 +102,18 @@ def create_assignment(
         ).update({"assignment_id": assignment.id, "status": ReportStatus.IN_PROGRESS}, synchronize_session=False)
     else:
         # Auto link open reports in destination upazila
-        db.query(CommunityReport).filter(
+        # NOTE: SQLAlchemy 2.0 forbids Query.update() after .limit(), so the
+        # candidate ids are selected first and the update runs by primary key.
+        linkable_report_ids = [
+            r.id for r in db.query(CommunityReport.id).filter(
             CommunityReport.upazila.ilike(assignment.destination_upazila),
             CommunityReport.status.in_([ReportStatus.UNVERIFIED, ReportStatus.VERIFIED])
-        ).limit(5).update({"assignment_id": assignment.id, "status": ReportStatus.IN_PROGRESS}, synchronize_session=False)
+            ).limit(5).all()
+        ]
+        if linkable_report_ids:
+            db.query(CommunityReport).filter(
+                CommunityReport.id.in_(linkable_report_ids)
+            ).update({"assignment_id": assignment.id, "status": ReportStatus.IN_PROGRESS}, synchronize_session=False)
 
     db.commit()
     db.refresh(assignment)

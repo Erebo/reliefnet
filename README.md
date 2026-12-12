@@ -508,24 +508,30 @@ ReliefNet exposes a fully documented OpenAPI specification at `/api/v1/docs`.
 | :--- | :--- | :--- | :--- | :--- |
 | **System** | `GET` | `/health` | Kubernetes liveness probe | No |
 | **System** | `GET` | `/ready` | Database readiness check | No |
-| **Auth** | `POST` | `/api/v1/auth/login` | OAuth2 password flow; returns JWT | No |
+| **Auth** | `POST` | `/api/v1/auth/login` | JSON body `{email, password}`; returns JWT | No |
 | **Auth** | `POST` | `/api/v1/auth/register` | Register new user with specific role | Admin |
-| **Overview** | `GET` | `/api/v1/overview/stats` | Live triage metrics & summary KPIs | Yes |
-| **SMS** | `POST` | `/api/v1/sms/inbound` | Telco webhook for citizen distress SMS | No (Webhook) |
+| **Overview** | `GET` | `/api/v1/overview/metrics` | Live triage metrics & summary KPIs | Yes |
+| **Overview** | `GET` | `/api/v1/overview/recent-activity` | Recent audit activity feed | Yes |
+| **SMS** | `POST` | `/api/v1/sms/webhook` | Telco webhook for citizen distress SMS (form-encoded `From`/`Body`) | No (Webhook) |
 | **SMS** | `POST` | `/api/v1/sms/simulate` | Generates synthetic emergency SMS | Operator+ |
 | **Reports** | `GET` | `/api/v1/reports/` | List citizen distress reports with filters | Yes |
 | **Reports** | `POST` | `/api/v1/reports/` | Submit a direct field distress report | Yes |
 | **Geo** | `GET` | `/api/v1/geo/boundaries` | Retrieve administrative boundaries (GeoJSON) | Yes |
-| **Flood** | `GET` | `/api/v1/flood/scenarios` | List active SAR-derived flood scenarios | Yes |
+| **Flood** | `GET` | `/api/v1/flood/simulations` | List active SAR-derived flood scenarios | Yes |
 | **Institutions**| `GET` | `/api/v1/institutions/` | Query verified BANBEIS shelters & anchors | Yes |
-| **Verification**| `POST` | `/api/v1/verification/confirm` | Record ground-truth status verification | Verifier+ |
-| **Gaps** | `GET` | `/api/v1/gaps/analysis` | Execute automated gap & duplication engine | Yes |
+| **Verification**| `GET` | `/api/v1/verification` | List ground-truth verification records | Yes |
+| **Verification**| `POST` | `/api/v1/verification` | Record ground-truth status verification | Verifier+ |
+| **Verification**| `GET` | `/api/v1/verification/signals` | Area need signals & nearby ground-truth anchors | Yes |
+| **Gaps** | `GET` | `/api/v1/gaps` | Execute automated gap & duplication engine | Yes |
 | **Providers** | `GET` | `/api/v1/providers/` | List registered NGOs & inventory | Yes |
 | **Providers** | `POST` | `/api/v1/providers/` | Enlist new humanitarian agency & stock | Operator+ |
 | **Assignments**| `POST` | `/api/v1/assignments/` | Allocate relief convoy to target union | Operator+ |
-| **Assignments**| `PATCH`| `/api/v1/assignments/{id}` | Update assignment status (e.g. IN_TRANSIT) | Provider+ |
+| **Assignments**| `PATCH`| `/api/v1/assignments/{id}/status` | Update assignment status (e.g. IN_TRANSIT) | Provider+ |
 | **Deliveries** | `POST` | `/api/v1/deliveries/` | Confirm delivery & release inventory | Provider+ |
-| **Audit** | `GET` | `/api/v1/audit/log` | Query immutable operational audit log | Admin |
+| **Audit** | `GET` | `/api/v1/audit` | Query immutable operational audit log | Admin |
+
+The full, always-accurate route list is served by the live OpenAPI document at
+`/api/v1/openapi.json` (57 routes across 14 routers).
 
 ---
 

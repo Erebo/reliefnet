@@ -54,6 +54,12 @@ frontend/dist-ssr/
 .DS_Store
 Thumbs.db
 
+# Trained model artifacts (regenerate with scripts/nlp/train.py)
+backend/app/nlp/artifacts/
+
+# Local run logs
+*.log
+
 # Java compiled files
 *.class
 bin/

@@ -512,14 +512,14 @@ export const MapLibreMap: React.FC<MapProps> = ({
     if (!selectedInst) return;
     setSubmittingVerify(true);
     try {
-      await apiClient.post('/verification/records', {
+      // The backend exposes this collection at POST /verification and only
+      // accepts the VerificationCreate fields; anything else is rejected
+      // with a 422 and the verification would be silently dropped.
+      await apiClient.post('/verification', {
         institution_id: selectedInst.id,
-        upazila: activeScenario.affected_upazilas[0],
-        district: activeScenario.district,
         reported_condition: verifyCondition,
-        people_sheltered_est: verifyPeople + verifyChildren,
-        verifier_notes: verifyNotes,
-        contact_phone: selectedInst.phone,
+        status: 'VERIFIED',
+        notes: verifyNotes,
       }).catch(() => {});
     } catch {}
     finally {
