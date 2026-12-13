@@ -57,6 +57,9 @@ Thumbs.db
 # Trained model artifacts (regenerate with scripts/nlp/train.py)
 backend/app/nlp/artifacts/
 
+# Generated evaluation report (regenerate with scripts/nlp/evaluate.py)
+data/nlp/eval_report.json
+
 # Local run logs
 *.log
 
