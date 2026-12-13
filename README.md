@@ -448,20 +448,49 @@ inundation_extents    shelters               inventory
 ### Registered Agent Tools
 
 1. **`get_flood_inundation_extents`**
-   * *Description*: Retrieves Sentinel-1 SAR water polygons, estimated depth, and critical sectors for a district.
+   * *Description*: Retrieves the active flood simulation scenarios for a district, with the affected upazilas, estimated water level and the inundation polygon. The payload states plainly that the source is a *simulation*, not live satellite imagery.
    * *Arguments*: `{"district": "Feni"}`
 2. **`search_nearby_shelters`**
-   * *Description*: Queries verified BANBEIS shelters and cyclone structures near flood coordinates.
+   * *Description*: Queries BANBEIS-anchored shelters and cyclone structures in a district or upazila. Only institutions marked `VERIFIED` are returned — an unverified site is not somewhere to send people.
    * *Arguments*: `{"district": "Feni", "upazila": "Sonagazi"}`
 3. **`check_relief_inventory`**
-   * *Description*: Inspects double-entry stock levels (`AVAILABLE`, `RESERVED`, `DELIVERED`).
+   * *Description*: Inspects the double-entry stock ledger (`available`, `reserved`, `delivered`, and the derived `free` quantity), optionally filtered by category or by the upazilas a provider operates in.
    * *Arguments*: `{"category": "FOOD"}`
 4. **`detect_spatial_gaps`**
-   * *Description*: Runs the analytical gap engine to identify unreached flood sectors and aid duplication.
-   * *Arguments*: `{"district": "Feni"}`
+   * *Description*: Runs the operational gap engine to identify unreached flood sectors, missing ground truth, overdue convoys and aid duplication. Omitting `district` returns the global picture.
+   * *Arguments*: `{"district": "Feni"}` *(optional)*
 5. **`parse_distress_sms`**
-   * *Description*: Passes raw Bangla/English SMS to the deterministic extraction engine.
+   * *Description*: Passes raw Bangla/English/Banglish SMS through the ReliefNet NLU engine, extracting location, needs, severity, household and people counts, and the trapped flag. The response reports whether the learned model or the regex fallback was used, so a regex-derived location can be weighted differently.
    * *Arguments*: `{"sms_body": "Parshuram e 50 family panibondi, khabar nai"}`
+
+### Tool Layer Architecture
+
+The MCP server is **transport only**. Every tool's behaviour lives in `backend/app/mcp/tools.py`, which calls the same service layer the REST API uses. Two consequences matter:
+
+* An agent and the web dashboard observe the **same database** — there is no second copy of the truth to drift out of sync.
+* The tools are **unit-testable** without spawning a process or speaking JSON-RPC over stdio.
+
+Tools never raise. An unknown tool, a bad argument list, or a failing query is reported as a structured `{"status": "ERROR", ...}` payload, so a misbehaving agent receives an actionable message instead of a dead connection. Flood and shelter tools likewise report `NO_SCENARIO` rather than an empty success when a district has no data, so a caller cannot mistake "nothing exists" for "nothing to report".
+
+The server writes **only** JSON-RPC frames to stdout; all logging is routed to stderr, since a client parsing stdout as a JSON stream would otherwise fail on the first log record it encountered.
+
+#### Connecting an MCP Client
+
+The server speaks stdio, so it is registered as a subprocess in the client's config. Run it from the repository root so the backend package is importable:
+
+```json
+{
+  "mcpServers": {
+    "reliefnet": {
+      "command": "python",
+      "args": ["scripts/reliefnet_mcp_server.py"],
+      "cwd": "/absolute/path/to/ReliefNet"
+    }
+  }
+}
+```
+
+The tools read the database directly, so no API server needs to be running for them to work — only the database and, for `parse_distress_sms`, the trained NLU checkpoint. When the model artifacts are absent the SMS tool falls back to the regex parser and reports `"parser": "regex fallback"` in its response.
 
 ---
 
@@ -473,7 +502,7 @@ ReliefNet/
 │   ├── app/
 │   │   ├── main.py                     # ASGI application setup, CORS, lifespan seeding
 │   │   ├── api/v1/
-│   │   │   ├── api.py                  # API router aggregation (14 sub-routers)
+│   │   │   ├── api.py                  # API router aggregation (15 sub-routers)
 │   │   │   └── endpoints/              # Modular endpoint controllers
 │   │   │       ├── auth.py             # JWT OAuth2 authentication & registration
 │   │   │       ├── overview.py         # Real-time pipeline triage & summary stats
@@ -509,6 +538,8 @@ ReliefNet/
 │   │   ├── sms/
 │   │   │   ├── parser.py               # Bilingual regex & numeral parsing
 │   │   │   └── provider.py             # Webhook SMS provider interface
+│   │   ├── mcp/
+│   │   │   └── tools.py                # MCP tool implementations (real service calls)
 │   │   └── geo/
 │   │       └── boundary_loader.py      # Seed loader for GeoJSON boundaries
 │   ├── tests/
