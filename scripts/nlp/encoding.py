@@ -42,6 +42,8 @@ from scripts.nlp.label_space import (
     PEOPLE_SCALE,
     SEVERITY_TO_IDX,
     TOKEN_LABEL_TO_IDX,
+    household_index,
+    people_index,
 )
 
 
@@ -173,14 +175,22 @@ class SmsDataset(Dataset):
             "confidence_labels": torch.tensor(
                 CONFIDENCE_TO_IDX.get(ex.confidence, 0), dtype=torch.long
             ),
-            # Quantities are scaled into [0, 1] by dividing by the maximum
-            # expected count, and scaled back at inference.  Regressing on
-            # raw counts (up to 300) would dominate the loss.
+            # Quantities are classified over the discrete value sets, so
+            # the target is the *index* of the stated count rather than a
+            # scaled number.  A regression would have to land on the exact
+            # integer through a continuous output, which it rarely did.
             "households": torch.tensor(
                 float(ex.households or 0.0) / HOUSEHOLD_SCALE, dtype=torch.float
             ),
             "people": torch.tensor(
                 float(ex.people or 0.0) / PEOPLE_SCALE, dtype=torch.float
+            ),
+            "household_class_labels": torch.tensor(
+                household_index(ex.households) if ex.households else 0,
+                dtype=torch.long,
+            ),
+            "people_class_labels": torch.tensor(
+                people_index(ex.people) if ex.people else 0, dtype=torch.long
             ),
             "has_households": torch.tensor(
                 float(ex.households is not None), dtype=torch.float
@@ -211,6 +221,7 @@ def collate(batch: List[Dict[str, torch.Tensor]], pad_id: int) -> Dict[str, torc
     for key in (
         "needs_labels", "severity_labels", "confidence_labels",
         "households", "people", "has_households", "has_people",
+        "household_class_labels", "people_class_labels",
     ):
         out[key] = torch.stack([item[key] for item in batch])
 

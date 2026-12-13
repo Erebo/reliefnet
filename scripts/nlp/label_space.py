@@ -90,6 +90,53 @@ CONFIDENCE_TO_IDX: Dict[str, int] = {c: i for i, c in enumerate(CONFIDENCE_CLASS
 HOUSEHOLD_SCALE: float = 300.0
 PEOPLE_SCALE: float = 1200.0
 
+# --- household vocabulary ----------------------------------------------------
+# The corpus draws household counts from a fixed, small set of values.  A
+# free regression head has to hit those integers exactly through a
+# continuous output, which it does only by accident — measured exact match
+# on the golden set was 0/16, with predictions landing *near* the target
+# (23 for 20, 16 for 25).
+#
+# Treating the count as a classification over the same discrete set makes
+# the task well posed: the model picks the value the message actually
+# stated, and the mapping back to an integer is exact by construction.
+#
+# The set is shared with the corpus generator so the two cannot drift; if
+# the generator's choices change, this list must change with it.
+HOUSEHOLD_VALUES: List[int] = [
+    3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100, 120, 150, 200, 300,
+]
+HOUSEHOLD_TO_IDX: Dict[int, int] = {v: i for i, v in enumerate(HOUSEHOLD_VALUES)}
+
+# The people count is always households * 4 when both are stated, so it
+# carries no extra information.  The vocabulary is the household set scaled
+# by that ratio.
+PEOPLE_PER_HOUSEHOLD: int = 4
+PEOPLE_VALUES: List[int] = [v * PEOPLE_PER_HOUSEHOLD for v in HOUSEHOLD_VALUES]
+PEOPLE_TO_IDX: Dict[int, int] = {v: i for i, v in enumerate(PEOPLE_VALUES)}
+
+
+def household_index(value: int) -> int:
+    """
+    Map a household count onto its class index.
+
+    Counts outside the vocabulary are snapped to the nearest value, which
+    keeps a stray label from crashing training.  The golden set contains
+    counts the generator never produces, and snapping keeps those usable.
+    """
+    if value in HOUSEHOLD_TO_IDX:
+        return HOUSEHOLD_TO_IDX[value]
+    closest = min(HOUSEHOLD_VALUES, key=lambda v: abs(v - value))
+    return HOUSEHOLD_TO_IDX[closest]
+
+
+def people_index(value: int) -> int:
+    """Map a people count onto its class index, snapping when necessary."""
+    if value in PEOPLE_TO_IDX:
+        return PEOPLE_TO_IDX[value]
+    closest = min(PEOPLE_VALUES, key=lambda v: abs(v - value))
+    return PEOPLE_TO_IDX[closest]
+
 
 def describe() -> None:
     print(f"needs        ({len(NEED_CATEGORIES)}): {NEED_CATEGORIES}")

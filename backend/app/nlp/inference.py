@@ -158,10 +158,20 @@ class SmsNluEngine:
     # -- availability -------------------------------------------------------
     @property
     def available(self) -> bool:
-        """True when the engine can serve inference requests."""
+        """
+        True when the engine can serve inference requests.
+
+        The check actually loads the checkpoint rather than merely testing
+        that the files exist.  A file-existence check is not sufficient:
+        a checkpoint saved by a different model architecture loads as a
+        file but fails to populate the weights, and reporting the engine as
+        available in that state would hide the failure behind the regex
+        fallback.
+        """
         if self._loaded:
             return self._model is not None
-        return self._check_artifacts()
+        self._load()
+        return self._model is not None
 
     @staticmethod
     def _check_artifacts() -> bool:

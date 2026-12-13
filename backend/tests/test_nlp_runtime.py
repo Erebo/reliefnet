@@ -149,3 +149,117 @@ def test_needs_union_does_not_drop_a_request():
     assert parsed["upazila"] == "Parshuram"
     assert "Boat Rescue" in parsed["need_types"]
     assert "Water" in parsed["need_types"]
+
+
+def test_household_vocabulary_is_shared_between_corpus_and_model():
+    """
+    The household vocabulary must be the single source of truth.
+
+    The quantity heads classify over a discrete value set, so a corpus that
+    states a count outside that set would be training the model toward a
+    class it can never predict.
+    """
+    from scripts.nlp.label_space import (
+        HOUSEHOLD_VALUES,
+        PEOPLE_PER_HOUSEHOLD,
+        PEOPLE_VALUES,
+    )
+
+    assert len(HOUSEHOLD_VALUES) > 0
+    assert HOUSEHOLD_VALUES == sorted(HOUSEHOLD_VALUES)
+    assert len(set(HOUSEHOLD_VALUES)) == len(HOUSEHOLD_VALUES)
+
+    # The people vocabulary is the household set scaled by the fixed ratio.
+    assert PEOPLE_VALUES == [v * PEOPLE_PER_HOUSEHOLD for v in HOUSEHOLD_VALUES]
+
+
+def test_household_index_snaps_unknown_counts():
+    """A count outside the vocabulary must snap, not crash."""
+    from scripts.nlp.label_space import (
+        HOUSEHOLD_VALUES,
+        household_index,
+        people_index,
+    )
+
+    for value in (20, 30, 100):
+        assert HOUSEHOLD_VALUES[household_index(value)] == value
+
+    # 35 is not in the vocabulary; it must snap to a real value rather than
+    # raising or returning an out-of-range index.
+    snapped = HOUSEHOLD_VALUES[household_index(35)]
+    assert snapped in HOUSEHOLD_VALUES
+    assert abs(snapped - 35) <= 10
+
+    # people_index must behave the same way.
+    assert people_index(120) >= 0
+
+
+def test_every_corpus_household_count_is_in_the_vocabulary():
+    """No split may state a count the model could not possibly predict."""
+    from scripts.nlp.label_space import HOUSEHOLD_VALUES, PEOPLE_VALUES
+
+    splits = REPO_ROOT / "data" / "nlp" / "splits"
+    vocabulary = set(HOUSEHOLD_VALUES)
+    people_vocabulary = set(PEOPLE_VALUES)
+
+    for split in ("train", "validation", "test", "hard_test"):
+        path = splits / f"{split}.jsonl"
+        if not path.exists():
+            continue
+        for line in path.open(encoding="utf-8"):
+            if not line.strip():
+                continue
+            labels = json.loads(line)["labels"]
+            households = labels.get("households")
+            people = labels.get("people")
+            if households is not None:
+                assert households in vocabulary, (
+                    f"{split} states household count {households}, "
+                    f"which is not in the model's vocabulary"
+                )
+            if people is not None:
+                assert people in people_vocabulary, (
+                    f"{split} states people count {people}, "
+                    f"which is not in the model's vocabulary"
+                )
+
+
+def test_model_metadata_records_the_quantity_vocabulary():
+    """
+    The metadata sidecar must carry the vocabulary the weights were trained on.
+
+    Inference reconstructs the model from this file, so a sidecar missing
+    the vocabulary would decode quantities against the wrong value set.
+    """
+    import json as _json
+
+    meta_path = (
+        REPO_ROOT / "backend" / "app" / "nlp" / "artifacts" / "model_meta.json"
+    )
+    if not meta_path.exists():
+        pytest.skip("no model metadata")
+
+    meta = _json.loads(meta_path.read_text(encoding="utf-8"))
+    if meta.get("reconstructed") and "household_values" not in meta:
+        pytest.skip("metadata predates the classification heads")
+
+    from scripts.nlp.label_space import HOUSEHOLD_VALUES
+
+    assert meta["household_values"] == HOUSEHOLD_VALUES
+    assert meta["quantity_head"] == "classification"
+
+
+def test_household_predictions_are_exact_vocabulary_values():
+    """A predicted count must be a stated value, not an approximation."""
+    engine = _engine()
+    from scripts.nlp.label_space import HOUSEHOLD_VALUES
+
+    prediction = engine.predict(
+        "sonagazi school e 20 poribar panibondi, khabar nai"
+    )
+
+    if prediction.households is not None:
+        assert prediction.households in HOUSEHOLD_VALUES, (
+            f"predicted household count {prediction.households} is not a "
+            f"value the model can be expected to state"
+        )

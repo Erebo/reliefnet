@@ -17,9 +17,11 @@ if str(REPO_ROOT) not in sys.path:
 
 from scripts.nlp.label_space import (  # noqa: E402
     HOUSEHOLD_SCALE,
+    HOUSEHOLD_VALUES,
     LOCATION_NAMES,
     NEED_CATEGORIES,
     PEOPLE_SCALE,
+    PEOPLE_VALUES,
     SEVERITY_CLASSES,
     TOKEN_LABELS,
 )
@@ -42,6 +44,9 @@ def main() -> None:
         "locations": LOCATION_NAMES,
         "household_scale": HOUSEHOLD_SCALE,
         "people_scale": PEOPLE_SCALE,
+        "household_values": HOUSEHOLD_VALUES,
+        "people_values": PEOPLE_VALUES,
+        "quantity_head": "classification",
         "reconstructed": True,
     }
 

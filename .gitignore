@@ -62,6 +62,7 @@ data/nlp/eval_report.json
 
 # Local run logs
 *.log
+*.err
 
 # Java compiled files
 *.class

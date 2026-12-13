@@ -34,9 +34,11 @@ if str(REPO_ROOT) not in sys.path:
 from scripts.nlp.encoding import SmsDataset, collate, load_rows  # noqa: E402
 from scripts.nlp.label_space import (  # noqa: E402
     HOUSEHOLD_SCALE,
+    HOUSEHOLD_VALUES,
     LOCATION_NAMES,
     NEED_CATEGORIES,
     PEOPLE_SCALE,
+    PEOPLE_VALUES,
     SEVERITY_CLASSES,
     TOKEN_LABELS,
 )
@@ -315,6 +317,12 @@ def main() -> None:
             "seconds": epoch_time,
         })
 
+        # Write the history after every epoch, not just at the end.  The
+        # previous run was killed mid-epoch-3 and lost its entire history,
+        # which left no record of what had actually been trained.
+        with open(out_dir / "training_history.json", "w", encoding="utf-8") as fh:
+            json.dump(history, fh, ensure_ascii=False, indent=2)
+
         if val_metrics["total"] < best_val:
             best_val = val_metrics["total"]
             best_epoch = epoch
@@ -332,6 +340,9 @@ def main() -> None:
         "locations": LOCATION_NAMES,
         "household_scale": HOUSEHOLD_SCALE,
         "people_scale": PEOPLE_SCALE,
+        "household_values": HOUSEHOLD_VALUES,
+        "people_values": PEOPLE_VALUES,
+        "quantity_head": "classification",
         "best_epoch": best_epoch,
         "best_val_total": best_val,
         "seed": args.seed,

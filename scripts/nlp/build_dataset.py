@@ -43,6 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.nlp import taxonomy as TX  # noqa: E402
 from scripts.nlp.gazetteer import LocationRecord, get_gazetteer  # noqa: E402
+from scripts.nlp.label_space import HOUSEHOLD_VALUES  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = REPO_ROOT / "data" / "nlp"
@@ -766,9 +767,9 @@ def pick_quantity(rng: random.Random) -> Tuple[Optional[int], Optional[int]]:
     """
     if rng.random() < 0.24:
         return None, None
-    households = rng.choice(
-        [3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100, 120, 150, 200, 300]
-    )
+    # Drawn from the shared household vocabulary so the corpus and the
+    # model's classification head cannot drift apart.
+    households = rng.choice(HOUSEHOLD_VALUES)
     if rng.random() < 0.18:
         return households, households * 4
     return households, None

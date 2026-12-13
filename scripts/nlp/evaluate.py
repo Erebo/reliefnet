@@ -68,6 +68,15 @@ def score_predictions(
 
     hits = {"location": 0, "location_exact": 0, "needs": 0, "severity": 0,
             "severity_exact": 0, "trapped": 0, "households": 0, "people": 0}
+    # Strict exact-match counters for the quantity fields.  The tolerant
+    # "households"/"people" hits above allow a 10% error band, which
+    # flatters a model whose counts are close but wrong; a dispatcher
+    # sizing a convoy needs the number to be right, not nearly right.
+    exact_households = 0
+    exact_people = 0
+    quantity_stated = 0
+    quantity_total = 0
+    abs_errors: List[float] = []
     needs_precision_sum = 0.0
     needs_recall_sum = 0.0
     needs_exact = 0
@@ -117,9 +126,25 @@ def score_predictions(
         else:
             problems.append("trapped")
 
+        # The model renders quantities under the parser contract names
+        # ("households_affected"), while the regex parser and the gold
+        # labels use the short form.  Accept either so both sources are
+        # scored on the same field rather than silently counting a
+        # missing key as "no count stated".
+        resolved = {}
+        for key in ("households", "people"):
+            got = pred.get(key)
+            if got is None:
+                alt = {
+                    "households": "households_affected",
+                    "people": "people_affected",
+                }[key]
+                got = pred.get(alt)
+            resolved[key] = got
+
         for key in ("households", "people"):
             expected = gold.get(key)
-            got = pred.get(key)
+            got = resolved[key]
             if expected is None:
                 # Nothing was stated; predicting nothing is the only correct
                 # behaviour, but we do not penalise a derived estimate here
@@ -128,12 +153,27 @@ def score_predictions(
                 continue
             if got is None:
                 problems.append(key)
+                quantity_total += 1
                 continue
+            quantity_total += 1
+            if got == expected:
+                if key == "households":
+                    exact_households += 1
+                else:
+                    exact_people += 1
+                if key == "households":
+                    abs_errors.append(0.0)
+            else:
+                if key == "households":
+                    abs_errors.append(abs(got - expected))
             tolerance = max(quantity_tolerance, expected * 0.1)
             if abs(got - expected) <= tolerance:
                 hits[key] += 1
             else:
                 problems.append(key)
+
+        if gold.get("households") is not None:
+            quantity_stated += 1
 
         if problems:
             failures.append({
@@ -144,8 +184,8 @@ def score_predictions(
                     "location": pred.get("location"),
                     "needs": sorted(predicted_needs),
                     "severity": predicted_severity,
-                    "households": pred.get("households"),
-                    "people": pred.get("people"),
+                    "households": resolved["households"],
+                    "people": resolved["people"],
                     "is_trapped": pred.get("is_trapped"),
                 },
                 "expected": {
@@ -170,6 +210,17 @@ def score_predictions(
         "trapped": _accuracy(hits["trapped"], n),
         "households": _accuracy(hits["households"], n),
         "people": _accuracy(hits["people"], n),
+        # Strict exact-match rates over the examples that stated a count.
+        "households_exact": (
+            exact_households / quantity_stated if quantity_stated else 0.0
+        ),
+        "people_exact": (
+            exact_people / quantity_stated if quantity_stated else 0.0
+        ),
+        "households_mae": (
+            sum(abs_errors) / len(abs_errors) if abs_errors else 0.0
+        ),
+        "quantity_stated": quantity_stated,
         "failures": failures,
     }
 

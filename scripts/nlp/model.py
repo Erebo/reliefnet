@@ -40,9 +40,11 @@ if str(REPO_ROOT) not in sys.path:
 from scripts.nlp.label_space import (
     CONFIDENCE_CLASSES,
     HOUSEHOLD_SCALE,
+    HOUSEHOLD_VALUES,
     LOCATION_NAMES,
     NEED_CATEGORIES,
     PEOPLE_SCALE,
+    PEOPLE_VALUES,
     SEVERITY_CLASSES,
     TOKEN_LABELS,
 )
@@ -57,6 +59,8 @@ class NLUOutputs:
     severity_logits: torch.Tensor     # (B, n_severity)
     households: torch.Tensor          # (B,)
     people: torch.Tensor              # (B,)
+    households_logits: torch.Tensor   # (B, n_household_values)
+    people_logits: torch.Tensor       # (B, n_people_values)
     confidence_logits: torch.Tensor   # (B, n_confidence)
 
 
@@ -84,6 +88,16 @@ class MultiTaskSmsModel(nn.Module):
         self.confidence_head = nn.Linear(pooled_size, n_confidence)
         self.households_head = nn.Linear(pooled_size, 1)
         self.people_head = nn.Linear(pooled_size, 1)
+
+        # The quantity heads are classifiers over the discrete value sets
+        # rather than free regressions.  A regression has to land on the
+        # exact integer the message stated, which it does only by accident;
+        # a classifier picks the stated value, so the mapping back to an
+        # integer is exact by construction.
+        self.households_class_head = nn.Linear(
+            pooled_size, len(HOUSEHOLD_VALUES)
+        )
+        self.people_class_head = nn.Linear(pooled_size, len(PEOPLE_VALUES))
 
         self.dropout = nn.Dropout(dropout)
 
@@ -151,6 +165,8 @@ class MultiTaskSmsModel(nn.Module):
         confidence_logits = self.dropout(self.confidence_head(pooled))
         households = self.households_head(pooled).squeeze(-1)
         people = self.people_head(pooled).squeeze(-1)
+        households_logits = self.households_class_head(pooled)
+        people_logits = self.people_class_head(pooled)
 
         return NLUOutputs(
             token_logits=token_logits,
@@ -158,6 +174,8 @@ class MultiTaskSmsModel(nn.Module):
             severity_logits=severity_logits,
             households=households,
             people=people,
+            households_logits=households_logits,
+            people_logits=people_logits,
             confidence_logits=confidence_logits,
         )
 
@@ -172,6 +190,31 @@ class MultiTaskSmsModel(nn.Module):
             torch.clamp(people * PEOPLE_SCALE, min=0.0).round().long(),
         )
 
+    @staticmethod
+    def predict_quantities_from_logits(
+        households_logits: torch.Tensor, people_logits: torch.Tensor
+    ):
+        """
+        Map quantity class logits onto the discrete value sets.
+
+        The argmax index is looked up in the shared vocabulary, so a
+        prediction is always exactly one of the stated values rather than
+        an approximation of it.
+        """
+        hh_idx = households_logits.argmax(dim=-1)
+        ppl_idx = people_logits.argmax(dim=-1)
+        households = torch.tensor(
+            [HOUSEHOLD_VALUES[int(i)] for i in hh_idx],
+            dtype=torch.long,
+            device=households_logits.device,
+        )
+        people = torch.tensor(
+            [PEOPLE_VALUES[int(i)] for i in ppl_idx],
+            dtype=torch.long,
+            device=people_logits.device,
+        )
+        return households, people
+
     @torch.no_grad()
     def predict(self, input_ids: torch.Tensor, attention_mask: torch.Tensor):
         """Run inference and return probability distributions and counts."""
@@ -182,7 +225,9 @@ class MultiTaskSmsModel(nn.Module):
         finally:
             if was_training:
                 self.train()
-        households, people = self.predict_quantities(out.households, out.people)
+        households, people = self.predict_quantities_from_logits(
+            out.households_logits, out.people_logits
+        )
         return {
             "token_logits": out.token_logits,
             "needs_probs": torch.softmax(out.needs_logits, dim=-1),
@@ -190,6 +235,8 @@ class MultiTaskSmsModel(nn.Module):
             "confidence_probs": torch.softmax(out.confidence_logits, dim=-1),
             "households": households,
             "people": people,
+            "households_probs": torch.softmax(out.households_logits, dim=-1),
+            "people_probs": torch.softmax(out.people_logits, dim=-1),
         }
 
 
@@ -233,17 +280,23 @@ def compute_loss(
         outputs.confidence_logits, batch["confidence_labels"]
     )
 
+    # The quantity heads are classifiers over the discrete value sets, so
+    # their loss is a cross-entropy against the index of the stated count.
+    # Examples where no count was stated are masked out entirely rather
+    # than being trained towards a zero class.
     hh_mask = batch["has_households"].float()
-    hh_loss = (
-        F.smooth_l1_loss(outputs.households, batch["households"], beta=1.0)
-        * hh_mask
-    ).sum() / hh_mask.sum().clamp(min=1.0)
+    hh_targets = batch["household_class_labels"].long()
+    hh_per_example = F.cross_entropy(
+        outputs.households_logits, hh_targets, reduction="none"
+    )
+    hh_loss = (hh_per_example * hh_mask).sum() / hh_mask.sum().clamp(min=1.0)
 
     ppl_mask = batch["has_people"].float()
-    ppl_loss = (
-        F.smooth_l1_loss(outputs.people, batch["people"], beta=1.0)
-        * ppl_mask
-    ).sum() / ppl_mask.sum().clamp(min=1.0)
+    ppl_targets = batch["people_class_labels"].long()
+    ppl_per_example = F.cross_entropy(
+        outputs.people_logits, ppl_targets, reduction="none"
+    )
+    ppl_loss = (ppl_per_example * ppl_mask).sum() / ppl_mask.sum().clamp(min=1.0)
 
     total = (
         location_weight * token_loss
