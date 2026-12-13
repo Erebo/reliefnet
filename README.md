@@ -297,6 +297,52 @@ flowchart TD
 
 ---
 
+### Product Intelligence Layer
+
+Beyond the rule-based gap engine, ReliefNet runs a set of explainable decision-support services that turn raw reports into an actionable dispatch plan. Every score is **transparent**: the contributing signals are returned alongside the total, so an operator can see *why* something was escalated rather than being asked to trust a black box.
+
+| Capability | Service | Endpoint |
+|---|---|---|
+| **Auto-triage & priority scoring** | `triage_service.py` | `GET /api/v1/intelligence/triage` |
+| **Resource & provider recommendation** | `recommendation_service.py` | `GET /api/v1/intelligence/recommendations` |
+| **Cross-report duplicate detection** | `duplicate_service.py` | `GET /api/v1/intelligence/duplicates` |
+| **Demand-vs-capacity forecasting** | `forecast_service.py` | `GET /api/v1/intelligence/forecast` |
+| **Combined dashboard payload** | — | `GET /api/v1/intelligence/dashboard` |
+
+**Auto-triage scoring** combines five independent signals into a 0–100 score: severity (30), trapped population (25), people affected (20), life-safety needs (15), and location confidence (10). Reports already being handled are damped by workflow status, so an in-progress case cannot keep climbing the queue.
+
+**Resource recommendation** matches a sector's outstanding need against the inventory providers actually hold. Two rules keep it honest: only *unreserved* stock is offered (the double-entry ledger is respected, so two squads are never recommended to the same sector on the strength of the same crates), and providers who do not list the target upazila are ranked below those who do.
+
+**Duplicate detection** combines four signals — spatial proximity within 300 m, token overlap on the report body, shared named locality, and arrival time. Time acts as a *gate* rather than a mere discount: a report that arrived well outside the duplicate window is treated as an escalation of the same place, not a second sighting of it. Matched pairs are then clustered so a dispatcher sees one incident rather than three reports.
+
+**Demand-vs-capacity forecasting** is deliberately arithmetic, not a statistical model. Demand comes from open reports; capacity comes from unreserved stock across verified, available providers. The output is the number an operator actually needs: how much the fleet is *short* in each sector.
+
+All four surfaces are rendered together on the **Overview page** in the Intelligence & Gap Dashboard, driven by a single `/intelligence/dashboard` request.
+
+```mermaid
+flowchart TD
+    REP["Community Reports"] --> TRI["Triage Scoring<br/>severity · trapped · people · needs · confidence"]
+    REP --> DUP["Duplicate Detection<br/>spatial · text · place · time"]
+    REP --> FC["Demand Forecast<br/>open reports vs unreserved stock"]
+    INV["Provider Inventory"] --> REC["Resource Recommendation<br/>ledger-aware · area-weighted"]
+    INV --> FC
+
+    TRI --> DASH["Intelligence Dashboard<br/>GET /intelligence/dashboard"]
+    DUP --> DASH
+    REC --> DASH
+    FC --> DASH
+    GAPS["Operational Gap Engine"] --> DASH
+
+    DASH --> UI["Overview Page<br/>gap alerts · triage queue · clusters · forecast"]
+
+    style REP fill:#e0e7ff,stroke:#6366f1,color:#3730a3
+    style INV fill:#fef3c7,stroke:#f59e0b,color:#92400e
+    style DASH fill:#e0e7ff,stroke:#6366f1,stroke-width:2px,color:#3730a3
+    style UI fill:#dcfce7,stroke:#22c55e,color:#166534
+```
+
+---
+
 ### Double-Entry Inventory Accounting Model
 
 To eliminate the "phantom inventory" and duplicate distribution rampant in paper-based relief operations, ReliefNet enforces a strict state machine across all relief supplies:
@@ -441,6 +487,7 @@ ReliefNet/
 │   │   │       ├── assignments.py      # Relief convoy assignment management
 │   │   │       ├── deliveries.py       # Delivery confirmation & receipt logging
 │   │   │       ├── gaps.py             # Automated gap & duplication analytics
+│   │   │       ├── intelligence.py     # Triage, recommendations, duplicates, forecast
 │   │   │       ├── audit.py            # Immutable system audit log queries
 │   │   │       └── health.py           # Health & readiness probes
 │   │   ├── core/
@@ -454,6 +501,10 @@ ReliefNet/
 │   │   ├── schemas/                    # Pydantic v2 validation contracts
 │   │   ├── services/
 │   │   │   ├── gap_service.py          # Spatial gap & duplication intelligence
+│   │   │   ├── triage_service.py       # Auto-triage & priority scoring
+│   │   │   ├── recommendation_service.py # Resource & provider matching
+│   │   │   ├── duplicate_service.py    # Cross-report similarity detection
+│   │   │   ├── forecast_service.py     # Demand-vs-capacity forecasting
 │   │   │   └── audit_service.py        # Immutable audit logging service
 │   │   ├── sms/
 │   │   │   ├── parser.py               # Bilingual regex & numeral parsing
@@ -523,6 +574,11 @@ ReliefNet exposes a fully documented OpenAPI specification at `/api/v1/docs`.
 | **Verification**| `POST` | `/api/v1/verification` | Record ground-truth status verification | Verifier+ |
 | **Verification**| `GET` | `/api/v1/verification/signals` | Area need signals & nearby ground-truth anchors | Yes |
 | **Gaps** | `GET` | `/api/v1/gaps` | Execute automated gap & duplication engine | Yes |
+| **Triage** | `GET` | `/api/v1/intelligence/triage` | Auto-triage queue with explainable priority scores | Yes |
+| **Triage** | `GET` | `/api/v1/intelligence/recommendations` | Recommended providers & coverage for a sector | Yes |
+| **Triage** | `GET` | `/api/v1/intelligence/duplicates` | Cross-report duplicate & similarity detection | Yes |
+| **Triage** | `GET` | `/api/v1/intelligence/forecast` | Demand-vs-capacity forecast per sector | Yes |
+| **Triage** | `GET` | `/api/v1/intelligence/dashboard` | Combined intelligence payload for the Overview dashboard | Yes |
 | **Providers** | `GET` | `/api/v1/providers/` | List registered NGOs & inventory | Yes |
 | **Providers** | `POST` | `/api/v1/providers/` | Enlist new humanitarian agency & stock | Operator+ |
 | **Assignments**| `POST` | `/api/v1/assignments/` | Allocate relief convoy to target union | Operator+ |

@@ -12,6 +12,7 @@ from backend.app.api.v1.endpoints import (
     assignments,
     deliveries,
     gaps,
+    intelligence,
     audit,
     overview
 )
@@ -30,5 +31,6 @@ api_router.include_router(verification.router, prefix="/verification", tags=["Gr
 api_router.include_router(assignments.router, prefix="/assignments", tags=["Relief Assignments"])
 api_router.include_router(deliveries.router, prefix="/deliveries", tags=["Relief Deliveries"])
 api_router.include_router(gaps.router, prefix="/gaps", tags=["Gap & Duplication Intelligence"])
+api_router.include_router(intelligence.router, prefix="/intelligence", tags=["Triage, Recommendations & Forecasting"])
 api_router.include_router(audit.router, prefix="/audit", tags=["Audit Log"])
 api_router.include_router(overview.router, prefix="/overview", tags=["Command Overview"])

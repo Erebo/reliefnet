@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import { useScenario } from '../context/ScenarioContext';
+import { IntelligenceDashboardPanel } from '../features/intelligence/IntelligenceDashboardPanel';
 
 // ─── Flood Scenarios ──────────────────────────────────────────────────────────
 const FLOOD_SCENARIOS = [
@@ -371,6 +372,9 @@ export const OverviewPage: React.FC = () => {
           </div>
         ))}
       </div>
+
+      {/* ── Intelligence & Gap Dashboard (live API) ─────────────────── */}
+      <IntelligenceDashboardPanel />
 
       {/* ── STEP 1: SMS Inbox (With Location Feature) ───────────────── */}
       <section className="space-y-3">
