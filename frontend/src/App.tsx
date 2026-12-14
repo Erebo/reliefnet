@@ -11,6 +11,7 @@ import { MapPage } from './pages/MapPage';
 import { OperationsPage } from './pages/OperationsPage';
 import { LoginPage } from './pages/LoginPage';
 import { AboutPage } from './pages/AboutPage';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -50,18 +51,20 @@ export const App: React.FC = () => {
         <ScenarioProvider>
           <MapStateProvider>
             <BrowserRouter>
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
+              <ErrorBoundary label="ReliefNet">
+                <Routes>
+                  <Route path="/login" element={<LoginPage />} />
 
-                <Route path="/" element={<AppLayout />}>
-                  <Route index element={<RootRedirect />} />
-                  <Route path="overview" element={<ProtectedRoute><OverviewPage /></ProtectedRoute>} />
-                  <Route path="map" element={<ProtectedRoute><MapPage /></ProtectedRoute>} />
-                  <Route path="operations" element={<ProtectedRoute><OperationsPage /></ProtectedRoute>} />
-                  <Route path="about" element={<ProtectedRoute><AboutPage /></ProtectedRoute>} />
-                  <Route path="*" element={<RootRedirect />} />
-                </Route>
-              </Routes>
+                  <Route path="/" element={<AppLayout />}>
+                    <Route index element={<RootRedirect />} />
+                    <Route path="overview" element={<ProtectedRoute><OverviewPage /></ProtectedRoute>} />
+                    <Route path="map" element={<ProtectedRoute><MapPage /></ProtectedRoute>} />
+                    <Route path="operations" element={<ProtectedRoute><OperationsPage /></ProtectedRoute>} />
+                    <Route path="about" element={<ProtectedRoute><AboutPage /></ProtectedRoute>} />
+                    <Route path="*" element={<RootRedirect />} />
+                  </Route>
+                </Routes>
+              </ErrorBoundary>
             </BrowserRouter>
           </MapStateProvider>
         </ScenarioProvider>

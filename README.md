@@ -678,6 +678,34 @@ npm run dev
 ```
 *Access the Web Application at:* `http://localhost:5173`
 
+### 4. Production Frontend Build
+
+```bash
+cd frontend
+npm run build          # tsc && vite build -> frontend/dist
+```
+
+The built app calls the backend through `VITE_API_BASE_URL`, falling back to
+the relative path `/api/v1`:
+
+```bash
+# frontend/.env.production
+VITE_API_BASE_URL=https://your-backend-host/api/v1
+```
+
+**How the API is routed depends on the host:**
+
+| Host | Mechanism | Notes |
+| :--- | :--- | :--- |
+| Docker Compose | `frontend/nginx.conf` proxies `/api/` to `backend:8000/api/` | Works out of the box. |
+| Vercel | `frontend/vercel.json` rewrites every non-`/api` path to `/index.html` | `/api` is excluded from the rewrite so it can reach the backend. |
+| Static host | Set `VITE_API_BASE_URL` to the absolute backend URL | The host must allow CORS from the frontend origin. |
+
+> **Note:** the Vercel rewrite must never swallow `/api`. If it does, the host
+> answers API calls with `200 OK` and the SPA shell; the client detects the
+> `text/html` response and surfaces an explicit error instead of failing
+> silently.
+
 ---
 
 ## Verification & Test Automation

@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 
 import { intelligenceApi } from '../../api/intelligenceApi';
+import { normaliseDashboard } from './dashboardShape';
 import type {
   DuplicateReport,
   ForecastSummary,
@@ -58,6 +59,12 @@ const GAP_SEVERITY_STYLE: Record<string, string> = {
   LOW: 'bg-slate-50 text-slate-600 border-slate-200',
 };
 
+/**
+ * The dashboard payload drives several `.length` and `.map()` calls below.
+ * A missing or non-array field would throw during render and blank the
+ * whole page, so normalise the response into a shape that is safe to read.
+ */
+
 type SectionStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 export const IntelligenceDashboardPanel: React.FC = () => {
@@ -77,13 +84,13 @@ export const IntelligenceDashboardPanel: React.FC = () => {
         selectedUpazila || undefined,
         10,
       );
-      setData(response.data);
+      setData(normaliseDashboard(response.data));
       setStatus('ready');
     } catch (err: any) {
       setError(
         err?.response?.data?.detail ||
-        err?.message ||
-        'Could not reach the intelligence API',
+          err?.message ||
+          'Could not reach the intelligence API',
       );
       setStatus('error');
     }
