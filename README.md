@@ -689,7 +689,7 @@ The built app calls the backend through `VITE_API_BASE_URL`, falling back to
 the relative path `/api/v1`:
 
 ```bash
-# frontend/.env.production
+# frontend/.env.production   (see frontend/.env.production.example)
 VITE_API_BASE_URL=https://your-backend-host/api/v1
 ```
 
@@ -705,6 +705,11 @@ VITE_API_BASE_URL=https://your-backend-host/api/v1
 > answers API calls with `200 OK` and the SPA shell; the client detects the
 > `text/html` response and surfaces an explicit error instead of failing
 > silently.
+
+> **Important:** on a static host the relative `/api/v1` fallback resolves to
+> the frontend's own domain, so every API call returns `404` and the
+> intelligence dashboard reports "Intelligence unavailable". Set an absolute
+> `VITE_API_BASE_URL` and rebuild.
 
 ---
 

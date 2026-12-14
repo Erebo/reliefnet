@@ -39,6 +39,16 @@ apiClient.interceptors.response.use(
       localStorage.removeItem('reliefnet_token');
       localStorage.removeItem('reliefnet_user');
     }
+
+    // A 404 means the request reached a host that has no such route — the
+    // API base URL is pointing somewhere the backend is not deployed.
+    if (error.response?.status === 404) {
+      const base = apiClient.defaults.baseURL;
+      error.message =
+        `No API route at "${base}" (404). The backend is not reachable at that ` +
+        'address — set VITE_API_BASE_URL to the deployed backend URL.';
+    }
+
     return Promise.reject(error);
   }
 );

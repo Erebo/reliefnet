@@ -8,8 +8,7 @@ import {
 } from 'lucide-react';
 
 import { useScenario } from '../context/ScenarioContext';
-import { IntelligenceDashboardPanel } from '../features/intelligence/IntelligenceDashboardPanel';
-import { ErrorBoundary } from '../components/ui/ErrorBoundary';
+import { IntelligenceDrawer } from '../features/intelligence/IntelligenceDashboardPanel';
 
 // ─── Flood Scenarios ──────────────────────────────────────────────────────────
 const FLOOD_SCENARIOS = [
@@ -374,10 +373,8 @@ export const OverviewPage: React.FC = () => {
         ))}
       </div>
 
-      {/* ── Intelligence & Gap Dashboard (live API) ─────────────────── */}
-      <ErrorBoundary label="Intelligence dashboard">
-        <IntelligenceDashboardPanel />
-      </ErrorBoundary>
+      {/* ── Intelligence & Gap Dashboard (live API, opens in a side drawer) ── */}
+      <IntelligenceDrawer />
 
       {/* ── STEP 1: SMS Inbox (With Location Feature) ───────────────── */}
       <section className="space-y-3">
