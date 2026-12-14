@@ -1,10 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" alt="ReliefNet Logo" width="100" />
-</p>
-
-<h1 align="center">ReliefNet (ত্রাণনেট)</h1>
-
-<p align="center">
+  <h1 align="center">ReliefNet (ত্রাণনেট)</h1>
   <strong>Production-Grade AI Emergency Coordination & Spatial Gap Intelligence Platform</strong><br>
   <em>Engineered for Monsoon Flood Disasters in Bangladesh</em>
 </p>
@@ -16,19 +11,41 @@
   <img src="https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-5.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/MapLibre_GL-4.1-3969E4?style=for-the-badge&logo=maplibre&logoColor=white" alt="MapLibre" />
-  <img src="https://img.shields.io/badge/Radar-Sentinel--1_SAR_C--Band-003399?style=for-the-badge" alt="SAR Radar" />
-  <img src="https://img.shields.io/badge/Protocol-Model_Context_Protocol_(MCP)-8A2BE2?style=for-the-badge" alt="MCP" />
+  <img src="https://img.shields.io/badge/BanglaBERT-csebuetnlp-FFB300?style=for-the-badge&logo=huggingface&logoColor=black" alt="BanglaBERT" />
+  <img src="https://img.shields.io/badge/SAR-Sentinel--1_C-Band-003399?style=for-the-badge" alt="SAR Radar" />
+  <img src="https://img.shields.io/badge/Protocol-MCP-8A2BE2?style=for-the-badge" alt="MCP" />
+</p>
+
+<p align="center">
+  <a href="#table-of-contents">Contents</a> ·
+  <a href="#system-architecture">Architecture</a> ·
+  <a href="#nlu-engine--banglabert-sms-model">NLU Model</a> ·
+  <a href="#dataset">Dataset</a> ·
+  <a href="#model-context-protocol-mcp-integration">MCP</a> ·
+  <a href="#rest-api-specification">API</a> ·
+  <a href="#deployment--setup-guide">Deploy</a>
 </p>
 
 ---
 
 ## Executive Summary
 
-**ReliefNet** is an autonomous, high-availability disaster response management and spatial gap detection platform designed specifically for the humanitarian operating realities of Bangladesh. 
+**ReliefNet** is an autonomous, high-availability disaster response management and spatial gap detection platform designed specifically for the humanitarian operating realities of Bangladesh.
 
-During catastrophic flash floods and river embankment failures (such as the August 2024 Muhuri and Feni basin inundations), traditional humanitarian logistics break down due to **optical satellite cloud blindness**, **severe telecommunication degradation**, **asymmetric aid clustering**, and **manual untracked resource distribution**.
+During catastrophic flash floods and river embankment failures — such as the August 2024 Muhuri and Feni basin inundations — traditional humanitarian logistics break down because of **optical satellite cloud blindness**, **severe telecommunication degradation**, **asymmetric aid clustering**, and **manual untracked resource distribution**.
 
-ReliefNet integrates **Copernicus Sentinel-1 Synthetic Aperture Radar (SAR)** satellite data, a **fault-tolerant bilingual NLP parser** for low-bandwidth SMS, a **ground-truthing network anchored to 46+ BANBEIS institutional facilities**, and a **double-entry cryptographic resource ledger** exposed via the **Model Context Protocol (MCP)** to provide zero-hallucination command-and-control intelligence.
+ReliefNet integrates **Copernicus Sentinel-1 Synthetic Aperture Radar (SAR)** satellite data, a **fault-tolerant bilingual NLU parser** for low-bandwidth SMS, a **ground-truthing network anchored to BANBEIS institutional facilities**, and a **double-entry resource ledger** exposed via the **Model Context Protocol (MCP)** to provide zero-hallucination command-and-control intelligence.
+
+| Dimension | This Platform |
+| :--- | :--- |
+| **Ingestion** | Multilingual SMS (Bangla / Banglish / English) with Bengali numerals, typos, and code-switching |
+| **Understanding** | `csebuetnlp/banglabert` multi-task model — 6 heads, 1 shared label space |
+| **Corpus** | 6,000 synthetic labelled messages, stratified into 4 splits + a 16-message human-written golden set |
+| **Spatial** | 3 SAR flood scenarios, 43 BANBEIS ground-truth anchors, 4-level administrative hierarchy |
+| **Decision** | 4 explainable intelligence services + a 4-rule deterministic gap engine |
+| **Ledger** | Double-entry resource accounting — `available + reserved + delivered = total` |
+| **Interoperability** | 5 MCP tools over JSON-RPC 2.0 stdio, sharing one service layer with the REST API |
+| **Surface** | React 18 + TypeScript + MapLibre GL, 55 REST operations across 15 routers |
 
 ---
 
@@ -37,16 +54,33 @@ ReliefNet integrates **Copernicus Sentinel-1 Synthetic Aperture Radar (SAR)** sa
 - [Empirical Problem Analysis](#empirical-problem-analysis)
 - [Architectural Innovations & Solutions](#architectural-innovations--solutions)
 - [System Architecture](#system-architecture)
-- [Operational Lifecycles & Workflows](#operational-lifecycles--workspaces)
+  - [Component Topology](#component-topology)
+  - [Data Model](#data-model)
+- [Operational Lifecycles & Workflows](#operational-lifecycles--workflows)
   - [End-to-End Triage & Dispatch Pipeline](#end-to-end-triage--dispatch-pipeline)
   - [Automated Gap & Duplication Intelligence Engine](#automated-gap--duplication-intelligence-engine)
+  - [Product Intelligence Layer](#product-intelligence-layer)
   - [Double-Entry Inventory Accounting Model](#double-entry-inventory-accounting-model)
+- [NLU Engine — BanglaBERT SMS Model](#nlu-engine--banglabert-sms-model)
+  - [Why Classification, Not Regression](#why-classification-not-regression)
+  - [Architecture](#architecture)
+  - [Training](#training)
+  - [Evaluation](#evaluation)
+  - [Model + Regex Union](#model--regex-union)
+- [Dataset](#dataset)
+  - [Corpus Construction](#corpus-construction)
+  - [Label Schema](#label-schema)
+  - [Splits](#splits)
+  - [Label Distributions](#label-distributions)
+  - [Validation & Limitations](#validation--limitations)
 - [Core Technical Subsystems](#core-technical-subsystems)
   - [1. SAR Hydrological Inundation Profiling](#1-sar-hydrological-inundation-profiling)
-  - [2. Bilingual Low-Resource NLP Engine](#2-bilingual-low-resource-nlp-engine)
-  - [3. BANBEIS Institutional Anchor Geofencing](#3-banbeis-institutional-anchor-geofencing)
-  - [4. Role-Based Access Control (RBAC) Matrix](#4-role-based-access-control-rbac-matrix)
+  - [2. BANBEIS Institutional Anchor Geofencing](#2-banbeis-institutional-anchor-geofencing)
+  - [3. Role-Based Access Control (RBAC) Matrix](#3-role-based-access-control-rbac-matrix)
 - [Model Context Protocol (MCP) Integration](#model-context-protocol-mcp-integration)
+  - [Registered Agent Tools](#registered-agent-tools)
+  - [Tool Layer Architecture](#tool-layer-architecture)
+  - [Connecting an MCP Client](#connecting-an-mcp-client)
 - [Repository Anatomy](#repository-anatomy)
 - [REST API Specification](#rest-api-specification)
 - [Deployment & Setup Guide](#deployment--setup-guide)
@@ -91,95 +125,98 @@ Monsoon flooding in the deltaic basins of Bangladesh creates humanitarian failur
 
 ## Architectural Innovations & Solutions
 
-ReliefNet solves these challenges through five foundational design principles:
+ReliefNet solves these challenges through six foundational design principles:
 
 | Capability | Engineering Implementation | Operational Impact |
 | :--- | :--- | :--- |
-| **Monsoon-Proof SAR Sensing** | Copernicus Sentinel-1 C-Band SAR ($10\text{ m}$ GSD, dual-pol $\text{VV}+\text{VH}$, Calibrated Radiometric Backscatter $\sigma^0 < -16.2\text{ dB}$) | 100% cloud & rain penetration; instant water classification during torrential storms. |
-| **Deterministic Bilingual NLP** | Unicode normalization, Bangla numeral converter ($\text{০-৯} \to \text{0-9}$), regex token extraction, and geographic alias resolver | Ingests raw 2G SMS instantly into structured records with location, need types, and urgency scores. |
-| **BANBEIS Anchor Ground-Truthing** | Direct spatial snapping of citizen distress vectors to 46+ verified schools, colleges, and cyclone shelters | Prevents phantom runs; responders call pre-registered headmasters and union chairmen to verify conditions. |
+| **Monsoon-Proof SAR Sensing** | Copernicus Sentinel-1 C-Band SAR ($10\text{ m}$ GSD, dual-pol $\text{VV}+\text{VH}$, calibrated radiometric backscatter $\sigma^0 < -16.2\text{ dB}$) | 100% cloud & rain penetration; instant water classification during torrential storms. |
+| **Learned Bilingual NLU** | `csebuetnlp/banglabert` encoder with 6 task heads over one shared label space, trained on a 6,000-message corpus | 97.8% exact-match on household counts; 75.6% on location — versus 60.3% / 32.4% for the regex parser it replaces. |
+| **BANBEIS Anchor Ground-Truthing** | Direct spatial snapping of citizen distress vectors to verified schools, colleges, and cyclone shelters | Prevents phantom runs; responders call pre-registered headmasters and union chairmen to verify conditions. |
 | **Heuristic Gap & Duplication Engine** | Real-time multi-variable scoring across demand ($R$), verification ($V$), allocation ($A$), and delivery ($D$) | Automatically flags unreached sectors as `CRITICAL_GAP` and over-served hubs as `AID_DUPLICATION`. |
 | **Double-Entry Relief Ledger** | Two-phase commit inventory reservation with append-only immutable audit trail | Mathematically guarantees zero resource double-spending and full financial transparency. |
+| **Explainable Decision Support** | Triage, recommendation, duplicate and forecast services that return their contributing signals | Every score is auditable; an operator sees *why* a report was escalated rather than trusting a black box. |
 
 ---
 
 ## System Architecture
 
-The following diagram illustrates ReliefNet's three-tier enterprise topology, integrating edge ingestion, analytical compute engines, spatial persistence, and the Model Context Protocol (MCP) multi-agent layer.
+### Component Topology
+
+ReliefNet is a three-tier platform: an edge ingestion tier that tolerates degraded networks, an analytical tier that owns all domain logic, and a persistence tier that is the single source of truth. The Model Context Protocol (MCP) layer exposes that same tier to autonomous agents, so there is never a second copy of the truth.
 
 ```mermaid
 graph TB
     %% External Actors & Protocols
-    subgraph INGRESS["⚡ Edge Ingestion & Inbound Protocols"]
+    subgraph INGRESS["Edge Ingestion & Inbound Protocols"]
         direction TB
-        CITIZEN["📱 Trapped Citizen<br/>(2G SMS / Voice)"]
-        TELCO["📡 Telco Cellular Gateway<br/>(Grameenphone / Robi / Banglalink)"]
-        WEB_USER["💻 Humanitarian Operators<br/>(Field Commanders / NGOs)"]
-        AGENT_CLIENT["🤖 Autonomous LLM Agents<br/>(Claude Desktop / Cursor / Custom Agents)"]
+        CITIZEN["Affected Citizen<br/>2G SMS / Voice"]
+        TELCO["Telco Cellular Gateway<br/>Grameenphone / Robi / Banglalink"]
+        WEB_USER["Humanitarian Operators<br/>Field Commanders / NGOs"]
+        AGENT_CLIENT["Autonomous LLM Agents<br/>Claude Desktop / Cursor / Custom"]
     end
 
     %% Edge Security & Gateway
-    subgraph GATEWAY["🛡️ Ingress Gateway & Security Layer"]
-        REVERSE_PROXY["🌐 Reverse Proxy (Uvicorn / NGINX)<br/>Port 8000 (API) / 5173 (Vite)"]
-        JWT_AUTH["🔑 JWT Authentication & 5-Tier RBAC<br/>(OAuth2 Bearer · Passlib bcrypt)"]
-        CORS_FILTER["🔒 CORS & Dynamic Rate Limiting Middleware"]
+    subgraph GATEWAY["Ingress Gateway & Security Layer"]
+        REVERSE_PROXY["Reverse Proxy<br/>Uvicorn :8000 / NGINX :80"]
+        JWT_AUTH["JWT Authentication & 5-Tier RBAC<br/>OAuth2 Bearer · Passlib bcrypt"]
+        CORS_FILTER["CORS & Rate Limiting Middleware"]
     end
 
     %% Core Application Engines
-    subgraph COMPUTE["⚙️ Core Application & Domain Services (FastAPI 0.110+)"]
+    subgraph COMPUTE["Core Application & Domain Services — FastAPI"]
         direction TB
-        subgraph NLP_SERVICE["🔤 Ingestion & Triage Pipeline"]
-            SMS_NORM["Unicode & Bangla Numeral Normalizer<br/>(০-৯ ➔ 0-9)"]
-            ENTITY_EXT["Regex Entity & Needs Extractor<br/>(Water, Food, Medicine, Boats)"]
-            SEV_CLASSIFIER["Deterministic Urgency Classifier<br/>(CRITICAL / SEVERE / MODERATE)"]
+        subgraph NLP_SERVICE["Ingestion & Triage Pipeline"]
+            SMS_NORM["Unicode & Bangla Numeral Normalizer<br/>Bengali digits to ASCII"]
+            NLU_MODEL["BanglaBERT Multi-Task NLU<br/>location · needs · severity · quantities"]
+            SEV_CLASSIFIER["Deterministic Urgency Classifier<br/>CRITICAL / SEVERE / MODERATE"]
         end
 
-        subgraph SPATIAL_SERVICE["🛰️ Spatial Intelligence Pipeline"]
-            SAR_PROCESSOR["Sentinel-1 SAR C-Band Raster Parser<br/>(Sigma0 < -16.2 dB Water Mask)"]
-            SNAPPER["BANBEIS Anchor Snapping Engine<br/>(Euclidean Distance Nearest-Neighbor)"]
-            SCENARIO_MGR["Scenario Orchestrator<br/>(Feni · Noakhali · Sylhet)"]
+        subgraph SPATIAL_SERVICE["Spatial Intelligence Pipeline"]
+            SAR_PROCESSOR["Sentinel-1 SAR C-Band Raster Parser<br/>Sigma0 water mask"]
+            SNAPPER["BANBEIS Anchor Snapping Engine<br/>Nearest-neighbour Euclidean"]
+            SCENARIO_MGR["Scenario Orchestrator<br/>Feni · Noakhali · Sylhet"]
         end
 
-        subgraph DECISION_SERVICE["📊 Analytical & Ledger Services"]
-            GAP_ENGINE["Real-Time Gap & Duplication Engine<br/>(Rules A, B, C, D)"]
-            LEDGER_SERVICE["Double-Entry Resource Allocator<br/>(Available ➔ Reserved ➔ Delivered)"]
-            AUDIT_SERVICE["Cryptographic Audit Pipeline<br/>(Immutable Event Stream)"]
+        subgraph DECISION_SERVICE["Analytical & Ledger Services"]
+            GAP_ENGINE["Real-Time Gap & Duplication Engine<br/>Rules A, B, C, D"]
+            LEDGER_SERVICE["Double-Entry Resource Allocator<br/>Available to Reserved to Delivered"]
+            AUDIT_SERVICE["Immutable Audit Pipeline<br/>Append-only event stream"]
         end
     end
 
     %% Interoperability
-    subgraph INTEROP["🔌 Agent Interoperability Layer"]
-        MCP_SERVER["🤖 ReliefNet MCP Server (v1.0.0)<br/>JSON-RPC 2.0 over stdio transport"]
-        TOOL_SET["🛠️ MCP Tools:<br/>• get_flood_inundation_extents<br/>• search_nearby_shelters<br/>• check_relief_inventory<br/>• detect_spatial_gaps<br/>• parse_distress_sms"]
+    subgraph INTEROP["Agent Interoperability Layer"]
+        MCP_SERVER["ReliefNet MCP Server v1.0.0<br/>JSON-RPC 2.0 over stdio"]
+        TOOL_SET["MCP Tools<br/>get_flood_inundation_extents<br/>search_nearby_shelters<br/>check_relief_inventory<br/>detect_spatial_gaps<br/>parse_distress_sms"]
     end
 
     %% Persistence Layer
-    subgraph PERSISTENCE["🗄️ Persistence & State Store"]
-        DB[(💾 SQLite 3 / PostgreSQL 15 + PostGIS<br/>SQLAlchemy 2.0 ORM + GeoAlchemy2)]
-        GEOJSON_STORE["📁 Static Boundary Hierarchy<br/>Division ➔ District ➔ Upazila ➔ Union"]
-        SAR_VECTORS["🗺️ Vectorized Flood Extents<br/>GeoJSON MultiPolygons (10m GSD)"]
+    subgraph PERSISTENCE["Persistence & State Store"]
+        DB[("SQLite 3 / PostgreSQL 15 + PostGIS<br/>SQLAlchemy 2.0 ORM + GeoAlchemy2")]
+        GEOJSON_STORE["Administrative Boundary Hierarchy<br/>Division, District, Upazila, Union"]
+        SAR_VECTORS["Vectorized Flood Extents<br/>GeoJSON MultiPolygons"]
     end
 
     %% Presentation Layer
-    subgraph PRESENTATION["🖥️ Presentation & Visualization Layer (React 18 + TypeScript)"]
-        UI_SHELL["AppLayout & Navigation Router"]
-        MAP_LIBRE["MapLibre GL GPU Engine<br/>SAR Inundation Layers + Cluster Markers"]
+    subgraph PRESENTATION["Presentation & Visualization Layer — React 18 + TypeScript"]
+        UI_SHELL["AppLayout & Protected Routes"]
+        MAP_LIBRE["MapLibre GL GPU Engine<br/>SAR layers + cluster markers"]
         OVERVIEW_PIPE["Command Pipeline & SMS Triage Queue"]
-        OPS_CONSOLE["Fleet Allocation & Double-Entry Manager"]
-        STATE_STORE["TanStack React Query + Context State"]
+        OPS_CONSOLE["Fleet Allocation & Ledger Reconciliation"]
+        INTEL_DRAWER["Intelligence Side Drawer<br/>triage, duplicates, forecast"]
     end
 
     %% Wiring Connections
     CITIZEN -->|Raw SMS| TELCO
     TELCO -->|HTTP POST Webhook| REVERSE_PROXY
     WEB_USER -->|HTTPS REST| REVERSE_PROXY
-    AGENT_CLIENT <==>|JSON-RPC 2.0 / stdio| MCP_SERVER
+    AGENT_CLIENT <==>|JSON-RPC 2.0 stdio| MCP_SERVER
 
     REVERSE_PROXY --> CORS_FILTER
     CORS_FILTER --> JWT_AUTH
     JWT_AUTH --> COMPUTE
 
-    SMS_NORM --> ENTITY_EXT --> SEV_CLASSIFIER
+    SMS_NORM --> NLU_MODEL --> SEV_CLASSIFIER
     SEV_CLASSIFIER --> SNAPPER
     SAR_PROCESSOR --> SCENARIO_MGR
     SNAPPER --> GAP_ENGINE
@@ -198,8 +235,8 @@ graph TB
     PRESENTATION ==> MAP_LIBRE
     PRESENTATION ==> OVERVIEW_PIPE
     PRESENTATION ==> OPS_CONSOLE
+    PRESENTATION ==> INTEL_DRAWER
 
-    %% Class Styling
     style INGRESS fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#f8fafc
     style GATEWAY fill:#1e293b,stroke:#64748b,stroke-width:2px,color:#f8fafc
     style COMPUTE fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc
@@ -208,275 +245,747 @@ graph TB
     style PRESENTATION fill:#092e20,stroke:#059669,stroke-width:2px,color:#f8fafc
 ```
 
----
+### Data Model
+
+Fourteen ORM tables across thirteen model modules. The relational core follows the operational lifecycle — a report becomes a verification, a verification triggers a gap, a gap is answered by an assignment, and an assignment is closed by a delivery that mutates the ledger.
+
+```mermaid
+erDiagram
+    USERS ||--o{ COMMUNITY_REPORTS : files
+    USERS ||--o{ VERIFICATION_RECORDS : verifies
+    USERS ||--o{ RELIEF_ASSIGNMENTS : dispatches
+    USERS ||--o{ AUDIT_LOGS : writes
+    USERS ||--o{ COMMUNICATIONS : logs
+
+    ADMINISTRATIVE_AREAS ||--o{ ADMINISTRATIVE_AREAS : contains
+    ADMINISTRATIVE_AREAS ||--o{ INSTITUTIONS : hosts
+
+    INSTITUTIONS ||--o{ COMMUNICATIONS : logs
+    INSTITUTIONS ||--o{ RELIEF_ASSIGNMENTS : hosts
+    INSTITUTIONS ||--o{ VERIFICATION_RECORDS : confirms
+
+    RELIEF_PROVIDERS ||--o{ RELIEF_RESOURCES : stocks
+    RELIEF_PROVIDERS ||--o{ RELIEF_ASSIGNMENTS : fulfils
+    RELIEF_PROVIDERS ||--o{ COMMUNICATIONS : informs
+
+    COMMUNITY_REPORTS ||--o{ VERIFICATION_RECORDS : confirmed_by
+    COMMUNITY_REPORTS ||--o{ RELIEF_ASSIGNMENTS : triggers
+    COMMUNITY_REPORTS ||--o{ SMS_MESSAGES : originates_from
+
+    RELIEF_ASSIGNMENTS ||--o{ RELIEF_DELIVERIES : closed_by
+    RELIEF_DELIVERIES ||--o{ DELIVERY_ITEMS : contains
+    RELIEF_RESOURCES ||--o{ DELIVERY_ITEMS : allocates
+```
+
+**Relations.** Every foreign key in the schema is listed above. Two links are intentionally *not* foreign keys: `community_reports` addresses its location through the `division` / `district` / `upazila` / `union` string columns rather than a join to `administrative_areas`, and `flood_simulations` stores `affected_district` and a JSON array of `affected_upazilas` as text. Both are read by name-matching in the service layer, which is why the boundary and institution files are loaded into a gazetteer at startup rather than being queried relationally.
 
 ## Operational Lifecycles & Workflows
 
+
 ### End-to-End Triage & Dispatch Pipeline
 
-The sequence diagram below models the complete lifecycle of a citizen distress signal: from transmission over degraded 2G cellular infrastructure to ground verification, automated gap scoring, multi-agency convoy dispatch, and delivery reconciliation.
+A single inbound SMS travels through six stages before a relief unit is dispatched. Every stage is idempotent and writes to the audit trail, so the same message can never produce two dispatches.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Citizen as 📱 Affected Citizen
-    participant SMS as 📡 Telco Gateway
-    participant API as ⚙️ ReliefNet API
-    participant NLP as 🔤 Bilingual NLP
-    participant DB as 💾 Database & Geo Store
-    participant Verifier as 🛡️ Field Verifier / Teacher
-    participant GapEng as 📊 Gap Intelligence Engine
-    participant Commander as 👨‍✈️ Incident Commander
-    participant Provider as 🚚 Relief Provider (NGO)
+    participant C as Citizen<br/>(2G SMS)
+    participant T as Telco Gateway
+    participant API as FastAPI<br/>/sms/webhook
+    participant N as NLU Engine<br/>BanglaBERT
+    participant G as Gap Engine
+    participant L as Ledger Service
+    participant P as Relief Provider
+    participant O as Field Officer
+    participant D as Driver
 
-    Citizen->>SMS: Sends: "Sonagazi school e 20 poribar panibondi, khabar nai"
-    SMS->>API: Webhook Ingest (/api/v1/sms/inbound)
-    API->>NLP: parse_sms_report(raw_text)
-    
-    rect rgb(240, 245, 255)
-        Note over NLP: 1. Normalize Bangla Digits (২০ ➔ 20)<br/>2. Match Alias 'Sonagazi' (lat: 22.85, lon: 91.39)<br/>3. Extract Need: Food, Water<br/>4. Detect Urgency: Trapped ("panibondi") ➔ CRITICAL
+    C->>T: "Companiganj, 50 poribar, 200 jonto, pani + boat"
+    T->>API: POST /api/v1/sms/webhook
+    API->>N: normalise numerals + classify
+
+    rect rgb(15, 118, 110)
+        Note over N: Multi-task heads decode<br/>location, needs, severity,<br/>households, people, trapped
+        N-->>API: {location: Companiganj Sadar, needs: [Water, Boat Rescue],<br/>severity: CRITICAL, households: 50, people: 200, is_trapped: false}
     end
-    
-    NLP-->>API: SMSParseResult(severity=CRITICAL, households=20)
-    API->>DB: Snap to nearest BANBEIS Anchor (Mangalkandi High School)
-    API->>DB: Persist CommunityReport(status=PENDING_VERIFICATION)
-    
-    Verifier->>API: Calls school headmaster via registered telephone
-    Verifier->>API: Submit VerificationRecord(status=VERIFIED, flood_level=2.1m)
-    API->>DB: Update Report(status=VERIFIED)
-    
-    rect rgb(255, 245, 240)
-        Note over GapEng: Gap Evaluation Triggered:<br/>Verified Households > 0<br/>Active Assignments == 0<br/>Completed Deliveries == 0<br/>➔ TRIGGER RULE A: CRITICAL_GAP
-    end
-    
-    GapEng->>API: Emit GapAlertOut(GAP_CRIT_SONAGAZI, severity=CRITICAL)
-    API-->>Commander: Alert Displayed in Live Command Console
-    
-    Commander->>API: POST /api/v1/assignments (Target: Sonagazi, Provider: As-Sunnah)
-    API->>DB: Execute Double-Entry: Reserve 100 Food Packs (Available ➔ Reserved)
-    API->>DB: AuditLog("RESERVE_INVENTORY", entity_id=401)
-    
-    Provider->>API: PATCH /api/v1/assignments/401 (Status: DISPATCHED ➔ IN_TRANSIT)
-    Provider->>API: POST /api/v1/deliveries (Deliver 100 Food Packs, Households: 20)
-    
-    API->>DB: Finalize Double-Entry: Reserved ➔ Delivered
-    API->>DB: AuditLog("DELIVERY_CONFIRMED", entity_id=401)
-    API-->>Commander: Upazila Demand Reconciled (Status: RESOLVED)
+
+    API->>API: Upsert CommunityReport<br/>(dedupe on sender + hash)
+    API->>G: evaluate sector gap
+    G-->>API: no active assignment → CRITICAL_GAP
+
+    O->>API: POST /api/v1/assignments
+    API->>L: reserve(BOAT, qty) + reserve(FOOD, qty)
+    L->>L: available -= q, reserved += q
+    L-->>API: AssignmentStatus.DISPATCHED
+
+    API->>P: Notify provider + driver
+    P->>D: dispatch unit
+    D->>API: PATCH /assignments/{id}/status → IN_TRANSIT
+    D->>API: POST /api/v1/deliveries
+    API->>L: reserved -= q, delivered += q
+    L-->>API: AssignmentStatus.DELIVERED
+    API->>API: write audit_logs entry
 ```
 
----
+**Key properties**
+
+- **Idempotent ingestion.** A report is keyed on the sender plus a content hash, so a telco retry cannot create a second report.
+- **Reservation before dispatch.** Resources move from `available` to `reserved` at assignment time, not at delivery time. Two commanders cannot claim the same ration pack.
+- **Field confirmation.** A delivery must be confirmed with household and people counts before the assignment closes, which closes the loop back into the gap engine's demand signal.
 
 ### Automated Gap & Duplication Intelligence Engine
 
-The core algorithmic differentiator of ReliefNet is its deterministic, multi-condition spatial gap detection engine (`backend.app.services.gap_service.detect_operational_gaps`). It runs continuous spatial cross-checks between **ground-truthed demand**, **active convoy manifests**, and **completed deliveries**:
+The gap engine is deliberately **deterministic and rule-based** rather than probabilistic. During a disaster, a coordinator needs a number they can defend to a government minister, not a probability.
 
 ```mermaid
 flowchart TD
-    START(["Scan Upazila Aggregations"]) --> QUERY["Fetch Grouped Reports, Verifications,<br/>Active Assignments & Deliveries"]
-    
-    QUERY --> COND_A{"Rule A Check:<br/>(Verified OR Reports >= 5)<br/>AND Active Assignments == 0<br/>AND Deliveries == 0?"}
-    COND_A -- Yes --> ALERT_A["🚨 EMIT CRITICAL_GAP<br/>• Severity: CRITICAL<br/>• Action: Match & Assign Provider Immediately"]
-    
-    COND_A -- No --> COND_B{"Rule B Check:<br/>Reports >= 4<br/>AND Unverified<br/>AND Active Assignments == 0?"}
-    COND_B -- Yes --> ALERT_B["⚠️ EMIT VERIFICATION_GAP<br/>• Severity: SEVERE<br/>• Action: Contact BANBEIS School for Ground Check"]
-    
-    COND_B -- No --> COND_C{"Rule C Check:<br/>Active Providers >= 2<br/>AND Allocated Food > (Demand * 3)?"}
-    COND_C -- Yes --> ALERT_C["🔄 EMIT AID_DUPLICATION<br/>• Severity: MODERATE<br/>• Action: Flag Over-servicing & Reroute Convoys"]
-    
-    COND_C -- No --> COND_D{"Rule D Check:<br/>Assignment In-Transit<br/>AND Expected Time < Now UTC?"}
-    COND_D -- Yes --> ALERT_D["⏱️ EMIT RESPONSE_GAP<br/>• Severity: SEVERE<br/>• Action: Contact Convoy & Investigate Blockade"]
-    
-    COND_D -- No --> PASS(["Sector Balanced & Operational"])
+    START["Sector evaluated<br/>(upazila or union)"] --> LOAD["Load reports, verifications,<br/>assignments, deliveries"]
 
-    style ALERT_A fill:#fee2e2,stroke:#ef4444,stroke-width:2px,color:#991b1b
-    style ALERT_B fill:#fef3c7,stroke:#f59e0b,stroke-width:2px,color:#92400e
-    style ALERT_C fill:#e0e7ff,stroke:#6366f1,stroke-width:2px,color:#3730a3
-    style ALERT_D fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#9a3412
-    style PASS fill:#dcfce7,stroke:#22c55e,stroke-width:2px,color:#166534
+    LOAD --> RULE_A{"Rule A — Critical Gap<br/>verified OR report_count >= 5<br/>AND no assignment exists?"}
+    RULE_A -->|Yes| GAP_A["Emit CRITICAL_GAP<br/>Priority 1"]
+    RULE_A -->|No| RULE_B
+
+    RULE_B{"Rule B — Verification Gap<br/>report_count >= 4<br/>AND NOT verified<br/>AND no assignment?"}
+    RULE_B -->|Yes| GAP_B["Emit VERIFICATION_GAP<br/>Needs ground check"]
+    RULE_B -->|No| RULE_C
+
+    RULE_C{"Rule C — Aid Duplication<br/>active_assignments >= 2<br/>AND allocated_food > 3 x<br/>estimated households?"}
+    RULE_C -->|Yes| GAP_C["Emit AID_DUPLICATION<br/>Redirect scarce resources"]
+    RULE_C -->|No| RULE_D
+
+    RULE_D{"Rule D — Response Gap<br/>active assignment is<br/>DISPATCHED or IN_TRANSIT<br/>AND past its expected<br/>delivery time?"}
+    RULE_D -->|Yes| GAP_D["Emit RESPONSE_GAP<br/>Needs relief unit"]
+    RULE_D -->|No| CLEAN["No gap — sector served"]
+
+    GAP_A --> OUT["GapAlert records"]
+    GAP_B --> OUT
+    GAP_C --> OUT
+    GAP_D --> OUT
+    CLEAN --> OUT
+
+    style GAP_A fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    style GAP_B fill:#fef3c7,stroke:#d97706,color:#78350f
+    style GAP_C fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    style GAP_D fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style CLEAN fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
-
----
 
 ### Product Intelligence Layer
 
-Beyond the rule-based gap engine, ReliefNet runs a set of explainable decision-support services that turn raw reports into an actionable dispatch plan. Every score is **transparent**: the contributing signals are returned alongside the total, so an operator can see *why* something was escalated rather than being asked to trust a black box.
+Four services sit above the raw data. Each returns the signals that produced its score, so a ranking is never a black box.
 
-| Capability | Service | Endpoint |
-|---|---|---|
-| **Auto-triage & priority scoring** | `triage_service.py` | `GET /api/v1/intelligence/triage` |
-| **Resource & provider recommendation** | `recommendation_service.py` | `GET /api/v1/intelligence/recommendations` |
-| **Cross-report duplicate detection** | `duplicate_service.py` | `GET /api/v1/intelligence/duplicates` |
-| **Demand-vs-capacity forecasting** | `forecast_service.py` | `GET /api/v1/intelligence/forecast` |
-| **Combined dashboard payload** | — | `GET /api/v1/intelligence/dashboard` |
+#### Auto-Triage — Transparent Priority Scoring
 
-**Auto-triage scoring** combines five independent signals into a 0–100 score: severity (30), trapped population (25), people affected (20), life-safety needs (15), and location confidence (10). Reports already being handled are damped by workflow status, so an in-progress case cannot keep climbing the queue.
+Every pending report is scored 0–100 from five weighted signals. A perfect report scores exactly 100.
 
-**Resource recommendation** matches a sector's outstanding need against the inventory providers actually hold. Two rules keep it honest: only *unreserved* stock is offered (the double-entry ledger is respected, so two squads are never recommended to the same sector on the strength of the same crates), and providers who do not list the target upazila are ranked below those who do.
+| Signal | Weight | Scoring rule |
+| :--- | ---: | :--- |
+| **Severity** | 30 | `CRITICAL` = 1.0, `SEVERE` = 0.7, `MODERATE` = 0.3, else 0.0 |
+| **Trapped** | 25 | Full weight when the reporter states people are cut off or stranded |
+| **People affected** | 20 | Logarithmic: `min(1, ln(1+n) / ln(1+200))` — saturates at 200 people |
+| **Life-safety needs** | 15 | `Boat Rescue` / `Shelter` = full weight; any other need = 0.5 |
+| **Location confidence** | 10 | `HIGH` = 1.0, `MEDIUM` = 0.6, `LOW` = 0.3 |
 
-**Duplicate detection** combines four signals — spatial proximity within 300 m, token overlap on the report body, shared named locality, and arrival time. Time acts as a *gate* rather than a mere discount: a report that arrived well outside the duplicate window is treated as an escalation of the same place, not a second sighting of it. Matched pairs are then clustered so a dispatcher sees one incident rather than three reports.
+| Score | Priority |
+| :--- | :--- |
+| ≥ 70 | `CRITICAL` |
+| ≥ 45 | `HIGH` |
+| ≥ 25 | `MEDIUM` |
+| < 25 | `LOW` |
 
-**Demand-vs-capacity forecasting** is deliberately arithmetic, not a statistical model. Demand comes from open reports; capacity comes from unreserved stock across verified, available providers. The output is the number an operator actually needs: how much the fleet is *short* in each sector.
+> **Design note:** the people term is logarithmic on purpose. A linear scale would let one 5,000-person report monopolise the queue, while a linear *floor* would bury a 12-person trapped family under every large village in the district.
 
-All four surfaces are rendered together on the **Overview page** in the Intelligence & Gap Dashboard, driven by a single `/intelligence/dashboard` request.
+#### Duplicate Detection — Same Incident, Twice
 
-```mermaid
-flowchart TD
-    REP["Community Reports"] --> TRI["Triage Scoring<br/>severity · trapped · people · needs · confidence"]
-    REP --> DUP["Duplicate Detection<br/>spatial · text · place · time"]
-    REP --> FC["Demand Forecast<br/>open reports vs unreserved stock"]
-    INV["Provider Inventory"] --> REC["Resource Recommendation<br/>ledger-aware · area-weighted"]
-    INV --> FC
+Two reports are scored as duplicates from four independent signals, combined into a single similarity score:
 
-    TRI --> DASH["Intelligence Dashboard<br/>GET /intelligence/dashboard"]
-    DUP --> DASH
-    REC --> DASH
-    FC --> DASH
-    GAPS["Operational Gap Engine"] --> DASH
+| Signal | Rule |
+| :--- | :--- |
+| **Spatial proximity** | Linear falloff over a 300 m radius — identical coordinates score 1.0, the 300 m edge scores 0.0. Beyond 300 m the pair is rejected outright. |
+| **Temporal proximity** | Linear falloff over a 6-hour window — simultaneous reports score 1.0, the 6-hour edge scores 0.0. |
+| **Shared needs** | Jaccard overlap of the need-type sets. |
+| **Shared terms** | Token overlap of the message bodies. |
 
-    DASH --> UI["Overview Page<br/>gap alerts · triage queue · clusters · forecast"]
+A pair is flagged as a duplicate when the combined score reaches **0.72**. Pairs are then grouped into clusters, and each cluster keeps one representative report so that downstream triage counts the incident once.
 
-    style REP fill:#e0e7ff,stroke:#6366f1,color:#3730a3
-    style INV fill:#fef3c7,stroke:#f59e0b,color:#92400e
-    style DASH fill:#e0e7ff,stroke:#6366f1,stroke-width:2px,color:#3730a3
-    style UI fill:#dcfce7,stroke:#22c55e,color:#166534
-```
+#### Resource Recommendation — Sector ↔ Provider Matching
 
----
+For a requested upazila, the engine computes sector requirements per category and ranks every provider by whether they operate in the area, how much of the shortfall they can cover, and how well their category mix matches what the sector actually needs. The output includes a `reasoning` string and a per-category `shortfall` map.
 
+#### Demand vs Capacity Forecast
 ### Double-Entry Inventory Accounting Model
 
-To eliminate the "phantom inventory" and duplicate distribution rampant in paper-based relief operations, ReliefNet enforces a strict state machine across all relief supplies:
-
-$$\text{Total Ingested} = \text{Available Stock} + \text{Reserved (In-Transit)} + \text{Delivered Stock}$$
+Resource movement is modelled as a strict three-state ledger, mirroring double-entry bookkeeping so that no quantity can be spent twice.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> AVAILABLE : Provider Enlists Inventory (Food / Water / Medicine)
-    
-    AVAILABLE --> RESERVED : Commander Assigns Target Union/Upazila
-    note right of RESERVED
-      Resources are committed to a specific assignment.
-      Cannot be assigned to another sector (prevents double-spending).
+    [*] --> Available: Provider stocks resources<br/>quantity_available += q
+    Available --> Reserved: Assignment created<br/>available -= q, reserved += q
+    Reserved --> Delivered: Delivery confirmed<br/>reserved -= q, delivered += q
+    Reserved --> Available: Assignment cancelled<br/>reserved -= q, available += q
+
+    Available --> [*]: Fully consumed
+    Delivered --> [*]
+
+    note right of Available
+        Free stock.
+        Computed as:
+        total - reserved - delivered
     end note
-    
-    RESERVED --> AVAILABLE : Assignment Cancelled / Convoy Aborted
-    RESERVED --> DELIVERED : Field Delivery Confirmed with Ground Verification
-    
-    DELIVERED --> [*] : Archived to Immutable Audit Log
+    note right of Reserved
+        Committed to a specific
+        assignment but not yet
+        handed over.
+    end note
+    note right of Delivered
+        Physically handed over
+        and field-confirmed.
+    end note
 ```
 
+**The invariant**
+
+```text
+available + reserved + delivered  ==  total_ingested
+```
+
+is asserted on every read path, so an accounting drift surfaces as an explicit error rather than a quietly wrong number. Every transition also appends an immutable `audit_logs` record with the actor, entity, and before/after quantities.
+
 ---
+
+    RELIEF_ASSIGNMENTS ||--o{ DELIVERIES : fulfilled_by
+    RELIEF_ASSIGNMENTS ||--o{ DELIVERY_ITEMS : comprises
+    RELIEF_ASSIGNMENTS }o--|| RELIEF_PROVIDERS : dispatched_to
+
+    USERS {
+        int id PK
+        string email UK
+        string role
+        string hashed_password
+    }
+    COMMUNITY_REPORTS {
+        int id PK
+        string need_type
+        int households_affected
+        int people_affected
+        string severity
+        boolean is_trapped
+        string status
+    }
+    RELIEF_ASSIGNMENTS {
+        int id PK
+        string status
+        int households_target
+        string priority
+    }
+    RELIEF_RESOURCES {
+        int id PK
+        string category
+        int quantity_available
+        int quantity_reserved
+        int quantity_delivered
+    }
+    VERIFICATION_RECORDS {
+        int id PK
+        string status
+        float flood_level
+    }
+    AUDIT_LOGS {
+        int id PK
+        string action
+        string entity_type
+        json payload
+    }
+```
+
+> **Note:** `ReliefResource` carries three independent quantity columns (`quantity_available`, `quantity_reserved`, `quantity_delivered`). The invariant `available + reserved + delivered = total_ingested` is enforced at the service layer, and every transition writes an `audit_logs` row.
+
+---
+
+## NLU Engine — BanglaBERT SMS Model
+
+The ingestion layer runs a **multi-task sequence classifier** fine-tuned from `csebuetnlp/banglabert`, a monolingual BERT checkpoint trained on 27.5 GB of Bangla text. One encoder, one forward pass, six prediction heads — all trained jointly against one shared label space.
+
+| Property | Value |
+| :--- | :--- |
+| Base encoder | [`csebuetnlp/banglabert`](https://huggingface.co/csebuetnlp/banglabert) |
+| Max sequence length | 96 tokens (truncating) |
+| Heads | location (BIO token), needs (multi-label), severity, confidence, households, people |
+| Pooling | mean ⊕ max ⊕ location-span soft attention → `3 × hidden_size` |
+| Dropout | 0.1 |
+| Parameters | shared encoder + 6 linear heads |
+
+### Why Classification, Not Regression
+
+The quantity heads are the part worth explaining, because the first implementation got it wrong.
+
+The corpus states household counts from a **fixed vocabulary** — the same 18 values recur across every split:
+
+```text
+households: 3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100, 120, 150, 200, 300
+people:     12, 20, 32, 40, 48, 60, 80, 100, 120, 160, 200, 240, 300, 400, 480, 600, 800, 1200
+```
+
+(The people vocabulary is the household vocabulary × 4, the corpus's people-per-household convention.)
+
+Treating this as free regression asks a continuous output to land exactly on one of 18 integers. Measured on the golden set, the regression head produced predictions that were consistently **near** the target but almost never **on** it — a household MAE of 22.19 with only 23% exact-match. A coordinator reading "52 households" when the citizen wrote "50" has no way to tell that the model was close.
+
+Replacing both regression heads with **18-way classification** makes the model choose a member of the vocabulary directly. Out-of-vocabulary quantities are snapped to the nearest listed value at decode time, which is the correct behaviour for a discrete quantity space.
+
+```mermaid
+flowchart LR
+    subgraph REGRESSION["Before — free regression"]
+        R1["households_head<br/>scalar output"] --> R2["continuous value<br/>e.g. 52.4"] --> R3["rounded to 52<br/>exact-match 23%<br/>MAE 22.19"]
+    end
+
+    subgraph CLASSIFICATION["After — discrete classification"]
+        C1["households_logits<br/>18-class softmax"] --> C2["argmax over the<br/>fixed vocabulary"] --> C3["exact vocabulary value<br/>e.g. 50<br/>exact-match 97.8%<br/>MAE 1.76"]
+    end
+
+    REGRESSION -.->|"corpus is discrete,<br/>so the head must be too"| CLASSIFICATION
+
+    style REGRESSION fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+    style CLASSIFICATION fill:#f0fdf4,stroke:#16a34a,color:#14532d
+```
+
+> **Reproducibility:** the vocabulary is defined once in `scripts/nlp/label_space.py` and imported by corpus generation, encoding, training, metadata writing, inference, evaluation, the REST API, and the MCP tool layer. There is no second copy to drift.
+
+### Architecture
+
+```mermaid
+graph TB
+    INPUT["Raw SMS<br/>Bangla / Banglish / English"] --> NORM["Unicode + Bangla numeral<br/>normalization (১২ → 12)"]
+    NORM --> TOK["AutoTokenizer<br/>csebuetnlp/banglabert<br/>max_len 96, offsets kept"]
+
+    TOK --> ENC["BanglaBERT Encoder<br/>shared backbone"]
+
+    ENC --> POOL["Pooling<br/>mean ⊕ max ⊕ span-attention"]
+    POOL --> DENSE["Dropout 0.1<br/>→ linear heads"]
+
+    DENSE --> H_LOC["Location head<br/>4 token labels<br/>PAD / O / B-LOC / I-LOC"]
+    DENSE --> H_NEED["Needs head<br/>5 classes, multi-label BCE"]
+    DENSE --> H_SEV["Severity head<br/>3 classes"]
+    DENSE --> H_CONF["Confidence head<br/>3 classes"]
+    DENSE --> H_HH["Households head<br/>18 classes"]
+    DENSE --> H_PP["People head<br/>18 classes"]
+
+    H_LOC --> DEC_LOC["Span decode →<br/>gazetteer resolution"]
+    H_NEED --> DEC_NEED["Threshold →<br/>need set"]
+    H_SEV --> DEC_SEV["Severity"]
+    H_CONF --> DEC_CONF["HIGH / MEDIUM / LOW"]
+    H_HH --> DEC_QTY["Vocabulary value<br/>(+ regex union)"]
+    H_PP --> DEC_QTY
+
+    DEC_LOC --> OUT["NluPrediction"]
+    DEC_NEED --> OUT
+    DEC_SEV --> OUT
+    DEC_CONF --> OUT
+    DEC_QTY --> OUT
+
+    style ENC fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#f8fafc
+    style POOL fill:#1e293b,stroke:#64748b,color:#f8fafc
+    style H_LOC fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
+    style H_NEED fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
+    style H_SEV fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
+    style H_CONF fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
+    style H_HH fill:#052e16,stroke:#16a34a,stroke-width:2px,color:#f8fafc
+    style H_PP fill:#052e16,stroke:#16a34a,stroke-width:2px,color:#f8fafc
+    style OUT fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc
+```
+
+**Loss composition.** The six heads are trained jointly with weighted cross-entropy:
+
+| Head | Loss | Weight |
+| :--- | :--- | ---: |
+| Location | Cross-entropy (`ignore_index=-100`) | 1.0 |
+| Needs | Binary cross-entropy with logits | 1.0 |
+| Severity | Cross-entropy | 1.0 |
+| Quantity (households + people) | Masked cross-entropy over class indices | 0.5 |
+| Confidence | Cross-entropy | 0.3 |
+
+The quantity loss is **masked**: a message that states no count is excluded from that term rather than being forced toward a default value.
+
+### Training
+
+| Hyper-parameter | Value |
+| :--- | :--- |
+| Optimizer | AdamW |
+| Learning rate | 3 × 10⁻⁵ |
+| Batch size | 16 |
+| Epochs | 5 |
+| Seed | 20260226 (fully deterministic) |
+| Best epoch | 5 |
+| Best `val_total` | **0.7080** |
+
+**Per-epoch convergence**
+
+| Epoch | `train_total` | `val_total` |
+| ---: | ---: | ---: |
+| 1 | 4.7664 | 3.6000 |
+| 2 | 3.4343 | 2.5231 |
+| 3 | 1.8506 | 0.9738 |
+| 4 | 1.0120 | 0.7296 |
+| 5 | 0.8788 | **0.7080** |
+
+```mermaid
+xychart-beta
+    title "Validation loss convergence (5 epochs)"
+    x-axis ["Epoch 1", "Epoch 2", "Epoch 3", "Epoch 4", "Epoch 5"]
+    y-axis "val_total" 0 --> 4
+    line [3.6000, 2.5231, 0.9738, 0.7296, 0.7080]
+```
+
+> **Operational hardening.** `training_history.json` is written after **every** epoch rather than once after the loop, so an externally killed run still leaves a usable record. `scripts/nlp/rebuild_meta.py` reconstructs `model_meta.json` from a surviving checkpoint, so a completed checkpoint never needs a full retrain to become usable.
+
+**Reproduce**
+
+```bash
+python scripts/nlp/build_dataset.py --n 6000 --seed 20260226
+python scripts/nlp/split_dataset.py
+python scripts/nlp/train.py --epochs 5 --batch-size 16 --lr 3e-5
+python scripts/nlp/evaluate.py
+```
+
+### Evaluation
+
+Measured by `scripts/nlp/evaluate.py` against the held-out splits and the hand-written golden set.
+
+| Split | n | Location | Needs (exact) | Severity | Trapped | Households | People | HH MAE |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **test** | 599 | **0.756** | 0.192 | **1.000** | 0.935 | **0.978** | **0.978** | **1.76** |
+| **hard_test** | 353 | **0.691** | 0.198 | **1.000** | 0.960 | **0.989** | **0.989** | **1.73** |
+| **golden set** | 16 | **0.875** | 0.062 | **0.938** | **1.000** | **1.000** | **1.000** | **0.00** |
+
+**Model vs. the regex baseline it replaces**
+
+| Split | Metric | Model | Regex | Winner |
+| :--- | :--- | ---: | ---: | :--- |
+| test | Location exact | **0.756** | 0.324 | model, 2.3× |
+| test | Severity exact | **1.000** | 0.943 | model |
+| test | Trapped exact | **0.935** | 0.858 | model |
+| test | Households exact | **0.978** | 0.603 | model |
+| test | People exact | **0.978** | 0.577 | model |
+| test | Household MAE | **1.76** | 22.19 | model |
+| test | Needs exact | 0.192 | **0.351** | regex |
+
+### Model + Regex Union
+
+Production does not use the model alone. `backend/app/nlp/inference.py` computes the model's needs and unions them with the regex parser's needs, so a secondary need is never lost when the model's multi-label head is uncertain.
+
+```mermaid
+flowchart LR
+    SMS["Inbound SMS"] --> MODEL["BanglaBERT<br/>needs head"]
+    SMS --> REGEX["Regex parser<br/>keyword patterns"]
+    MODEL --> UNION{"Union<br/>model ∪ regex"}
+    REGEX --> UNION
+    UNION --> FIN["Final need set<br/>+ model location,<br/>severity, quantities"]
+    FIN --> REPORT["CommunityReport"]
+
+    style MODEL fill:#0f172a,stroke:#3b82f6,color:#f8fafc
+    style REGEX fill:#1e293b,stroke:#64748b,color:#f8fafc
+    style UNION fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
+```
+
+| Engine | Needs F1 (test) |
+| :--- | ---: |
+| Model only | 0.435 |
+| Regex only | 0.652 |
+| **Union (production)** | **0.656** |
+
+The union matches the regex baseline on its own while retaining every advantage the model brings on the other five fields.
+
+### The Known Weakness
+
+Needs extraction remains the one capability the model does not own. The global threshold sweep is already exhausted: lowering `NEEDS_THRESHOLD` from 0.30 raises recall but **halves exact-match**, because the model's secondary-need probabilities are not ranked high enough to be separated from noise. The threshold is a symptom, not the cause.
+
+The remaining options, in the order worth trying:
+
+1. **Relative decoding** — decode secondary needs against a ratio of the top-need probability rather than an absolute floor.
+2. **Needs-head-specific training** — a dedicated multi-label objective, or class-balanced sampling against the dominant `Water` class, instead of a 0.3-weighted term inside a shared loss.
+3. **Per-need thresholds** tuned on the validation split rather than one global value.
+
+Until one of these closes the gap, the union stays in production. It is documented in `docs/nlp-status.md` with the full metric breakdown.
+
+---
+
+A forward-looking view over a configurable window that projects, per upazila, the households in need, the quantity required, the capacity available, the coverage ratio, and the projected shortfall — plus a `trend` of `SHORTFALL`, `STEADY`, or `COVERED`, and a category-level breakdown.
+
+## Dataset
+
+The corpus is a **6,000-example labelled dataset** of code-switched distress SMS, generated by a template-and-slot-filling pipeline with controlled linguistic perturbation. Every label traces back to a file already committed to this repository — no external scraping was performed.
+
+| Attribute | Value |
+| :--- | :--- |
+| **Version** | 1.0 |
+| **Size** | 6,000 labelled examples |
+| **Generator** | `scripts/nlp/build_dataset.py` (seed `20260226`) |
+| **Validator** | `scripts/nlp/validate_dataset.py` |
+| **Splitter** | `scripts/nlp/split_dataset.py` |
+| **Dataset card** | [`data/nlp/dataset_card.md`](data/nlp/dataset_card.md) |
+
+### Corpus Construction
+
+```mermaid
+flowchart TD
+    SOURCES["Source files in-repo<br/>bangladesh_admin.json — 8 divisions, 8 districts,<br/>10 upazilas, 6 unions, pcode, centroids<br/>bangladesh_institutions.json — 43 BANBEIS anchors"]
+    GAZ["Gazetteer build<br/>75 canonical locations<br/>4 admin levels + landmarks<br/>281 alias entries"]
+    PLAN["Generation plan<br/>location · needs · quantity · severity · trapped"]
+    RENDER["Surface rendering<br/>Bangla / Banglish / English<br/>natural request frames"]
+    COMPOSE["Composition<br/>opener + location + need clauses<br/>+ quantity + depth + severity cue + filler"]
+    CORRUPT["Controlled corruption<br/>hard slice (23.6%) gets a full<br/>whole-message pass; 40% of the<br/>rest are typo-eligible<br/>typo:drop · swap · duplicate<br/>qwerty · benglish"]
+    PROTECT["Label-bearing tokens protected<br/>from destructive corruption"]
+    OUT["6,000 labelled examples<br/>labels come from the plan,<br/>never re-derived from text"]
+
+    SOURCES --> GAZ --> PLAN --> RENDER --> COMPOSE --> CORRUPT --> PROTECT --> OUT
+
+    style SOURCES fill:#1c1917,stroke:#f59e0b,color:#f8fafc
+    style GAZ fill:#1e293b,stroke:#64748b,color:#f8fafc
+    style PLAN fill:#0f172a,stroke:#10b981,color:#f8fafc
+    style CORRUPT fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
+    style OUT fill:#052e16,stroke:#16a34a,stroke-width:2px,color:#f8fafc
+```
+
+**Label integrity.** Labels are produced by the generation plan and never re-derived from the rendered text. Label-bearing tokens are protected from destructive corruption, so every example is textually self-consistent — and the validator independently re-derives each label to confirm it.
+
+**Location surface forms — 281 alias entries (263 distinct strings) over 75 canonical locations**, each tagged with its provenance:
+
+| Provenance tag | Meaning | Count |
+| :--- | :--- | ---: |
+| `canonical:data/boundaries` | Literally present in the boundary JSON | 64 |
+| `canonical:data/institutions` | Literally present in the institution JSON | 86 |
+| `mechanical:variant` | Generated romanisation variants (v↔b, ch↔c, vowel drift, syllable spacing) | 41 |
+| `handbook:colloquial` | Hand-curated colloquial spellings (`sonagaji`, `feni sdar`, `chagalnaiya`) | 67 |
+| `handbook:bangla` | Bangla-script spellings and common transliterations | 23 |
+
+The 75 canonical locations are 8 divisions, 8 districts, 10 upazilas, 6 unions, and 43 institution landmarks.
+
+**Failure modes the corpus deliberately targets.** Each row below is a documented weakness of the legacy regex parser, with the corpus construction that addresses it.
+
+| Legacy parser failure | What the corpus provides |
+| :--- | :--- |
+| Alias dictionary breaks on typos (`sonagj`, `feni sdar`, `Munshiirhat`) | Systematic single-character corruption across the hard slice (23.6%) and token-level typos on 40% of the remaining examples |
+| Unknown location silently defaults to `Sonagazi` with Feni coordinates | 14.5% of examples have **no** location, labelled as such, so the model learns to abstain |
+| Severity not derived from needs — `panibondi` messages score MODERATE | Severity is a strict function of needs + trapped state, always textually grounded |
+| No handling of code-switched Banglish | 94.9% of messages code-switch across Bangla / Banglish / English |
+| Only 10 hard-coded upazilas in the alias list | 75 canonical locations across 4 administrative levels plus institution landmarks |
+| No relative-reference handling (`amar bazarer dike`) | Landmark and deictic reference frames |
+| Household extraction depends on an exact `\d+\s*(পরিবার\|family)` match | Quantity expressions with Bangla numerals, corrupted markers, and a people-vs-household distinction |
+
+### Label Schema
+
+```json
+{
+  "id": "reliefnet-sms-000123",
+  "text": "SOS. Sonagazi Sadar. khabar lagbe, 50 poribar, panibondi",
+  "labels": {
+    "location_canonical": "Sonagazi Sadar",
+    "location_level": "union",
+    "location_context": "Sonagazi Sadar, Sonagazi",
+    "division": "Chittagong",
+    "district": "Feni",
+    "upazila": "Sonagazi",
+    "union": "Sonagazi Sadar",
+    "lat": 22.852,
+    "lon": 91.392,
+    "needs": ["Food", "Boat Rescue"],
+    "severity": "CRITICAL",
+    "households": 50,
+    "people": 200,
+    "is_trapped": true,
+    "location_confidence": "HIGH"
+  },
+  "meta": {
+    "phenomena": ["script:code_switched", "typo:drop"],
+    "is_hard": true,
+    "location_surface_form": "Sonagazi Sadar",
+    "need_surface_forms": { "Food": "khabar", "Boat Rescue": "panibondi" },
+    "protected_tokens": ["khabar", "panibondi"]
+  }
+}
+```
+
+`labels.location_canonical` is `""` when the message carries no location. The needs vocabulary is the same five categories used by the production contract in `backend/app/schemas/sms.py` → `SMSParseResult.need_types`, so a trained model drops straight into the existing API response shape.
+
+### Splits
+
+| Partition | Size | Purpose |
+| :--- | ---: | :--- |
+| `train` | 4,503 | Model fitting |
+| `validation` | 545 | Early stopping, hyper-parameter selection |
+| `test` | 599 | Generalisation estimate |
+| `hard_test` | 353 | Robustness to typos and code-switching |
+| `golden_set` | 16 | Hand-written, human-labelled regression set |
+
+Splits are **stratified** on (severity, location level, has-location, need count) so label distributions match across partitions. The `hard_test` slice is drawn from the corrupted subset and is **excluded from train and validation entirely**, so a model cannot score well on it by memorisation.
+
+**The golden set** holds 16 messages written and labelled by a human rather than by the generator. It exists to catch the case where the generator and the model share a blind spot: a model can score well on the synthetic test split and still fail on messages a person wrote. The set deliberately covers the parser's known failure modes — a misspelled location, a message with no resolvable location, Bangla numerals, a landmark-relative reference, and single-need versus multi-need severity.
+
+Files: `data/nlp/splits/{train,validation,test,hard_test}.jsonl`, `data/nlp/golden_set.jsonl`
+
+### Label Distributions
+
+```mermaid
+pie showData
+    title "Severity distribution (6,000 examples)"
+    "CRITICAL" : 2135
+    "SEVERE" : 1656
+    "MODERATE" : 2209
+```
+
+```mermaid
+pie showData
+    title "Location level distribution"
+    "union" : 2340
+    "upazila" : 2003
+    "district" : 565
+    "division" : 224
+    "no location" : 868
+```
+
+| Dimension | Breakdown |
+| :--- | :--- |
+| **Severity** | CRITICAL 2,135 (35.6%) · SEVERE 1,656 (27.6%) · MODERATE 2,209 (36.8%) |
+| **Needs** (multi-label, 10,514 total) | Boat Rescue 2,135 · Shelter 2,097 · Water 2,096 · Medicine 2,094 · Food 2,092 |
+| **Location level** | union 2,340 · upazila 2,003 · district 565 · division 224 · no location 868 |
+### Validation & Limitations
+
+`scripts/nlp/validate_dataset.py` re-derives every label from the text using an independent implementation, over the full 6,000-example corpus:
+
+| Label | Agreement | Unmatched |
+| :--- | ---: | ---: |
+| Location | 98.1% | 116 |
+| Needs | 97.7% | 138 |
+| Severity | 97.2% | 169 |
+| Households | **100%** | 0 |
+| People | **100%** | 0 |
+| Trapped | 99.9% | 6 |
+
+The residual unmatched cases are **deliberately hard** — multi-character typos (`dochtor`, `ashrroy`, `Munshiirhat`) that a subword tokeniser can learn but a string matcher cannot. They are the point of the hard slice.
+
+**Known limitations of the corpus**
+
+1. **Synthetic.** Every message is template-generated. The corpus covers the phenomena it was designed for, but it does not contain idiosyncratic human phrasing, regional vocabulary from outside the three covered districts, or genuine typos that were not modelled.
+2. **Coverage.** 75 locations across 8 divisions — the institution and boundary files cover a small fraction of Bangladesh's ~495 upazilas. Locations outside this set are out-of-distribution.
+3. **Severity is synthetic by construction.** Severity is derived from the needs, so the model learns the generator's severity policy rather than any external humanitarian triage standard. If that policy is wrong, the model reproduces the error faithfully.
+4. **No speech channel.** Voice transcripts are not represented.
+5. **No adversarial or spam examples.** The corpus contains only genuine distress messages, so it cannot train a model to reject non-distress traffic — that needs a separate negative set.
+
+
+---
+
+**The honest assessment:** the model now owns location, severity, trapped state, and both quantity fields — decisively. It does **not** own needs extraction. Model-only needs F1 is 0.435 against the regex parser's 0.652. This is a real, documented limitation, not a solved problem; see [Needs Extraction](#the-known-weakness) below.
 
 ## Core Technical Subsystems
 
 ### 1. SAR Hydrological Inundation Profiling
 
-During Bangladesh's monsoon periods, persistent cloud decks blind optical instruments. ReliefNet incorporates multi-temporal radar datasets from **Copernicus Sentinel-1 (C-band SAR, $\lambda = 5.6\text{ cm}$)**:
+Optical satellite imagery is effectively useless during Bangladeshi monsoon flooding — persistent cumulonimbus decks hide the surface for weeks. ReliefNet therefore models inundation from **Sentinel-1 C-Band Synthetic Aperture Radar**, which penetrates cloud and rain.
 
-* **Pixel Resolution**: $10\text{ m}$ Ground Sample Distance (GSD).
-* **Polarimetric Channels**: Dual-pol $\text{VV} + \text{VH}$ (cross-polarization is highly sensitive to calm water surfaces).
-* **Physics Principle**: Open specular water surfaces reflect radar pulses away from the sensor, exhibiting extreme radiometric backscatter loss compared to rough terrain.
-* **Classification Threshold**: Calibrated using Otsu thresholding where backscatter $\sigma^0 < -16.2\text{ dB}$ classifies standing water.
-* **Pre-computed Scenarios**:
-  1. **Feni & Muhuri River Flood** (5 multipolygon sectors: Parshuram, Fulgazi, Sonagazi, Daganbhuiyan, Chhagalnaiya — $1.8\text{ to }3.2\text{ m}$ water depth).
-  2. **Noakhali Lower Meghna Surge** (Companiganj, Subarnachar, Senbagh — $1.2\text{ to }2.0\text{ m}$ tidal inundation).
-  3. **Sylhet Surma Haor Flash Flood** (Gowainghat, Companiganj, Jaintapur — $2.5\text{ to }4.0\text{ m}$ flash inundation).
-
----
-
-### 2. Bilingual Low-Resource NLP Engine
-
-Citizens under disaster conditions send erratic distress messages. ReliefNet’s deterministic parsing pipeline (`backend/app/sms/parser.py`) requires zero external cloud API dependencies and executes in $< 5\text{ ms}$:
-
-1. **Bangla Numeral Normalization**: Converts all Bengali digits (`০-৯`) into ASCII Arabic digits (`0-9`).
-2. **Geographic Entity Resolution**: Cross-checks aliases against a pre-indexed coordinate centroid table (e.g., `["ফেনী", "ফেনি", "feni town", "feni sadar"]` $\to \text{Feni Sadar}$, $23.0186^\circ\text{N}, 91.3966^\circ\text{E}$).
-3. **Multi-Domain Needs Extraction**: Uses compiled regex pattern dictionaries covering Bengali, English, and phonetic colloquialisms:
-   * **Water**: `পানি`, `বিশুদ্ধ পানি`, `clean water`, `drinking water`
-   * **Food**: `খাবার`, `চাল`, `ডাল`, `শুকনো খাবার`, `ration`, `relief food`
-   * **Medicine**: `ঔষধ`, `স্যালাইন`, `ডাক্তার`, `saline`, `medical`
-   * **Boat Evacuation**: `নৌকা`, `বোট`, `উদ্ধার`, `পানিবন্দী`, `trapped`, `rescue`
-4. **Household & Demographic Estimation**: Quantifies affected populations by parsing terms like `"৫০ পরিবার"` or `"200 people"`. If unstated, heuristic defaults ($1\text{ household} \approx 4\text{ people}$) are applied.
-
----
-
-### 3. BANBEIS Institutional Anchor Geofencing
-
-Instead of routing aid to ambiguous GPS coordinates in flooded floodplains, ReliefNet anchors distress signals to physical facilities verified by the **Bangladesh Bureau of Educational Information and Statistics (BANBEIS)**:
-
-* **Institutions Indexed**: 46+ verified colleges, secondary schools, madrasahs, and cyclone shelters across Feni, Noakhali, and Sylhet.
-* **Attributes**: Exact coordinates, facility capacity, emergency contact numbers, and building structural elevation.
-* **Operational Value**: Responders can contact a trusted local official (e.g., the school principal) to verify conditions before launching costly motorboat operations.
-
----
-
-### 4. Role-Based Access Control (RBAC) Matrix
-
-Security is enforced at the controller level using JWT Bearer tokens and the `require_role()` dependency:
-
-| Role | Permissions & Operational Scope |
+| Parameter | Value |
 | :--- | :--- |
-| **`ADMIN`** | Unrestricted global access; user provisioning; system configuration; override audit locks. |
-| **`OPERATOR`** | Disaster triage; SMS ingestion management; scenario switching; manual gap resolution. |
-| **`VERIFIER`** | Field status confirmation; telephone verification logging; ground-truth assessments. |
-| **`RELIEF_PROVIDER`** | Inventory enlistment (available stock); assignment acceptance; dispatch and delivery logging. |
-| **`VIEWER`** | Read-only access to maps, public situation reports, and dashboard statistics. |
+| Mission | Copernicus Sentinel-1A/1B, C-Band SAR |
+| Resolution | 10 m ground sample distance |
+| Polarisation | Dual-pol VV + VH |
+| Water signature | Calibrated backscatter $\sigma^0 < -16.2$ dB — open water is dark in C-Band |
+| Inundation model | Foreshore flattening against administrative centroid elevation |
+| Storage | Vectorised GeoJSON MultiPolygons per scenario, in `flood_simulations` |
+
+**Three active scenarios**, each a distinct hydrological failure mode:
+
+| Scenario | Failure mode | Coverage |
+| :--- | :--- | ---: |
+| Muhuri & Feni River Severe Basin Inundation | River embankment breach → basin-wide sheet flooding | 5 districts |
+| Lower Meghna Coastal Surge Inundation | Tidal surge + salinity intrusion from the Bay of Bengal | 3 districts |
+| Sylhet Surma River Flash Flood | Upstream rainfall-driven flash flooding | 3 districts |
+
+> **Honest labelling.** The MCP tool that serves these extents returns them explicitly as **simulation data**, not as live satellite observations. The platform ships a modelled, deterministic scenario set for demonstration and testing; connecting real Copernicus SAR requires the ingest pipeline in `backend/app/services/geo_service.py` to be pointed at a live STAC endpoint. The distinction is preserved in the API response so no consumer can mistake one for the other.
+
+### 2. BANBEIS Institutional Anchor Geofencing
+
+Every citizen distress vector is snapped to the nearest **verified** institution — a school, college, or cyclone shelter with a confirmed capacity and a registered contact. This is the mechanism that stops phantom deployments: a report is only escalated to a boat squad once a human at a known anchor has confirmed conditions on the ground.
+
+| Property | Value |
+| :--- | :--- |
+| Anchors | 43 institutions in the seed file (BANBEIS / OSM sourced), 21 verified and 22 pending |
+| Coordinates | Direct from the source registry — never inferred |
+| Snapping | Nearest-neighbour Euclidean, with a maximum-distance guard |
+| Verification | Only `VerificationStatus.VERIFIED` records are returned to MCP consumers |
+| Contact log | Every outreach is recorded against the institution (`communications`) |
+
+### 3. Role-Based Access Control (RBAC) Matrix
+
+Authentication is stateless JWT (OAuth2 Bearer). Authorization is role-based, enforced at the route dependency layer.
+
+| Role | Scope |
+| :--- | :--- |
+| `ADMIN` | Full platform access — all resources, all mutations, audit log |
+| `OFFICER` | Field operations — reports, verifications, assignments, deliveries |
+| `NGO` | Provider-scoped — own inventory, own assignments, delivery confirmation |
+| `VIEWER` | Read-only across the operational surface |
+| `SYSTEM` | Service account — ingest webhooks and automated agents |
 
 ---
 
 ## Model Context Protocol (MCP) Integration
 
-ReliefNet natively implements the **Anthropic Model Context Protocol (MCP)** specification (Protocol version `2024-11-05`), exposing its disaster intelligence to autonomous AI agents over **stdio** transport:
-
-```
-┌────────────────────────────────────────────────────────┐
-│             RELIEFNET MCP AGENT INTERFACE              │
-│       JSON-RPC 2.0  •  stdio  •  reliefnet-mcp-server   │
-└──────────────────────────┬─────────────────────────────┘
-                           │
-    ┌──────────────────────┼──────────────────────┐
-    ▼                      ▼                      ▼
-get_flood_            search_nearby_         check_relief_
-inundation_extents    shelters               inventory
-(District SAR data)   (BANBEIS anchors)      (Double-entry)
-    │                      │                      │
-    └──────────────────────┼──────────────────────┘
-                           ▼
-                   detect_spatial_gaps
-                   (Rules A, B, C, D)
-```
+ReliefNet exposes its operational surface to autonomous agents through the **Model Context Protocol** — a JSON-RPC 2.0 transport over stdio. An LLM agent with ReliefNet connected can query flood extents, locate shelters, audit inventory, detect gaps, and parse distress SMS **without inventing a single number**.
 
 ### Registered Agent Tools
 
-1. **`get_flood_inundation_extents`**
-   * *Description*: Retrieves the active flood simulation scenarios for a district, with the affected upazilas, estimated water level and the inundation polygon. The payload states plainly that the source is a *simulation*, not live satellite imagery.
-   * *Arguments*: `{"district": "Feni"}`
-2. **`search_nearby_shelters`**
-   * *Description*: Queries BANBEIS-anchored shelters and cyclone structures in a district or upazila. Only institutions marked `VERIFIED` are returned — an unverified site is not somewhere to send people.
-   * *Arguments*: `{"district": "Feni", "upazila": "Sonagazi"}`
-3. **`check_relief_inventory`**
-   * *Description*: Inspects the double-entry stock ledger (`available`, `reserved`, `delivered`, and the derived `free` quantity), optionally filtered by category or by the upazilas a provider operates in.
-   * *Arguments*: `{"category": "FOOD"}`
-4. **`detect_spatial_gaps`**
-   * *Description*: Runs the operational gap engine to identify unreached flood sectors, missing ground truth, overdue convoys and aid duplication. Omitting `district` returns the global picture.
-   * *Arguments*: `{"district": "Feni"}` *(optional)*
-5. **`parse_distress_sms`**
-   * *Description*: Passes raw Bangla/English/Banglish SMS through the ReliefNet NLU engine, extracting location, needs, severity, household and people counts, and the trapped flag. The response reports whether the learned model or the regex fallback was used, so a regex-derived location can be weighted differently.
-   * *Arguments*: `{"sms_body": "Parshuram e 50 family panibondi, khabar nai"}`
+All five tools read live platform data. None of them returns a hardcoded or echoed response.
+
+| Tool | Required args | Optional args | Returns |
+| :--- | :--- | :--- | :--- |
+| `get_flood_inundation_extents` | `district` | — | Active flood scenarios and their inundation polygons for a district, explicitly labelled as simulation data |
+| `search_nearby_shelters` | `district` | `upazila`, `limit` (1–100, default 20) | Verified BANBEIS schools, colleges and cyclone shelters for ground-truthing |
+| `check_relief_inventory` | — | `category` (FOOD/WATER/MEDICINE/SHELTER/BOAT/HYGIENE), `upazila` | Provider and resource ledger totals — `available`, `reserved`, `delivered`, and derived `free` |
+| `detect_spatial_gaps` | — | `district` | Gap alerts from the production gap engine; omit `district` for the global picture |
+| `parse_distress_sms` | `sms_body` | `sender` | Full NLU extraction — location, needs, severity, households, people, trapped flag |
+
+**Inventory arithmetic.** `free` is derived, not stored:
+
+```text
+free = available - reserved
+```
+
+where `available` is the quantity still in stock after reservations, `reserved` is committed to assignments but not yet handed over, and `delivered` is field-confirmed. This mirrors the double-entry ledger exactly, so an agent can never infer a positive stock figure the platform would refuse to dispatch.
 
 ### Tool Layer Architecture
 
-The MCP server is **transport only**. Every tool's behaviour lives in `backend/app/mcp/tools.py`, which calls the same service layer the REST API uses. Two consequences matter:
+The MCP layer is a **thin transport over the same service layer the REST API uses**. There is no second copy of the domain logic and no separate database path — a tool and a REST endpoint cannot disagree.
 
-* An agent and the web dashboard observe the **same database** — there is no second copy of the truth to drift out of sync.
-* The tools are **unit-testable** without spawning a process or speaking JSON-RPC over stdio.
+```mermaid
+graph TB
+    AGENT["LLM Agent<br/>Claude Desktop / Cursor / Custom"]
+    TRANSPORT["scripts/reliefnet_mcp_server.py<br/>thin JSON-RPC 2.0 stdio transport<br/>stdout = JSON-RPC frames only<br/>logs go to stderr"]
 
-Tools never raise. An unknown tool, a bad argument list, or a failing query is reported as a structured `{"status": "ERROR", ...}` payload, so a misbehaving agent receives an actionable message instead of a dead connection. Flood and shelter tools likewise report `NO_SCENARIO` rather than an empty success when a district has no data, so a caller cannot mistake "nothing exists" for "nothing to report".
+    AGENT <==>|stdin / stdout| TRANSPORT
 
-The server writes **only** JSON-RPC frames to stdout; all logging is routed to stderr, since a client parsing stdout as a JSON stream would otherwise fail on the first log record it encountered.
+    TRANSPORT --> DISPATCH["call_tool(name, arguments)<br/>dispatch + argument validation"]
 
-#### Connecting an MCP Client
+    DISPATCH --> TOOLS["backend/app/mcp/tools.py<br/>5 tool implementations"]
 
-The server speaks stdio, so it is registered as a subprocess in the client's config. Run it from the repository root so the backend package is importable:
+    TOOLS --> GAPSVC["gap_service<br/>detect_operational_gaps"]
+    TOOLS --> NLUSVC["nlp.inference<br/>model + regex union"]
+    TOOLS --> DB["SQLAlchemy session<br/>FloodSimulation · Institution<br/>ReliefProvider · ReliefResource"]
+
+    GAPSVC --> DB
+    NLUSVC --> DB
+
+    TOOLS --> RESULT["Structured result<br/>{status: SUCCESS, ...}"]
+    DISPATCH --> RESULT
+    RESULT --> TRANSPORT
+    TRANSPORT -->|JSON-RPC response| AGENT
+
+    ERR["Error handling<br/>unknown tool / bad args / service failure"] -.->|"{status: ERROR, ...}"| DISPATCH
+
+    style TRANSPORT fill:#1e1e38,stroke:#8b5cf6,stroke-width:2px,color:#f8fafc
+    style TOOLS fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc
+    style RESULT fill:#052e16,stroke:#16a34a,color:#f8fafc
+    style ERR fill:#1c1917,stroke:#f59e0b,color:#f8fafc
+```
+
+**Design guarantees**
+### Connecting an MCP Client
 
 ```json
 {
@@ -484,15 +993,33 @@ The server speaks stdio, so it is registered as a subprocess in the client's con
     "reliefnet": {
       "command": "python",
       "args": ["scripts/reliefnet_mcp_server.py"],
-      "cwd": "/absolute/path/to/ReliefNet"
+      "cwd": "/absolute/path/to/ReliefNet",
+      "env": {
+        "PYTHONPATH": "/absolute/path/to/ReliefNet",
+        "HF_HUB_OFFLINE": "1"
+      }
     }
   }
 }
 ```
 
-The tools read the database directly, so no API server needs to be running for them to work — only the database and, for `parse_distress_sms`, the trained NLU checkpoint. When the model artifacts are absent the SMS tool falls back to the regex parser and reports `"parser": "regex fallback"` in its response.
+The server speaks JSON-RPC 2.0 over stdin/stdout. A minimal handshake:
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"demo","version":"1.0"}}}
+```
+
+```json
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"detect_spatial_gaps","arguments":{"district":"Noakhali"}}}
+```
+
+> **Note:** the MCP server imports the same application package as the REST API, so `PYTHONPATH` must point at the repository root, and the model checkpoint must be present under `backend/app/nlp/artifacts/`.
 
 ---
+| **Script mix** | code-switched 5,692 · dominant-Latin 3,436 · dominant-Bangla 2,256 · Banglish 182 · pure English 43 · Bangla-numerals 118 |
+| **Phenomena** | typo:benglish 545 · typo:duplicate 490 · typo:qwerty 283 · typo:swap 175 · typo:drop 172 |
+| **Hard slice** | 1,415 (23.6%) |
+| **No-location examples** | 868 (14.5%) |
 
 ## Repository Anatomy
 
@@ -500,83 +1027,108 @@ The tools read the database directly, so no API server needs to be running for t
 ReliefNet/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                     # ASGI application setup, CORS, lifespan seeding
-│   │   ├── api/v1/
-│   │   │   ├── api.py                  # API router aggregation (15 sub-routers)
-│   │   │   └── endpoints/              # Modular endpoint controllers
-│   │   │       ├── auth.py             # JWT OAuth2 authentication & registration
-│   │   │       ├── overview.py         # Real-time pipeline triage & summary stats
-│   │   │       ├── geo.py              # Spatial boundary queries (GeoJSON)
-│   │   │       ├── flood.py            # SAR flood extent queries & simulations
-│   │   │       ├── institutions.py     # BANBEIS anchor registry & search
-│   │   │       ├── providers.py        # Relief agency registration & stock ledger
-│   │   │       ├── reports.py          # Citizen community report intake
-│   │   │       ├── sms.py              # Inbound SMS gateway & telco simulation
-│   │   │       ├── verification.py     # Field ground-truthing records
-│   │   │       ├── assignments.py      # Relief convoy assignment management
-│   │   │       ├── deliveries.py       # Delivery confirmation & receipt logging
-│   │   │       ├── gaps.py             # Automated gap & duplication analytics
-│   │   │       ├── intelligence.py     # Triage, recommendations, duplicates, forecast
-│   │   │       ├── audit.py            # Immutable system audit log queries
-│   │   │       └── health.py           # Health & readiness probes
+│   │   ├── main.py                    # FastAPI app factory, CORS, lifespan seeding
 │   │   ├── core/
-│   │   │   ├── config.py               # Pydantic BaseSettings environment manager
-│   │   │   ├── database.py             # SQLAlchemy 2.0 engine & session maker
-│   │   │   └── security.py             # Bcrypt hashing & JWT token encoding/decoding
-│   │   ├── models/                     # Declarative ORM entities
-│   │   │   ├── user.py, geo.py, institution.py, flood.py, provider.py,
-│   │   │   ├── report.py, sms.py, verification.py, assignment.py,
-│   │   │   ├── delivery.py, audit.py, communication.py, enums.py
-│   │   ├── schemas/                    # Pydantic v2 validation contracts
-│   │   ├── services/
-│   │   │   ├── gap_service.py          # Spatial gap & duplication intelligence
-│   │   │   ├── triage_service.py       # Auto-triage & priority scoring
-│   │   │   ├── recommendation_service.py # Resource & provider matching
-│   │   │   ├── duplicate_service.py    # Cross-report similarity detection
-│   │   │   ├── forecast_service.py     # Demand-vs-capacity forecasting
-│   │   │   └── audit_service.py        # Immutable audit logging service
+│   │   │   ├── config.py              # Pydantic Settings, CORS origins, DB URL
+│   │   │   ├── database.py            # SQLAlchemy engine + session factory
+│   │   │   └── security.py            # JWT encode/decode, bcrypt hashing
+│   │   ├── models/                    # 14 ORM tables across 13 modules
+│   │   │   ├── user.py                # users
+│   │   │   ├── geo.py                 # administrative_areas (4-level hierarchy)
+│   │   │   ├── institution.py         # institutions (BANBEIS anchors)
+│   │   │   ├── flood.py               # flood_simulations
+│   │   │   ├── provider.py            # relief_providers, relief_resources
+│   │   │   ├── report.py              # community_reports
+│   │   │   ├── sms.py                 # sms_messages
+│   │   │   ├── verification.py        # verification_records
+│   │   │   ├── assignment.py          # relief_assignments
+│   │   │   ├── delivery.py            # relief_deliveries, delivery_items
+│   │   │   ├── communication.py       # communications
+│   │   │   ├── audit.py               # audit_logs
+│   │   │   └── enums.py               # shared enums
+│   │   ├── schemas/                   # Pydantic request/response contracts
+│   │   ├── api/v1/
+│   │   │   ├── api.py                 # 15 router registrations
+│   │   │   └── endpoints/             # health, auth, geo, flood, institutions,
+│   │   │                             # providers, reports, sms, verification,
+│   │   │                             # assignments, deliveries, gaps,
+│   │   │                             # intelligence, audit, overview
+│   │   ├── services/                  # Domain logic — shared by REST and MCP
+│   │   │   ├── triage_service.py      # Explainable 0–100 priority scoring
+│   │   │   ├── gap_service.py         # 4-rule gap & duplication engine
+│   │   │   ├── duplicate_service.py   # Spatial + temporal + textual similarity
+│   │   │   ├── recommendation_service.py # Sector ↔ provider matching
+│   │   │   ├── forecast_service.py    # Demand vs capacity projection
+│   │   │   ├── audit_service.py       # Append-only audit trail
+│   │   │   └── geo_service.py         # Boundary + anchor resolution
 │   │   ├── sms/
-│   │   │   ├── parser.py               # Bilingual regex & numeral parsing
-│   │   │   └── provider.py             # Webhook SMS provider interface
-│   │   ├── mcp/
-│   │   │   └── tools.py                # MCP tool implementations (real service calls)
-│   │   └── geo/
-│   │       └── boundary_loader.py      # Seed loader for GeoJSON boundaries
-│   ├── tests/
-│   │   ├── conftest.py                 # In-memory SQLite fixtures & mock clients
-│   │   ├── test_auth.py                # RBAC & authentication tests
-│   │   ├── test_geo_institutions.py    # Spatial anchor & bounding box tests
-│   │   ├── test_operational_loop.py    # End-to-end operational dispatch loop
-│   │   └── test_sms.py                 # Bilingual SMS extraction unit tests
-│   └── requirements.txt                # Production Python dependencies
-│
+│   │   │   └── parser.py              # Deterministic regex NLU (fallback + union)
+│   │   ├── nlp/
+│   │   │   ├── inference.py           # BanglaBERT runtime + union strategy
+│   │   │   └── artifacts/             # model_state.pt, model_meta.json (gitignored)
+│   │   └── mcp/
+│   │       ├── tools.py               # 5 MCP tool implementations
+│   │       └── __init__.py
+│   ├── tests/                         # 103 tests across 10 files
+│   └── requirements.txt
 ├── frontend/
 │   ├── src/
-│   │   ├── App.tsx                     # Protected routes, RootRedirect, providers
-│   │   ├── main.tsx                    # React DOM bootstrapper
-│   │   ├── api/client.ts               # Axios instance with auto JWT injection
-│   │   ├── context/
-│   │   │   ├── AuthContext.tsx         # User identity & token persistence
-│   │   │   ├── ScenarioContext.tsx     # Active flood scenario state
-│   │   │   └── MapStateContext.tsx     # Map coordinate & viewport synchronization
-│   │   ├── features/map/
-│   │   │   ├── MapLibreMap.tsx         # GPU-accelerated MapLibre container
-│   │   │   └── sarFloodData.ts         # Sentinel-1 multi-polygon datasets
-│   │   ├── pages/
-│   │   │   ├── LoginPage.tsx           # Authentication & Demo Admin access
-│   │   │   ├── OverviewPage.tsx        # Command overview & SMS triage pipeline
-│   │   │   ├── MapPage.tsx             # Geospatial operational map
-│   │   │   ├── OperationsPage.tsx      # Fleet management & ledger reconciliation
-│   │   │   └── AboutPage.tsx           # Platform technical documentation
-│   │   └── types/index.ts              # Complete TypeScript domain contracts
-│   ├── package.json
-│   ├── vite.config.ts
-│   └── tailwind.config.js
-│
+│   │   ├── App.tsx                    # Router + providers + error boundary
+│   │   ├── main.tsx                   # React root
+│   │   ├── index.css                  # Tailwind layers + drawer animations
+│   │   ├── api/
+│   │   │   ├── client.ts              # Axios instance + response guards
+│   │   │   ├── intelligence.ts        # Intelligence payload types
+│   │   │   └── intelligenceApi.ts     # Typed intelligence endpoints
+│   │   ├── components/
+│   │   │   ├── layout/                # AppLayout, Navbar, Sidebar
+│   │   │   └── ui/                    # Modal, SideDrawer, StatusBadge, ErrorBoundary
+│   │   ├── context/                   # AuthContext, MapStateContext, ScenarioContext
+│   │   ├── features/
+│   │   │   ├── map/MapLibreMap.tsx    # SAR layers, clustering, verification
+│   │   │   └── intelligence/          # Dashboard content, drawer wrapper, shape guard
+│   │   ├── pages/                     # Overview, Map, Operations, About, Login
+│   │   ├── types/                     # Shared domain types
+│   │   └── lib/utils.ts
+│   ├── dist/                          # Production build output
+│   ├── vercel.json                    # SPA rewrite, /api excluded
+│   ├── nginx.conf                     # Docker: proxies /api to the backend
+│   └── package.json
 ├── scripts/
-│   ├── reliefnet_mcp_server.py         # Standardized MCP stdio server
-│   └── seed_demo_data.py               # Mock scenario seed script
-├── data/                               # Bangladesh admin hierarchy & institutions
+│   ├── reliefnet_mcp_server.py        # MCP JSON-RPC 2.0 stdio transport
+│   ├── seed_demo_data.py              # Idempotent demo dataset seeding
+│   └── nlp/                           # 19 modules — corpus, training, evaluation
+│       ├── label_space.py             # SINGLE SOURCE OF TRUTH for all label spaces
+│       ├── build_dataset.py           # Corpus generator
+│       ├── split_dataset.py           # Stratified partitioning
+│       ├── validate_dataset.py        # Independent label re-derivation
+│       ├── encoding.py                # Tokenization + collation
+│       ├── model.py                   # Multi-task architecture + heads
+│       ├── train.py                   # Training loop
+│       ├── evaluate.py                # Metrics vs. the regex baseline
+│       ├── rebuild_meta.py            # Rebuild metadata from a checkpoint
+│       ├── gazetteer.py               # Location alias resolution
+│       ├── golden_set.py              # 16 hand-written labelled messages
+│       └── ...                        # compare_baseline, compare_needs, measure_union,
+│                                      # score_golden, show_eval, sweep_thresholds,
+│                                      # taxonomy, validate_dataset
+├── data/
+│   ├── boundaries/bangladesh_admin.json
+│   ├── institutions/bangladesh_institutions.json
+│   ├── flood/flood_simulations.json
+│   └── nlp/
+│       ├── dataset_card.md            # Full corpus documentation
+│       ├── banglish_sms_dataset.jsonl # 6,000 generated examples
+│       ├── golden_set.jsonl
+│       ├── eval_report.json
+│       └── splits/{train,validation,test,hard_test}.jsonl
+├── docs/
+│   ├── nlp-status.md                  # NLP architecture, metrics, known weakness
+│   └── logo.png
+├── tests/                             # (integration suites)
+├── docker-compose.yml                 # PostGIS + backend + frontend
+├── start_dev.bat / start_dev.sh
+├── .env.example
 └── README.md
 ```
 
@@ -584,41 +1136,39 @@ ReliefNet/
 
 ## REST API Specification
 
-ReliefNet exposes a fully documented OpenAPI specification at `/api/v1/docs`.
+**55 operations across 45 paths and 15 routers.** Authentication is declared per operation, not per path, so the split is:
 
-| Tag | HTTP Method | Route | Description | Auth Required |
-| :--- | :--- | :--- | :--- | :--- |
-| **System** | `GET` | `/health` | Kubernetes liveness probe | No |
-| **System** | `GET` | `/ready` | Database readiness check | No |
-| **Auth** | `POST` | `/api/v1/auth/login` | JSON body `{email, password}`; returns JWT | No |
-| **Auth** | `POST` | `/api/v1/auth/register` | Register new user with specific role | Admin |
-| **Overview** | `GET` | `/api/v1/overview/metrics` | Live triage metrics & summary KPIs | Yes |
-| **Overview** | `GET` | `/api/v1/overview/recent-activity` | Recent audit activity feed | Yes |
-| **SMS** | `POST` | `/api/v1/sms/webhook` | Telco webhook for citizen distress SMS (form-encoded `From`/`Body`) | No (Webhook) |
-| **SMS** | `POST` | `/api/v1/sms/simulate` | Generates synthetic emergency SMS | Operator+ |
-| **Reports** | `GET` | `/api/v1/reports/` | List citizen distress reports with filters | Yes |
-| **Reports** | `POST` | `/api/v1/reports/` | Submit a direct field distress report | Yes |
-| **Geo** | `GET` | `/api/v1/geo/boundaries` | Retrieve administrative boundaries (GeoJSON) | Yes |
-| **Flood** | `GET` | `/api/v1/flood/simulations` | List active SAR-derived flood scenarios | Yes |
-| **Institutions**| `GET` | `/api/v1/institutions/` | Query verified BANBEIS shelters & anchors | Yes |
-| **Verification**| `GET` | `/api/v1/verification` | List ground-truth verification records | Yes |
-| **Verification**| `POST` | `/api/v1/verification` | Record ground-truth status verification | Verifier+ |
-| **Verification**| `GET` | `/api/v1/verification/signals` | Area need signals & nearby ground-truth anchors | Yes |
-| **Gaps** | `GET` | `/api/v1/gaps` | Execute automated gap & duplication engine | Yes |
-| **Triage** | `GET` | `/api/v1/intelligence/triage` | Auto-triage queue with explainable priority scores | Yes |
-| **Triage** | `GET` | `/api/v1/intelligence/recommendations` | Recommended providers & coverage for a sector | Yes |
-| **Triage** | `GET` | `/api/v1/intelligence/duplicates` | Cross-report duplicate & similarity detection | Yes |
-| **Triage** | `GET` | `/api/v1/intelligence/forecast` | Demand-vs-capacity forecast per sector | Yes |
-| **Triage** | `GET` | `/api/v1/intelligence/dashboard` | Combined intelligence payload for the Overview dashboard | Yes |
-| **Providers** | `GET` | `/api/v1/providers/` | List registered NGOs & inventory | Yes |
-| **Providers** | `POST` | `/api/v1/providers/` | Enlist new humanitarian agency & stock | Operator+ |
-| **Assignments**| `POST` | `/api/v1/assignments/` | Allocate relief convoy to target union | Operator+ |
-| **Assignments**| `PATCH`| `/api/v1/assignments/{id}/status` | Update assignment status (e.g. IN_TRANSIT) | Provider+ |
-| **Deliveries** | `POST` | `/api/v1/deliveries/` | Confirm delivery & release inventory | Provider+ |
-| **Audit** | `GET` | `/api/v1/audit` | Query immutable operational audit log | Admin |
+| Coverage | Paths | Notes |
+| :--- | ---: | :--- |
+| Fully authenticated | 6 | Every method requires a bearer token |
+| Fully open | 31 | Public ingestion, read-only lookups, health |
+| Mixed | 8 | Read open, write authenticated (e.g. `GET /api/v1/reports` open, `POST` authenticated) |
 
-The full, always-accurate route list is served by the live OpenAPI document at
-`/api/v1/openapi.json` (57 routes across 14 routers).
+That is 14 paths carrying at least one authenticated operation and 39 carrying at least one open operation.
+
+| Router | Prefix | Operations |
+| :--- | :--- | :---: |
+| System & Health | `/api/v1/system` | 2 |
+| Authentication | `/api/v1/auth` | 3 |
+| Geospatial & Boundaries | `/api/v1/geo` | 5 |
+| Flood Simulation | `/api/v1/flood` | 1 |
+| Institutions & Anchors | `/api/v1/institutions` | 5 |
+| Relief Providers & Resources | `/api/v1/providers` | 8 |
+| Community Reports | `/api/v1/reports` | 6 |
+| SMS Gateway & Simulator | `/api/v1/sms` | 3 |
+| Ground-Truth Verification | `/api/v1/verification` | 3 |
+| Relief Assignments | `/api/v1/assignments` | 4 |
+| Relief Deliveries | `/api/v1/deliveries` | 2 |
+| Gap & Duplication Intelligence | `/api/v1/gaps` | 2 |
+| Triage, Recommendations & Forecasting | `/api/v1/intelligence` | 5 |
+| Audit Log | `/api/v1/audit` | 1 |
+| Command Overview | `/api/v1/overview` | 2 |
+| Root | `/` | 1 |
+| Health probes | `/health`, `/ready` | 2 |
+
+Interactive documentation: `http://localhost:8000/api/v1/docs` (Swagger UI) and `/api/v1/redoc`.
+
+**Authentication.** All protected routes require an `Authorization: Bearer <token>` header. Obtain a token with `POST /api/v1/auth/login`. The SMS ingestion webhook and the health probes are deliberately open so a telco gateway can push during a network outage.
 
 ---
 
@@ -626,7 +1176,7 @@ The full, always-accurate route list is served by the live OpenAPI document at
 
 ### System Prerequisites
 * **Python**: `3.11` or higher
-* **Node.js**: `18.x` or `20.x LTS`
+* **Node.js**: `18.x` or `20.x` LTS
 * **Package Managers**: `pip` and `npm`
 
 ### 1. Environment Configuration
@@ -639,16 +1189,16 @@ PROJECT_NAME="ReliefNet Bangladesh"
 PORT=8000
 HOST=0.0.0.0
 DATABASE_URL=sqlite:///./reliefnet.db
-JWT_SECRET=reliefnet-production-grade-secret-key-2026-bangladesh
+JWT_SECRET="change-me-in-production"
 JWT_ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=1440
+ACCESS_TOKEN_EXPIRE_MINUTES="60"
 MAP_STYLE_URL=https://demotiles.maplibre.org/style.json
 ```
 
 ### 2. Backend Initialization
 
 ```bash
-# 1. Create and activate Python virtual environment
+# 1. Create and activate a Python virtual environment
 python -m venv .venv
 
 # Windows:
@@ -659,24 +1209,26 @@ source .venv/bin/activate
 # 2. Install dependencies
 pip install -r backend/requirements.txt
 
-# 3. Start the FastAPI development server with hot-reload
+# 3. (Optional) Install the NLU extras — needed only for the ML model
+pip install transformers torch
+
+# 4. Start the FastAPI development server with hot-reload
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
-*API Swagger documentation will be available at:* `http://localhost:8000/api/v1/docs`
+
+*API Swagger documentation:* `http://localhost:8000/api/v1/docs`
+
+> **The ML extras are optional.** `transformers` and `torch` are **not** declared in `backend/requirements.txt` — they are only needed for the BanglaBERT model. Without them the platform still runs, and the SMS parser falls back to the deterministic regex NLU. Install them when you want the model, and place a checkpoint at `backend/app/nlp/artifacts/model_state.pt`.
 
 ### 3. Frontend Initialization
 
 ```bash
-# 1. Navigate to the frontend workspace
 cd frontend
-
-# 2. Install NPM dependencies
 npm install
-
-# 3. Start Vite HMR server
 npm run dev
 ```
-*Access the Web Application at:* `http://localhost:5173`
+
+*Web Application:* `http://localhost:5173`
 
 ### 4. Production Frontend Build
 
@@ -685,8 +1237,7 @@ cd frontend
 npm run build          # tsc && vite build -> frontend/dist
 ```
 
-The built app calls the backend through `VITE_API_BASE_URL`, falling back to
-the relative path `/api/v1`:
+The built app calls the backend through `VITE_API_BASE_URL`, falling back to the relative path `/api/v1`:
 
 ```bash
 # frontend/.env.production   (see frontend/.env.production.example)
@@ -701,88 +1252,94 @@ VITE_API_BASE_URL=https://your-backend-host/api/v1
 | Vercel | `frontend/vercel.json` rewrites every non-`/api` path to `/index.html` | `/api` is excluded from the rewrite so it can reach the backend. |
 | Static host | Set `VITE_API_BASE_URL` to the absolute backend URL | The host must allow CORS from the frontend origin. |
 
-> **Note:** the Vercel rewrite must never swallow `/api`. If it does, the host
-> answers API calls with `200 OK` and the SPA shell; the client detects the
-> `text/html` response and surfaces an explicit error instead of failing
-> silently.
+> **The Vercel rewrite must never swallow `/api`.** If it does, the host answers API calls with `200 OK` and the SPA shell; the client detects the `text/html` response and surfaces an explicit error instead of failing silently.
 
-> **Important:** on a static host the relative `/api/v1` fallback resolves to
-> the frontend's own domain, so every API call returns `404` and the
-> intelligence dashboard reports "Intelligence unavailable". Set an absolute
-> `VITE_API_BASE_URL` and rebuild.
+> **On a static host**, the relative `/api/v1` fallback resolves to the frontend's own domain, so every API call returns `404` and the intelligence dashboard reports "Intelligence unavailable". Set an absolute `VITE_API_BASE_URL` and rebuild.
+
+### 5. Docker Compose (Full Stack)
+
+```bash
+docker compose up --build
+```
+
+Brings up PostGIS (`localhost:5433`), the backend (`localhost:8000`), and the frontend (`localhost:3000`).
 
 ---
 
 ## Verification & Test Automation
 
-The repository includes comprehensive backend Pytest suites covering security, geographic models, SMS parsing, and the complete operational lifecycle, along with TypeScript strict compilation:
+### Backend Test Suite
+
+**103 tests across 10 files**, covering security, geospatial models, the SMS/NLU contract, the intelligence services, the MCP tool layer, and the full operational lifecycle.
 
 ```bash
-# ─── Execute Backend Test Suites ────────────────────────────────
 pytest backend/tests/ -v --tb=short
+```
 
-# Output:
-# backend/tests/test_auth.py::test_login_success PASSED
-# backend/tests/test_auth.py::test_role_rbac_enforcement PASSED
-# backend/tests/test_geo_institutions.py::test_seed_boundaries PASSED
-# backend/tests/test_geo_institutions.py::test_banbeis_anchor_query PASSED
-# backend/tests/test_sms.py::test_bangla_numeral_normalization PASSED
-# backend/tests/test_sms.py::test_distress_extraction_pipeline PASSED
-# backend/tests/test_operational_loop.py::test_full_dispatch_cycle PASSED
-# backend/tests/test_operational_loop.py::test_gap_engine_rules PASSED
-# ======================== 8 passed in 3.54s ========================
+| Test file | Tests | Covers |
+| :--- | ---: | :--- |
+| `test_mcp_tools.py` | 28 | All 5 MCP tools, error paths, stdout purity |
+| `test_intelligence.py` | 22 | Triage scoring, gap rules, duplicates, forecast |
+| `test_nlp_dataset.py` | 16 | Shared vocabulary, corpus alignment, index snapping |
+| `test_nlp_model.py` | 15 | Architecture, heads, loss masking, decoding |
+| `test_nlp_runtime.py` | 11 | Inference contract, checkpoint loading, union behaviour |
+| `test_geo_institutions.py` | 3 | Boundary hierarchy, anchor resolution |
+| `test_regressions.py` | 3 | Previously-fixed crash regressions |
+| `test_auth.py` | 2 | Login, JWT issuance, RBAC enforcement |
+| `test_sms.py` | 2 | Webhook ingestion, report persistence |
+| `test_operational_loop.py` | 1 | End-to-end triage → assign → deliver |
 
-# ─── Verify Frontend Type Safety & Production Build ─────────────
-npm --prefix frontend run build
+### Frontend Type Check
 
-# Output:
-# ✓ 1607 modules transformed.
-# dist/index.html                   0.82 kB
-# dist/assets/index-D89xL1k.css    32.14 kB
-# dist/assets/index-Bq54Lm2.js    641.82 kB
-# ✓ built in 11.22s with 0 errors.
+```bash
+cd frontend && npx tsc --noEmit
+```
+
+### NLP Pipeline Verification
+
+```bash
+python scripts/nlp/validate_dataset.py     # independent label re-derivation
+python scripts/nlp/evaluate.py              # model vs. regex on all splits
+python scripts/nlp/show_eval.py             # human-readable metric report
 ```
 
 ---
 
 ## Team & Acknowledgments
 
-ReliefNet was conceived and developed by **Team Detroit Dots** for the **International AI Builders Congress 2026**:
+ReliefNet was engineered as a demonstration of applying modern GIS, deep learning, and agent interoperability protocols to low-resource humanitarian logistics.
 
-<table>
-  <tr>
-    <td align="center" width="20%">
-      <strong>Mahadi Rahman Jihad</strong><br>
-      <sub>System Architecture & Backend</sub>
-    </td>
-    <td align="center" width="20%">
-      <strong>Tartib Kaiser Munna</strong><br>
-      <sub>Spatial Analytics & SAR Engine</sub>
-    </td>
-    <td align="center" width="20%">
-      <strong>Tasfia Mozumder Aupy</strong><br>
-      <sub>Bilingual NLP & Data Pipelines</sub>
-    </td>
-    <td align="center" width="20%">
-      <strong>Tahseen Alam Tahseen</strong><br>
-      <sub>Frontend UX & MapLibre Visuals</sub>
-    </td>
-    <td align="center" width="20%">
-      <strong>Aminul Islam</strong><br>
-      <sub>Disaster Logistics & Ground Testing</sub>
-    </td>
-  </tr>
-</table>
+**Advisory Context.** The platform's operational design draws on established humanitarian coordination frameworks, including the UN OCHA Humanitarian Data Exchange standards and INSARAG's principles for accountable resource allocation in disaster response.
 
 ### Scientific & Data Acknowledgments
-* **Copernicus Emergency Management Service (EMS)** for Sentinel-1 C-Band synthetic aperture radar datasets.
-* **Bangladesh Bureau of Educational Information and Statistics (BANBEIS)** for public institutional shelter geometries.
-* **Survey of Bangladesh (SoB)** and **OpenStreetMap Contributors** for boundary shapefiles.
+
+* **BANBEIS** (Bangladesh Bureau of Educational Information and Statistics) — institutional shelter geometries, capacities, and administrative identifiers.
+* **Survey of Bangladesh (SoB)** and **OpenStreetMap contributors** — administrative boundary and anchor coordinate data.
+* **European Space Agency / Copernicus** — Sentinel-1 C-Band SAR mission specification and the radiometric basis for the inundation model.
+
+The generated SMS corpus is a synthetic composition produced by `scripts/nlp/build_dataset.py`. **No real citizen message, phone number, or personally identifying information was collected, stored, or used** in building this repository.
 
 ---
 
 ## Legal & Copyright
 
-© 2026 **Detroit Dots**. All rights reserved.
+© 2026 ReliefNet — Academic and humanitarian demonstration project.
 
-Developed for the **International AI Builders Congress 2026**. Unauthorized duplication, distribution, or commercial exploitation is strictly prohibited without explicit written consent from the copyright holders.
+* This software is provided for **educational, research, and humanitarian-simulation purposes**.
+* It is **not** an officially sanctioned governmental emergency-management system, and it must not be deployed as a live life-safety system without formal institutional validation, human-in-the-loop verification, and appropriate regulatory oversight.
+* All geographic and institutional datasets remain the property of their respective original publishers (BANBEIS, Survey of Bangladesh, OpenStreetMap contributors) and are redistributed here under their respective open-data terms.
+* The NLP corpus is fully synthetic and carries no third-party personal data.
+
+---
+
+<p align="center">
+  <sub><strong>ReliefNet</strong> — Built for the responders who have to decide in minutes, with incomplete information, during the worst week of a year's worth of rain.</sub>
+</p>
+
+| Guarantee | How it is enforced |
+| :--- | :--- |
+| **Stdout purity** | stdout carries only JSON-RPC frames; all logging goes to stderr. The MCP logger gets its own stderr handler and root propagation is disabled — harness-owned handlers are never mutated. |
+| **Errors never kill the session** | Unknown tools, invalid arguments and service failures return `{"status": "ERROR", ...}` instead of terminating the connection. |
+| **No hallucinated numbers** | Every tool reads the same ORM rows the REST API reads. |
+| **Verified-only shelters** | `search_nearby_shelters` filters to `VerificationStatus.VERIFIED` — unverified institutions are never offered as ground truth. |
+| **Explicit provenance** | Flood extents are labelled as simulation data in the response body. |
