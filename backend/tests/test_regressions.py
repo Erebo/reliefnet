@@ -147,6 +147,10 @@ def test_institution_backed_verify_assign_deliver_persistence(client, auth_heade
     }, headers=headers)
     assert prov_res.status_code == 201
     prov_id = prov_res.json()["id"]
+    stock_res = client.post(f"/api/v1/providers/{prov_id}/resources", json={
+        "category": "FOOD", "item_name": "Emergency Food Packs", "available_qty": 50, "unit": "packages",
+    }, headers=headers)
+    assert stock_res.status_code == 201
 
     assign_res = client.post("/api/v1/assignments", json={
         "provider_id": prov_id,

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_db
 from backend.app.core.security import get_current_user, require_role
+from backend.app.models.assignment import ReliefAssignment
 from backend.app.models.provider import ReliefProvider, ReliefResource
 from backend.app.models.user import User
 from backend.app.models.enums import ProviderType, ResourceCategory, UserRole
@@ -12,6 +13,7 @@ from backend.app.schemas.provider import (
     ProviderOut, ProviderCreate, ProviderUpdate,
     ResourceOut, ResourceCreate, ResourceUpdate
 )
+from backend.app.services import inventory_service
 from backend.app.services.audit_service import log_audit_event
 
 router = APIRouter()
@@ -154,6 +156,13 @@ def delete_provider(
     if not provider:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Relief Provider not found")
 
+    if db.query(ReliefAssignment.id).filter(ReliefAssignment.provider_id == provider_id).first():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Provider has relief assignments and cannot be deleted. Mark it unavailable instead."
+        )
+
+    provider_name = provider.name
     db.delete(provider)
     db.commit()
 
@@ -164,7 +173,7 @@ def delete_provider(
         entity_id=provider_id,
         user_id=current_user.id,
         actor_name=current_user.full_name,
-        details=f"Deleted provider {provider.name}"
+        details=f"Deleted provider {provider_name}"
     )
     return None
 
@@ -216,15 +225,24 @@ def update_provider_resource(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
-    """Update stock counts for a provider resource."""
-    resource = db.query(ReliefResource).filter(
-        ReliefResource.id == resource_id,
-        ReliefResource.provider_id == provider_id
-    ).first()
+    """
+    Update a provider resource, e.g. set available stock after a recount.
+
+    Reserved and delivered counts only change through assignments and deliveries.
+    """
+    lines = inventory_service.lock_provider_stock(db, provider_id)
+    resource = next((line for line in lines if line.id == resource_id), None)
     if not resource:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource item not found")
 
-    update_data = res_update.model_dump(exclude_unset=True)
+    update_data = res_update.model_dump(exclude_none=True)
+    new_category = update_data.get("category", resource.category)
+    if new_category != resource.category and resource.reserved_qty > 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot change the category while stock is reserved for assignments."
+        )
+    old_available = resource.available_qty
     for field, val in update_data.items():
         setattr(resource, field, val)
 
@@ -238,7 +256,7 @@ def update_provider_resource(
         entity_id=resource.id,
         user_id=current_user.id,
         actor_name=current_user.full_name,
-        details=f"Updated inventory for {resource.item_name}"
+        details=f"Updated inventory for {resource.item_name} (available {old_available} -> {resource.available_qty})"
     )
 
     return resource
@@ -251,14 +269,29 @@ def delete_provider_resource(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
-    """Delete a resource inventory item."""
-    resource = db.query(ReliefResource).filter(
-        ReliefResource.id == resource_id,
-        ReliefResource.provider_id == provider_id
-    ).first()
+    """Delete a resource inventory item that has no stock reserved."""
+    lines = inventory_service.lock_provider_stock(db, provider_id)
+    resource = next((line for line in lines if line.id == resource_id), None)
     if not resource:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource item not found")
 
+    if resource.reserved_qty > 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"{resource.reserved_qty} {resource.unit} are reserved for assignments; deliver or cancel those first."
+        )
+
+    details = f"Deleted resource {resource.item_name} (available {resource.available_qty}, delivered {resource.delivered_qty})"
     db.delete(resource)
     db.commit()
+
+    log_audit_event(
+        db=db,
+        action="RESOURCE_DELETED",
+        entity_type="ReliefResource",
+        entity_id=resource_id,
+        user_id=current_user.id,
+        actor_name=current_user.full_name,
+        details=details
+    )
     return None

@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from backend.app.models.enums import ResourceCategory, AssignmentStatus
 
 
@@ -12,7 +12,7 @@ class DeliveryItemBase(BaseModel):
 
 
 class DeliveryItemCreate(DeliveryItemBase):
-    pass
+    quantity_delivered: int = Field(ge=0)
 
 
 class DeliveryItemOut(DeliveryItemBase):
@@ -32,7 +32,7 @@ class DeliveryBase(BaseModel):
 
 
 class DeliveryCreate(DeliveryBase):
-    items: List[DeliveryItemCreate]
+    items: Optional[List[DeliveryItemCreate]] = None  # None = everything outstanding
 
 
 class DeliveryOut(DeliveryBase):

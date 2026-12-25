@@ -202,9 +202,8 @@ def check_relief_inventory(
     Return the double-entry relief inventory ledger.
 
     The ledger tracks available, reserved and delivered quantities
-    separately.  The useful number to a dispatcher is the *free* stock —
-    available minus reserved — because that is what can actually be
-    promised to a sector right now.
+    separately.  `available` already excludes reserved stock, so it is what
+    can be promised to a sector right now; `free` is kept as an alias.
     """
     from backend.app.models.enums import ResourceCategory
     from backend.app.models.provider import ReliefProvider
@@ -236,7 +235,7 @@ def check_relief_inventory(
                 if category and resource.category.value != category.upper():
                     continue
 
-                free = resource.available_qty - resource.reserved_qty
+                free = resource.available_qty
                 bucket = totals.setdefault(
                     resource.category.value,
                     {"available": 0, "reserved": 0, "delivered": 0, "free": 0},
@@ -378,7 +377,7 @@ def parse_distress_sms(
         payload: Dict[str, Any] = {
             "status": "SUCCESS",
             "sms_body": sms_body,
-            "parser": "model+regex union" if model_available else "regex fallback",
+            "parser": "model+regex union" if result["parser"] == "MODEL" else "regex fallback",
             "model_available": model_available,
             "location": result.get("location"),
             "division": result.get("division"),

@@ -19,10 +19,11 @@ import {
   Send
 } from 'lucide-react';
 import { apiClient } from '../api/client';
-import { ReliefAssignment, AssignmentStatus, ReliefProvider, Institution } from '../types';
+import { ReliefAssignment, AssignmentStatus, ReliefProvider, Institution, ResourceCategory } from '../types';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { InlineErrorAlert } from '../components/ui/InlineErrorAlert';
 import { formatDate, getApiErrorMessage } from '../lib/utils';
+import { availableStock, buildAllocation } from '../lib/inventory';
 import { Modal } from '../components/ui/Modal';
 
 export const OperationsPage: React.FC = () => {
@@ -52,6 +53,16 @@ export const OperationsPage: React.FC = () => {
   const [foodPacks, setFoodPacks] = useState(300);
   const [waterLiters, setWaterLiters] = useState(500);
   const [medKits, setMedKits] = useState(50);
+  const selectedProvider = providers.find(p => p.id === selectedProviderId);
+  const allocation = buildAllocation(selectedProvider, { food: foodPacks, water: waterLiters, medicine: medKits });
+
+  // Add Stock Modal
+  const [stockProvider, setStockProvider] = useState<ReliefProvider | null>(null);
+  const [stockError, setStockError] = useState<string | null>(null);
+  const [stockCategory, setStockCategory] = useState<ResourceCategory>('FOOD');
+  const [stockItemName, setStockItemName] = useState('');
+  const [stockQuantity, setStockQuantity] = useState(100);
+  const [stockUnit, setStockUnit] = useState('packages');
 
   // Delivery Modal
   const [deliveryModalOpen, setDeliveryModalOpen] = useState(false);
@@ -140,6 +151,28 @@ export const OperationsPage: React.FC = () => {
     await submitAddProvider();
   };
 
+  const submitAddStock = async () => {
+    if (!stockProvider) return;
+    setSubmitting(true);
+    setStockError(null);
+    try {
+      await apiClient.post(`/providers/${stockProvider.id}/resources`, {
+        category: stockCategory,
+        item_name: stockItemName,
+        available_qty: stockQuantity,
+        unit: stockUnit,
+      });
+      setActionSuccess(`Added ${stockQuantity} ${stockUnit} of ${stockItemName} to ${stockProvider.name}.`);
+      setStockProvider(null);
+      setStockItemName('');
+      await fetchData();
+    } catch (err) {
+      setStockError(getApiErrorMessage(err, 'Failed to add stock.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const submitCreateDispatch = async () => {
     const targetInst = institutions.find(i => i.id === targetInstitutionId);
     if (!targetInst) {
@@ -148,11 +181,6 @@ export const OperationsPage: React.FC = () => {
     }
     setSubmitting(true);
     setDispatchError(null);
-    const allocated = [
-      { category: 'FOOD', item_name: 'Emergency Food Packs', quantity: foodPacks, unit: 'packages' },
-      { category: 'WATER', item_name: 'Clean Drinking Water', quantity: waterLiters, unit: 'liters' },
-      { category: 'MEDICINE', item_name: 'First Aid Kits', quantity: medKits, unit: 'kits' },
-    ];
     try {
       const res = await apiClient.post<ReliefAssignment>('/assignments', {
         provider_id: selectedProviderId,
@@ -165,8 +193,7 @@ export const OperationsPage: React.FC = () => {
         destination_lon: targetInst.longitude,
         target_households: targetHouseholds,
         target_people: targetHouseholds * 4,
-        priority: 'HIGH',
-        allocated_resources: JSON.stringify(allocated),
+        allocated_resources: JSON.stringify(allocation),
         notes: `Dispatched to ${targetInst.name} (${targetInst.upazila}, ${targetInst.district}).`,
       });
       setAssignments(prev => [res.data, ...prev]);
@@ -195,25 +222,6 @@ export const OperationsPage: React.FC = () => {
     setDeliveryModalOpen(true);
   };
 
-  const buildDeliveryItems = (asg: ReliefAssignment) => {
-    try {
-      const parsed = JSON.parse(asg.allocated_resources || '[]');
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed.map((itm: any) => ({
-          resource_category: String(itm.category || 'FOOD').toUpperCase(),
-          item_name: String(itm.item_name || itm.category || 'Relief Item'),
-          quantity_delivered: Math.max(1, parseInt(String(itm.quantity ?? 1), 10) || 1),
-          unit: String(itm.unit || 'units'),
-        }));
-      }
-    } catch {
-      // Fall back to default manifest item if allocated_resources is unparseable
-    }
-    return [
-      { resource_category: 'FOOD', item_name: 'Food Rations', quantity_delivered: 1, unit: 'packs' },
-    ];
-  };
-
   const submitConfirmDelivery = async () => {
     if (!selectedAssignment) return;
     setSubmitting(true);
@@ -227,7 +235,6 @@ export const OperationsPage: React.FC = () => {
         proof_notes: 'Ground distribution verified with local institution coordinator.',
         distribution_point: distPoint,
         status: 'DELIVERED',
-        items: buildDeliveryItems(selectedAssignment),
       });
       const confirmedStatus: AssignmentStatus = res.data?.status || 'DELIVERED';
       setAssignments(prev =>
@@ -251,7 +258,7 @@ export const OperationsPage: React.FC = () => {
   // Filtered assignments
   const safeAssignments = Array.isArray(assignments) ? assignments : [];
   const filteredAssignments = safeAssignments.filter(a => {
-    if (activeTab === 'ACTIVE') return a.status !== 'DELIVERED';
+    if (activeTab === 'ACTIVE') return a.status !== 'DELIVERED' && a.status !== 'CANCELLED';
     if (activeTab === 'DELIVERED') return a.status === 'DELIVERED';
     return true;
   });
@@ -403,8 +410,8 @@ export const OperationsPage: React.FC = () => {
                       </div>
                     ) : (
                       resources.map((res) => {
-                        const freeQty = Math.max(0, res.available_qty - res.reserved_qty);
-                        const totalPool = Math.max(1, res.available_qty + res.delivered_qty);
+                        const freeQty = Math.max(0, res.available_qty);
+                        const totalPool = Math.max(1, res.available_qty + res.reserved_qty + res.delivered_qty);
                         const pct = Math.min(100, Math.round((freeQty / totalPool) * 100));
                         const barColor =
                           res.category === 'FOOD'
@@ -443,6 +450,15 @@ export const OperationsPage: React.FC = () => {
                   <span className="text-[11px] text-slate-500 font-semibold">
                     {activeCount} Active Convoy{activeCount !== 1 ? 's' : ''}
                   </span>
+
+                  <button
+                    type="button"
+                    onClick={() => { setStockError(null); setStockProvider(p); }}
+                    className="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Stock
+                  </button>
 
                   {p.phone ? (
                     <a
@@ -540,7 +556,7 @@ export const OperationsPage: React.FC = () => {
 
                     {/* Action Controls */}
                     <div className="flex items-center gap-2 self-start md:self-center">
-                      {asg.status !== 'DELIVERED' ? (
+                      {asg.status === 'CANCELLED' ? null : asg.status !== 'DELIVERED' ? (
                         <button
                           onClick={() => handleOpenDeliveryModal(asg)}
                           className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
@@ -663,6 +679,82 @@ export const OperationsPage: React.FC = () => {
         </form>
       </Modal>
 
+      {/* Modal: Add Stock */}
+      <Modal
+        isOpen={stockProvider !== null}
+        onClose={() => setStockProvider(null)}
+        title="Add Stock"
+        subtitle={`Record supplies held by ${stockProvider?.name ?? 'this provider'}.`}
+      >
+        <form onSubmit={(e) => { e.preventDefault(); void submitAddStock(); }} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-slate-700 font-bold text-xs">
+              Category
+              <select
+                value={stockCategory}
+                onChange={(e) => setStockCategory(e.target.value as ResourceCategory)}
+                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-normal text-slate-900 bg-white"
+              >
+                {['FOOD', 'WATER', 'MEDICINE', 'HYGIENE', 'SHELTER', 'BOAT', 'VOLUNTEER', 'TRANSPORT'].map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-slate-700 font-bold text-xs">
+              Item Name
+              <input
+                type="text"
+                required
+                value={stockItemName}
+                onChange={(e) => setStockItemName(e.target.value)}
+                placeholder="e.g. Dry Food Packs"
+                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-normal text-slate-900"
+              />
+            </label>
+            <label className="block text-slate-700 font-bold text-xs">
+              Quantity
+              <input
+                type="number"
+                min="1"
+                required
+                value={stockQuantity}
+                onChange={(e) => setStockQuantity(parseInt(e.target.value) || 0)}
+                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-normal text-slate-900 font-mono"
+              />
+            </label>
+            <label className="block text-slate-700 font-bold text-xs">
+              Unit
+              <input
+                type="text"
+                required
+                value={stockUnit}
+                onChange={(e) => setStockUnit(e.target.value)}
+                className="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-normal text-slate-900"
+              />
+            </label>
+          </div>
+
+          {stockError && <InlineErrorAlert message={stockError} />}
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setStockProvider(null)}
+              className="px-3.5 py-2 border border-slate-300 text-slate-600 rounded-lg text-xs font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg text-xs font-bold"
+            >
+              {submitting ? 'Saving...' : 'Add Stock'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
       {/* Modal: Quick Notify Provider */}
       <Modal
         isOpen={dispatchModalOpen}
@@ -716,31 +808,43 @@ export const OperationsPage: React.FC = () => {
                 <label className="block text-[10px] text-slate-600 mb-0.5">Food Packs</label>
                 <input
                   type="number"
-                  min="1"
-                  value={foodPacks}
-                  onChange={(e) => setFoodPacks(parseInt(e.target.value) || 0)}
+                  min="0"
+                  max={availableStock(selectedProvider, 'FOOD')}
+                  value={Math.min(foodPacks, availableStock(selectedProvider, 'FOOD'))}
+                  onChange={(e) => setFoodPacks(Math.max(0, parseInt(e.target.value) || 0))}
                   className="w-full border border-slate-300 rounded px-2 py-1 font-mono text-slate-900 text-xs"
                 />
+                <div className="text-[10px] text-slate-500 mt-0.5">
+                  {availableStock(selectedProvider, 'FOOD').toLocaleString()} available
+                </div>
               </div>
               <div>
                 <label className="block text-[10px] text-slate-600 mb-0.5">Water (Liters)</label>
                 <input
                   type="number"
-                  min="1"
-                  value={waterLiters}
-                  onChange={(e) => setWaterLiters(parseInt(e.target.value) || 0)}
+                  min="0"
+                  max={availableStock(selectedProvider, 'WATER')}
+                  value={Math.min(waterLiters, availableStock(selectedProvider, 'WATER'))}
+                  onChange={(e) => setWaterLiters(Math.max(0, parseInt(e.target.value) || 0))}
                   className="w-full border border-slate-300 rounded px-2 py-1 font-mono text-slate-900 text-xs"
                 />
+                <div className="text-[10px] text-slate-500 mt-0.5">
+                  {availableStock(selectedProvider, 'WATER').toLocaleString()} available
+                </div>
               </div>
               <div>
                 <label className="block text-[10px] text-slate-600 mb-0.5">Medical Kits</label>
                 <input
                   type="number"
-                  min="1"
-                  value={medKits}
-                  onChange={(e) => setMedKits(parseInt(e.target.value) || 0)}
+                  min="0"
+                  max={availableStock(selectedProvider, 'MEDICINE')}
+                  value={Math.min(medKits, availableStock(selectedProvider, 'MEDICINE'))}
+                  onChange={(e) => setMedKits(Math.max(0, parseInt(e.target.value) || 0))}
                   className="w-full border border-slate-300 rounded px-2 py-1 font-mono text-slate-900 text-xs"
                 />
+                <div className="text-[10px] text-slate-500 mt-0.5">
+                  {availableStock(selectedProvider, 'MEDICINE').toLocaleString()} available
+                </div>
               </div>
             </div>
           </div>
@@ -763,7 +867,7 @@ export const OperationsPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              disabled={submitting || institutions.length === 0 || providers.length === 0}
+              disabled={submitting || institutions.length === 0 || allocation.length === 0}
               className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5 text-sky-400" />

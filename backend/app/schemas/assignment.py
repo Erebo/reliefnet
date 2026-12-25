@@ -20,7 +20,8 @@ class AssignmentBase(BaseModel):
     destination_locality: Optional[str] = None
     destination_lat: Optional[float] = None
     destination_lon: Optional[float] = None
-    priority: AssignmentPriority = AssignmentPriority.HIGH
+    # Left out, it is set from the urgency of the reports being served.
+    priority: Optional[AssignmentPriority] = None
     allocated_resources: str  # JSON list of AllocatedResourceItem
     target_households: Optional[int] = None
     target_people: Optional[int] = None

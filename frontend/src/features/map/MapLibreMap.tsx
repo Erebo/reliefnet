@@ -20,6 +20,7 @@ import { apiClient } from '../../api/client';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { InlineErrorAlert } from '../../components/ui/InlineErrorAlert';
 import { formatDate, getApiErrorMessage } from '../../lib/utils';
+import { availableStock, buildAllocation } from '../../lib/inventory';
 import { useScenario } from '../../context/ScenarioContext';
 import { useMapState } from '../../context/MapStateContext';
 import { feniSarData, noakhaliSarData, sylhetSarData } from './sarFloodData';
@@ -216,6 +217,8 @@ export const MapLibreMap: React.FC<MapProps> = ({
   const [institutionsError, setInstitutionsError] = useState<string | null>(null);
   const [providers, setProviders] = useState<ReliefProvider[]>([]);
   const [providersError, setProvidersError] = useState<string | null>(null);
+  const selectedProvider = providers.find(p => p.id === selectedProviderId);
+  const allocation = buildAllocation(selectedProvider, { food: foodQuantity, water: waterQuantity, medicine: medQuantity });
 
   const [submittingVerify, setSubmittingVerify] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
@@ -741,12 +744,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
         destination_lon: selectedInst.longitude,
         target_households: estHouseholds,
         target_people: totalPeople,
-        priority: 'HIGH',
-        allocated_resources: JSON.stringify([
-          { category: 'FOOD', item_name: 'Emergency Food Packs', quantity: foodQuantity, unit: 'packages' },
-          { category: 'WATER', item_name: 'Clean Drinking Water', quantity: waterQuantity, unit: 'liters' },
-          { category: 'MEDICINE', item_name: 'First Aid Kits', quantity: medQuantity, unit: 'kits' },
-        ]),
+        allocated_resources: JSON.stringify(allocation),
         notes: `Dispatched for verified anchor: ${selectedInst.name}`,
       });
 
@@ -758,6 +756,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
       setDeliveryError(null);
       setActiveAssignment(res.data);
       setPanelMode('TRACK_OPERATION');
+      void loadProviders();
     } catch (err) {
       setAssignError(getApiErrorMessage(err, 'Failed to create relief assignment.'));
     } finally {
@@ -797,11 +796,6 @@ export const MapLibreMap: React.FC<MapProps> = ({
           activeAssignment.destination_locality ||
           `${activeAssignment.destination_upazila} Distribution Centre`,
         status: 'DELIVERED',
-        items: [
-          { resource_category: 'FOOD', item_name: 'Food Packs', quantity_delivered: foodQuantity, unit: 'packages' },
-          { resource_category: 'WATER', item_name: 'Water', quantity_delivered: waterQuantity, unit: 'liters' },
-          { resource_category: 'MEDICINE', item_name: 'Med Kits', quantity_delivered: medQuantity, unit: 'kits' },
-        ],
       });
       setActiveAssignment({
         ...activeAssignment,
@@ -1318,21 +1312,22 @@ export const MapLibreMap: React.FC<MapProps> = ({
                   <div className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Cargo Allocation</div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[
-                      { label: 'Food Packs', val: foodQuantity, set: setFoodQuantity },
-                      { label: 'Water (L)', val: waterQuantity, set: setWaterQuantity },
-                      { label: 'Med Kits', val: medQuantity, set: setMedQuantity },
+                      { label: 'Food Packs', val: foodQuantity, set: setFoodQuantity, max: availableStock(selectedProvider, 'FOOD') },
+                      { label: 'Water (L)', val: waterQuantity, set: setWaterQuantity, max: availableStock(selectedProvider, 'WATER') },
+                      { label: 'Med Kits', val: medQuantity, set: setMedQuantity, max: availableStock(selectedProvider, 'MEDICINE') },
                     ].map(f => (
                       <div key={f.label}>
                         <label className="block text-[10px] text-slate-600 mb-0.5">{f.label}</label>
-                        <input type="number" min="1" value={f.val}
-                          onChange={e => f.set(parseInt(e.target.value) || 0)}
+                        <input type="number" min="0" max={f.max} value={Math.min(f.val, f.max)}
+                          onChange={e => f.set(Math.max(0, parseInt(e.target.value) || 0))}
                           className="w-full border border-slate-300 rounded px-1.5 py-1 font-mono text-slate-900 text-xs" />
+                        <div className="text-[10px] text-slate-500 mt-0.5">{f.max.toLocaleString()} available</div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <button type="submit" disabled={submittingAssign || providers.length === 0}
+                <button type="submit" disabled={submittingAssign || allocation.length === 0}
                   className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors">
                   <Send className="w-4 h-4 text-sky-400" />
                   {submittingAssign ? 'Notifying Provider…' : 'Notify Provider'}

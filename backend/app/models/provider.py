@@ -23,7 +23,7 @@ class ReliefProvider(Base):
     is_verified = Column(Boolean, default=True, nullable=False)
     is_available = Column(Boolean, default=True, nullable=False)
     notes = Column(Text, nullable=True)
-    is_demo_data = Column(Boolean, default=True, nullable=False)
+    is_demo_data = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 

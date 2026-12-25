@@ -51,6 +51,7 @@ class ForecastRow:
     trend: str
     detail: str
     outstanding_quantity: int = 0
+    reports_without_headcount: int = 0
     category_breakdown: List[Dict[str, object]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, object]:
@@ -67,6 +68,7 @@ class ForecastRow:
             "projected_shortfall": self.projected_shortfall,
             "trend": self.trend,
             "detail": self.detail,
+            "reports_without_headcount": self.reports_without_headcount,
             "category_breakdown": self.category_breakdown,
         }
 
@@ -81,7 +83,7 @@ def _sector_capacity(providers: List[ReliefProvider], upazila: str) -> Dict[Reso
         if target_lower not in _operating_upazilas(provider):
             continue
         for resource in provider.resources:
-            free = resource.available_qty - resource.reserved_qty
+            free = resource.available_qty
             if free > 0:
                 capacity[resource.category] = capacity.get(resource.category, 0) + free
     return capacity
@@ -108,7 +110,7 @@ def _delivered_units_for_assignment(assignment: ReliefAssignment) -> int:
 
 
 def forecast_by_upazila(
-    db: Session, window_days: int = DEFAULT_WINDOW_DAYS, upazila: Optional[str] = None
+    db: Session, window_days: int = DEFAULT_WINDOW_DAYS, upazila: Optional[str] = None,
 ) -> List[ForecastRow]:
     """
     Build a demand-vs-capacity forecast for every sector with open need.
@@ -117,6 +119,7 @@ def forecast_by_upazila(
     upazila counts toward that sector's available capacity.
     """
     from backend.app.services.recommendation_service import (
+        has_headcount,
         sector_requirements,
     )
 
@@ -149,6 +152,8 @@ def forecast_by_upazila(
 
     by_upazila: Dict[str, List[CommunityReport]] = {}
     for report in open_reports:
+        if not report.upazila:
+            continue  # cannot be planned for until someone locates it
         by_upazila.setdefault(report.upazila, []).append(report)
 
     # Delivered volume (in units) per sector from completed assignments / deliveries.
@@ -228,6 +233,7 @@ def forecast_by_upazila(
                 trend=trend,
                 detail=detail,
                 category_breakdown=breakdown,
+                reports_without_headcount=sum(1 for r in reports if not has_headcount(r)),
             )
         )
 
@@ -236,7 +242,7 @@ def forecast_by_upazila(
 
 
 def forecast_summary(
-    db: Session, window_days: int = DEFAULT_WINDOW_DAYS, upazila: Optional[str] = None
+    db: Session, window_days: int = DEFAULT_WINDOW_DAYS, upazila: Optional[str] = None,
 ) -> Dict[str, object]:
     """Top-line totals for the forecast, suitable for a KPI tile."""
     rows = forecast_by_upazila(db, window_days=window_days, upazila=upazila)

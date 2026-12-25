@@ -136,8 +136,8 @@ def test_inventory_reports_the_double_entry_ledger():
     ):
         assert key in line
 
-    # The free quantity must be the ledger-correct derivable value.
-    assert line["free_qty"] == line["available_qty"] - line["reserved_qty"]
+    # available_qty already excludes reserved stock, so it is the free quantity.
+    assert line["free_qty"] == line["available_qty"]
 
 
 def test_inventory_totals_agree_with_line_items():

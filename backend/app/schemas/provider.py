@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from backend.app.models.enums import ProviderType, ResourceCategory
 
 
@@ -14,15 +14,19 @@ class ResourceBase(BaseModel):
 
 
 class ResourceCreate(ResourceBase):
-    pass
+    available_qty: int = Field(default=0, ge=0)
+    reserved_qty: int = Field(default=0, ge=0)
+    delivered_qty: int = Field(default=0, ge=0)
 
 
 class ResourceUpdate(BaseModel):
+    # Reject reserved_qty / delivered_qty rather than silently ignoring them:
+    # only assignments and deliveries may move those.
+    model_config = ConfigDict(extra="forbid")
+
     category: Optional[ResourceCategory] = None
     item_name: Optional[str] = None
-    available_qty: Optional[int] = None
-    reserved_qty: Optional[int] = None
-    delivered_qty: Optional[int] = None
+    available_qty: Optional[int] = Field(default=None, ge=0)
     unit: Optional[str] = None
 
 
@@ -48,7 +52,7 @@ class ProviderBase(BaseModel):
     operating_upazilas: Optional[str] = "[]"  # JSON list of upazila names
     is_available: bool = True
     notes: Optional[str] = None
-    is_demo_data: bool = True
+    is_demo_data: bool = False
 
 
 class ProviderCreate(ProviderBase):

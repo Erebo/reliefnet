@@ -554,7 +554,7 @@ def test_recommendations_respect_reserved_stock(db_session):
             provider_id=90101,
             category=ResourceCategory.FOOD,
             item_name="Food Packs",
-            available_qty=100,
+            available_qty=10,
             reserved_qty=90,
             delivered_qty=0,
             unit="packages",

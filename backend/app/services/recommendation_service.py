@@ -8,8 +8,8 @@ what.
 Two things make this more than a lookup:
 
   * The double-entry ledger is respected.  A provider can only be
-    recommended for what is genuinely *available* (available - reserved),
-    not for its nominal stock, so two squads are not recommended to the same
+    recommended for what is genuinely *available* (which already
+    excludes reserved stock), not for its nominal stock, so two squads are not recommended to the same
     sector on the strength of the same crates.
   * Geographic coverage counts.  A provider that does not operate in the
     target upazila is ranked below one that does, even if it holds more
@@ -24,13 +24,14 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 from sqlalchemy.orm import Session
 
 from backend.app.models.enums import ReportStatus, ResourceCategory
 from backend.app.models.provider import ReliefProvider
 from backend.app.models.report import CommunityReport
+from backend.app.services.urgency_service import urgency
 
 # How the platform's need vocabulary maps onto ledger resource categories.
 # Keys are normalised to lowercase so variants across SMS, seed data, and UI
@@ -166,14 +167,9 @@ def _operating_upazilas(provider: ReliefProvider) -> Set[str]:
     return set()
 
 
-def sector_requirements(db: Session, upazila: str) -> List[CategoryNeed]:
-    """
-    Work out what an upazila needs, from its open community reports.
-
-    Only reports that are not yet assigned contribute, so a sector that has
-    already been served is not asked for the same aid twice.
-    """
-    reports = (
+def _open_reports(db: Session, upazila: str) -> List[CommunityReport]:
+    """Reports in a sector that no assignment covers yet."""
+    return (
         db.query(CommunityReport)
         .filter(
             CommunityReport.upazila.ilike(upazila),
@@ -190,22 +186,51 @@ def sector_requirements(db: Session, upazila: str) -> List[CategoryNeed]:
         .all()
     )
 
+
+def _report_needs(report: CommunityReport) -> Tuple[int, List[ResourceCategory]]:
+    """Households affected and the distinct resource categories requested."""
+    if report.households_affected and report.households_affected > 0:
+        households = report.households_affected
+    elif report.people_affected and report.people_affected > 0:
+        households = max(1, math.ceil(report.people_affected / PEOPLE_PER_HOUSEHOLD))
+    else:
+        households = 0
+    categories: List[ResourceCategory] = []
+    for need in _parse_needs(report.need_type):
+        category = resolve_need_category(need)
+        if category is not None and category not in categories:
+            categories.append(category)
+    return households, categories
+
+
+def has_headcount(report: CommunityReport) -> bool:
+    return bool(report.households_affected or report.people_affected)
+
+
+def _required_quantity(category: ResourceCategory, households: int) -> int:
+    if households <= 0:
+        return 0
+    return max(1, int(round(households * REQUIREMENT_PER_HOUSEHOLD.get(category, 0.0))))
+
+
+def sector_requirements(
+    db: Session, upazila: str
+) -> List[CategoryNeed]:
+    """
+    Work out what an upazila needs, from its open community reports.
+
+    Only reports that are not yet assigned contribute, so a sector that has
+    already been served is not asked for the same aid twice.  Reports that do
+    not say how many people are affected add no quantity.
+    """
+    reports = _open_reports(db, upazila)
+
     households_by_category: Dict[ResourceCategory, int] = {}
     reports_by_category: Dict[ResourceCategory, int] = {}
 
     for report in reports:
-        if report.households_affected and report.households_affected > 0:
-            hh = report.households_affected
-        elif report.people_affected and report.people_affected > 0:
-            hh = max(1, math.ceil(report.people_affected / PEOPLE_PER_HOUSEHOLD))
-        else:
-            hh = 0
-        seen_categories: Set[ResourceCategory] = set()
-        for need in _parse_needs(report.need_type):
-            category = resolve_need_category(need)
-            if category is None or category in seen_categories:
-                continue
-            seen_categories.add(category)
+        hh, categories = _report_needs(report)
+        for category in categories:
             households_by_category[category] = (
                 households_by_category.get(category, 0) + hh
             )
@@ -213,10 +238,7 @@ def sector_requirements(db: Session, upazila: str) -> List[CategoryNeed]:
 
     requirements: List[CategoryNeed] = []
     for category, households in households_by_category.items():
-        per_household = REQUIREMENT_PER_HOUSEHOLD.get(category, 0.0)
-        required = int(round(households * per_household))
-        if required <= 0:
-            required = 1
+        required = _required_quantity(category, households)
         requirements.append(
             CategoryNeed(
                 category=category,
@@ -240,10 +262,12 @@ def recommend_providers(
     cover more of the requirement, and who hold more available stock.
     """
     requirements = sector_requirements(db, upazila)
-    if not requirements:
+    required_by_category = {
+        r.category: r.required_quantity for r in requirements if r.required_quantity > 0
+    }
+    if not required_by_category:
         return []
 
-    required_by_category = {r.category: r.required_quantity for r in requirements}
     target_lower = upazila.strip().lower()
 
     providers = (
@@ -260,8 +284,8 @@ def recommend_providers(
     for provider in providers:
         available: Dict[ResourceCategory, int] = {}
         for resource in provider.resources:
-            # The double-entry ledger: only genuinely unreserved stock counts.
-            free = resource.available_qty - resource.reserved_qty
+            # available_qty already excludes reserved stock.
+            free = resource.available_qty
             if free > 0:
                 available[resource.category] = available.get(resource.category, 0) + free
 
@@ -330,6 +354,75 @@ def recommend_providers(
     return matches[:limit]
 
 
+def plan_dispatch(
+    db: Session, upazila: str, provider_id: int
+) -> Optional[Dict[str, object]]:
+    """
+    Turn a recommendation into an assignment the provider can actually fulfil.
+
+    Takes the sector's open reports most urgent first and includes each one
+    whose every need fits in the provider's remaining stock.  Reports that do
+    not fit are left out, so they stay in the queue instead of being marked in
+    progress with nothing on the way.  None when no report can be served.
+    """
+    provider = db.query(ReliefProvider).filter(ReliefProvider.id == provider_id).first()
+    if provider is None:
+        return None
+
+    free: Dict[ResourceCategory, int] = {}
+    stock_line = {}
+    for resource in provider.resources:
+        if resource.available_qty > 0:
+            free[resource.category] = free.get(resource.category, 0) + resource.available_qty
+            stock_line.setdefault(resource.category, resource)
+
+    # Real stock is never planned against a sample report, or the reverse.
+    open_reports = [
+        r for r in _open_reports(db, upazila) if r.is_demo_data == provider.is_demo_data
+    ]
+    included: List[CommunityReport] = []
+    households_served = 0
+    allocated: Dict[ResourceCategory, int] = {}
+    scores, _ = urgency(db, open_reports)
+    for report in sorted(open_reports, key=lambda r: scores[r.id].score, reverse=True):
+        households, categories = _report_needs(report)
+        required = {c: _required_quantity(c, households) for c in categories}
+        if not required or households <= 0 or any(free.get(c, 0) < q for c, q in required.items()):
+            continue
+        for category, quantity in required.items():
+            free[category] -= quantity
+            allocated[category] = allocated.get(category, 0) + quantity
+        included.append(report)
+        households_served += households
+    if not included:
+        return None
+
+    lead = included[0]
+    return {
+        "report_ids": [r.id for r in included],
+        "open_report_count": len(open_reports),
+        "allocation": [
+            {
+                "category": category.value,
+                "item_name": stock_line[category].item_name,
+                "quantity": quantity,
+                "unit": stock_line[category].unit,
+            }
+            for category, quantity in allocated.items()
+        ],
+        "target_households": households_served,
+        "target_people": sum(
+            r.people_affected or _report_needs(r)[0] * PEOPLE_PER_HOUSEHOLD for r in included
+        ),
+        "priority": scores[lead.id].priority.value,
+        "destination_division": lead.division or "",
+        "destination_district": lead.district or "",
+        "destination_upazila": lead.upazila,
+        "destination_lat": lead.latitude,
+        "destination_lon": lead.longitude,
+    }
+
+
 def coverage_summary(db: Session, upazila: str) -> Dict[str, object]:
     """
     Summarise whether a sector's requirement can be met by available stock.
@@ -357,7 +450,7 @@ def coverage_summary(db: Session, upazila: str) -> Dict[str, object]:
         .all()
     ):
         for resource in provider.resources:
-            free = resource.available_qty - resource.reserved_qty
+            free = resource.available_qty
             if free > 0:
                 fleet_available[resource.category] = (
                     fleet_available.get(resource.category, 0) + free
