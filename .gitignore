@@ -54,8 +54,8 @@ frontend/dist-ssr/
 .DS_Store
 Thumbs.db
 
-# Trained model artifacts (regenerate with scripts/nlp/train.py)
-backend/app/nlp/artifacts/
+# Backup model artifacts
+*.bak
 
 # Generated evaluation report (regenerate with scripts/nlp/evaluate.py)
 data/nlp/eval_report.json

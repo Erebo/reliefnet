@@ -17,6 +17,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_db
+from backend.app.core.security import get_current_user
+from backend.app.models.user import User
 from backend.app.services.duplicate_service import cluster_duplicates, find_duplicates
 from backend.app.services.forecast_service import forecast_summary
 from backend.app.services.gap_service import detect_operational_gaps
@@ -36,6 +38,7 @@ router = APIRouter()
 def get_triage_queue(
     db: Session = Depends(get_db),
     limit: int = Query(25, ge=1, le=200),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Ranked auto-triage queue.
@@ -57,6 +60,7 @@ def get_resource_recommendations(
     db: Session = Depends(get_db),
     upazila: str = Query(..., description="Target upazila to plan for"),
     limit: int = Query(5, ge=1, le=50),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Recommend which providers should serve a sector, and what is still short.
@@ -81,6 +85,7 @@ def get_duplicate_reports(
     db: Session = Depends(get_db),
     upazila: Optional[str] = Query(None, description="Restrict to one upazila"),
     threshold: float = Query(0.72, ge=0.0, le=1.0),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Find reports that appear to describe the same incident.
@@ -104,6 +109,7 @@ def get_duplicate_reports(
 def get_demand_capacity_forecast(
     db: Session = Depends(get_db),
     window_days: int = Query(30, ge=1, le=365),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Transparent demand-vs-capacity forecast per sector.
@@ -119,6 +125,7 @@ def get_intelligence_dashboard(
     db: Session = Depends(get_db),
     upazila: Optional[str] = Query(None),
     limit: int = Query(10, ge=1, le=50),
+    current_user: User = Depends(get_current_user),
 ):
     """
     The whole intelligence surface in one payload.

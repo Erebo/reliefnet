@@ -1,7 +1,10 @@
 import json
+import logging
 from typing import List, Union
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_DEFAULT_JWT_SECRET = "reliefnet-super-secret-production-jwt-key-2026-bangladesh-relief"
 
 
 class Settings(BaseSettings):
@@ -38,9 +41,23 @@ class Settings(BaseSettings):
         return ["*"]
 
     # Security
-    JWT_SECRET: str = "reliefnet-super-secret-production-jwt-key-2026-bangladesh-relief"
+    JWT_SECRET: str = _DEFAULT_JWT_SECRET
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
+
+    @model_validator(mode="after")
+    def validate_production_security(self):
+        is_default = self.JWT_SECRET == _DEFAULT_JWT_SECRET
+        too_short = len(self.JWT_SECRET or "") < 32
+        if self.ENVIRONMENT.lower() == "production" and (is_default or too_short):
+            raise ValueError(
+                "JWT_SECRET must be set to a secure random value (min 32 chars) when ENVIRONMENT=production."
+            )
+        if is_default:
+            logging.getLogger("reliefnet").warning(
+                "Using default development JWT_SECRET; set JWT_SECRET in environment/Secrets before public deployment."
+            )
+        return self
 
     # SMS Configuration
     SMS_PROVIDER: str = "mock"

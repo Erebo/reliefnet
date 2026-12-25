@@ -675,3 +675,16 @@ def test_intelligence_dashboard_endpoint(client):
     assert "queue_length" in body["triage"]
     assert "rows" in body["forecast"]
     assert isinstance(body["gaps"], list)
+
+
+def test_intelligence_endpoints_require_auth(client):
+    """All /intelligence routes must reject unauthenticated requests."""
+    for path in (
+        "/api/v1/intelligence/triage",
+        "/api/v1/intelligence/recommendations?upazila=Sonagazi",
+        "/api/v1/intelligence/duplicates",
+        "/api/v1/intelligence/forecast",
+        "/api/v1/intelligence/dashboard",
+    ):
+        res = client.get(path)
+        assert res.status_code == 401, f"{path} returned {res.status_code}"
