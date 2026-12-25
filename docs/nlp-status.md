@@ -1,3 +1,5 @@
+> **This describes the first model, replaced on 2026-12-26.** For the current one see "NLU Engine" in the README.
+
 # Banglish SMS NLU — Implementation Status
 
 Assessed on 2026-12-13 against commit `e9fa243`.

@@ -1,0 +1,105 @@
+{"text": "amader ghor venge geche peni sadar e sob pani ekhon kono rokom thakar jaiga nai", "needs": ["Shelter"], "flood": true, "place": "peni sadar", "model": "gemini-3.6-flash"}
+{"text": "school er ashroy kendro ekdom pack khabar r khabar pani kichui nai urgent help lagbe companiganj e", "needs": ["Food", "Water"], "flood": true, "place": "companiganj", "model": "gemini-3.6-flash"}
+{"text": "basa purai dubey geche amra high school e uthsi kintu pani khawar moto water nai khub koshto hocche sonagazi te", "needs": ["Water"], "flood": true, "place": "sonagazi", "model": "gemini-3.6-flash"}
+{"text": "fulgazi ashroy kendro a 12 ta poribar thakchi sobai kintu kono khabar nai baccha gula khide e kancche", "needs": ["Food"], "households": 12, "households_text": "12", "place": "fulgazi", "model": "gemini-3.6-flash"}
+{"text": "begumganj er shelter a arakto manush dhorbe na chhad o bhenge porar moto obostha amra severe danger e achi bachaun", "needs": [], "danger": true, "place": "begumganj", "model": "gemini-3.6-flash"}
+{"text": "noakhali saddar e amader tin er chal ure geche banar panite sob sesh kono shelter er khoj ache naki", "needs": ["Shelter"], "flood": true, "place": "noakhali saddar", "model": "gemini-3.6-flash"}
+{"text": "kabirhat cyclone shelter a praya 50 jon manush ache aushodh r pure water er khub obhab bura manush gulo sick", "needs": ["Water", "Medicine"], "ill": true, "people": 50, "people_text": "50", "place": "kabirhat", "model": "gemini-3.6-flash"}
+{"text": "senbag a amar tin ghor nodite bhenge geche ekhon kono matha gojar thikana nai dry food lagbe plzz", "needs": ["Food", "Shelter"], "flood": true, "place": "senbag", "model": "gemini-3.6-flash"}
+{"text": "char chandia e shelter e pani uthe geshe sobai chal er upor uthsii nauka chara rescue sombhov na taratari bachan", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "place": "char chandia", "model": "gemini-3.6-flash"}
+{"text": "ramu cyclone center e 4 family r oushodh dorkar sobaer jor lagse flood er karone kothao jawa jacche na", "needs": ["Medicine"], "ill": true, "flood": true, "households": 4, "households_text": "4", "place": "ramu", "model": "gemini-3.6-flash"}
+{"text": "nawabganj primary school ashroy kendre bathrom r khabar panir bishal obhab khub durbhog", "needs": ["Water"], "place": "nawabganj", "model": "gemini-3.6-flash"}
+{"text": "muradnagar ashroy kendro ekdom jam vore geche shukna khabar r osud lagbe kaku khub oshushto", "needs": ["Food", "Medicine"], "ill": true, "place": "muradnagar", "model": "gemini-3.6-flash"}
+{"text": "shailkupa te amader matir ghor dhose geche koyekdin dhore brishti ekhon thakar moto mathagoja jaiga nai", "needs": ["Shelter"], "place": "shailkupa", "model": "gemini-3.6-flash"}
+{"text": "natore sadar local school shelter e sob manush uthse kinthu shukna khabar r osud ekdom e nai", "needs": ["Food", "Medicine"], "place": "natore sadar", "model": "gemini-3.6-flash"}
+{"text": "dumki te ghorbari vangi geche flood a 6 ta paribar local college a ase kintu khabar pani nai", "needs": ["Food", "Water"], "flood": true, "households": 6, "households_text": "6", "place": "dumki", "model": "gemini-3.6-flash"}
+{"text": "basa ekdom dooba tin er chhal tao vanga kono ashroy kendro a jete parshina boat nai kothao trapped hoia achi", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "gemini-3.6-flash"}
+{"text": "school shelter e sthan hocche na overflow shobai rasta a tirpol taniye ache kintu khabar pani nai", "needs": ["Water"], "model": "gemini-3.6-flash"}
+{"text": "ghor bhenge nodite gya ashroy kendre uthsi ekhane 100 jon manush kono osud r dry food paoa jacche na", "needs": ["Food", "Medicine"], "people": 100, "people_text": "100", "model": "gemini-3.6-flash"}
+{"text": "shelter e aro 3 ta ghor er 15 jon ase baby er jonno milk r medisin khub dorkar flood continuous wather", "needs": ["Medicine"], "flood": true, "households": 3, "households_text": "3", "people": 15, "people_text": "15", "model": "gemini-3.6-flash"}
+{"text": "ghor er dewal bhenge porse flood water e 8 jon r thakar jaiga lagbe fast shelter arrange karen please", "needs": ["Shelter"], "flood": true, "people": 8, "people_text": "8", "model": "gemini-3.6-flash"}
+{"text": "feni sadar e ashroy kendro ekdom jam kono khabar nai baccha der severe diarrhoea medicin r water dorkar", "needs": ["Food", "Water", "Medicine"], "ill": true, "place": "feni sadar", "model": "gemini-3.6-flash"}
+{"text": "companigonj cyclone shelter e ekdom jaiga nai baire 5 ta paribar rain e bhijtese shelter lagbe urgent", "needs": ["Shelter"], "households": 5, "households_text": "5", "place": "companigonj", "model": "gemini-3.6-flash"}
+{"text": "sonagazi nodir parer 20 bari purai vange geche sobaike high school e neoa hoise shukno khabar dorkar", "needs": ["Food"], "households": 20, "households_text": "20", "place": "sonagazi", "model": "gemini-3.6-flash"}
+{"text": "fulgazi madrasa shelter e amar ma khub sick panite ghor vange geshe medicine r pure drinking water lagbe", "needs": ["Water", "Medicine"], "ill": true, "flood": true, "place": "fulgazi", "model": "gemini-3.6-flash"}
+{"text": "begumganj sadar ashroy kendro overcrowded pani nai shukna khabar nai shobai kosto pacche", "needs": ["Food", "Water"], "place": "begumganj", "model": "gemini-3.6-flash"}
+{"text": "noakhali cyclone center e flood water dhuktese amra 40 jon trapped thad bhenge pabar bhay emergency rescue boat bhejain", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 40, "people_text": "40", "place": "noakhali", "model": "gemini-3.6-flash"}
+{"text": "kabirhat e ghorer tin chala ure geche flood a shelter e jaiga hocche na tarpallin ba temporary shelter emergency", "needs": ["Shelter"], "flood": true, "place": "kabirhat", "model": "gemini-3.6-flash"}
+{"text": "senbagh te amader basha bhenge geshe shelter a pani o aushodh nei sob manush oshushto hoye porse", "needs": ["Water", "Medicine"], "ill": true, "place": "senbagh", "model": "gemini-3.6-flash"}
+{"text": "ramu te 2 ta ghor purapuri bhenge potse brishti te ashroy kendre thakchi khabar dorkar", "needs": ["Food"], "households": 2, "households_text": "2", "place": "ramu", "model": "gemini-3.6-flash"}
+{"text": "nawabganj ashroy kendro crowded 25 jon er jonno emergency food water and medicine lagbe plzz help us", "needs": ["Food", "Water", "Medicine"], "people": 25, "people_text": "25", "place": "nawabganj", "model": "gemini-3.6-flash"}
+{"text": "shelter home er chhad diye pani porchhe sob bhije geche flood situation khub kharap shukna khabar r osud chai", "needs": ["Food", "Medicine"], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "amader matir ghor pore geche flood e temporary shelter lagbe emergency 5 jon manush asea", "needs": ["Shelter"], "flood": true, "people": 5, "people_text": "5", "model": "gemini-3.6-flash"}
+{"text": "shelter a lighting nai andhar r khabar pani ekdom nai 30 jon ashroy niyeshi khub jam", "needs": ["Water"], "people": 30, "people_text": "30", "model": "gemini-3.6-flash"}
+{"text": "ghor bhenge geche bannya r tan e ekhon badh er opor aasi matha gojar tarpol ba shelter dorkar", "needs": ["Shelter"], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "muradnagar primary school e local shelter crowded clean drinking water nai dry food o lagbe emergency", "needs": ["Food", "Water"], "place": "muradnagar", "model": "gemini-3.6-flash"}
+{"text": "bhai dry food paisi Kanthalia te kintu khowar pani nai ekebare shob nodir pani hoye gese", "needs": ["Water"], "flood": true, "place": "Kanthalia", "model": "gemini-3.6-flash"}
+{"text": "chagalnaiya amar bari pani uthse biskut paisi troan er kintu osukh er oshudh nai dadar jonno medicine lagbe urgent", "needs": ["Medicine"], "ill": true, "flood": true, "place": "chagalnaiya", "model": "gemini-3.6-flash"}
+{"text": "amra high school er shelter e achi room ok achi but 50 joner khabar nai kono", "needs": ["Food"], "people": 50, "people_text": "50", "model": "gemini-3.6-flash"}
+{"text": "Subarnachar basar shobai safe ache nouka ase nai 3 ta paribar ghore bondhi hoye ase ber hote parche na pani khub speed", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 3, "households_text": "3 ta", "place": "Subarnachar", "model": "gemini-3.6-flash"}
+{"text": "Jaintapur e pani ektu komse relief a shukna khabar paisi kintu shudho shudho khowar pani nai ek thup pani o nai", "needs": ["Water"], "flood": true, "place": "Jaintapur", "model": "gemini-3.6-flash"}
+{"text": "amra sobai noukay uthte parsi kintu bachar kono asray nai shob baghe gese, tarpol athoba shelter dorkar", "needs": ["Shelter"], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "Sonagazi te khabar onek paisi army theke but amader badh bhangteche baccha floating water e dubar moto obostha emergency bachao", "needs": [], "danger": true, "flood": true, "place": "Sonagazi", "model": "gemini-3.6-flash"}
+{"text": "chauddagram panibondhi amra 10 jon. nouka lagbe na ghorer chade achi safely kintu pani r food sesh", "needs": ["Food", "Water"], "flood": true, "people": 10, "people_text": "10 jon", "place": "chauddagram", "model": "gemini-3.6-flash"}
+{"text": "sunamganj shoror e jol komse kintu pure 5 family severe ill jwor r diarrhea medical team r medicine urgently dorkar", "needs": ["Medicine"], "ill": true, "flood": true, "households": 5, "households_text": "5 family", "place": "sunamganj", "model": "gemini-3.6-flash"}
+{"text": "bhai mineral water ase kintu bacha r barir 8 mansher bhat biskut kono food nai Gowainghat e rescue gari aschilo but food dey ni", "needs": ["Food"], "people": 8, "people_text": "8 mansher", "place": "Gowainghat", "model": "gemini-3.6-flash"}
+{"text": "kabirhat e amra rescue hoisi sobai valo ache, kono ghor bari baki nai so amader ekta shelter dorkar taratari", "needs": ["Shelter"], "place": "kabirhat", "model": "gemini-3.6-flash"}
+{"text": "pani ekotu komche nodir. sobai sob peyeche kintu medicine kono pacche na amar maa khub osukhi", "needs": ["Medicine"], "ill": true, "flood": true, "model": "gemini-3.6-flash"}
+{"text": "Noakhali zillar poto flood e 4 ta gharer manush nouka paisi tarpor o chade bose achi thakar moro stay place nai", "needs": ["Shelter"], "flood": true, "households": 4, "households_text": "4 ta gharer", "place": "Noakhali", "model": "gemini-3.6-flash"}
+{"text": "pakundia te troan elo chira r tin can diche kintu tara purest drinking water dey nai flood water khaitese sobai", "needs": ["Water"], "flood": true, "place": "pakundia", "model": "gemini-3.6-flash"}
+{"text": "Rangabali island e jor tofan hoise flood o hoise, nouka ase local ekta but amra 15 jan manush atke achi ber hoite parse na ghor porer obostha", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 15, "people_text": "15 jan", "place": "Rangabali", "model": "gemini-3.6-flash"}
+{"text": "khabar ase water pipe o kaj korche but kaliakair purano badh venge amader 200 paribar e full flood hoye sob dube geche save us", "needs": [], "danger": true, "flood": true, "households": 200, "households_text": "200 paribar", "place": "kaliakair", "model": "gemini-3.6-flash"}
+{"text": "Kashiani union e pani uthe gese chal ache ghore cooking space nai ar khowar clean water asholei nai", "needs": ["Water"], "flood": true, "place": "Kashiani", "model": "gemini-3.6-flash"}
+{"text": "choto boat ase private kintu bagha nodir wave eto beshi j 12 people life at risk, rescue boat dorkar live bachan", "needs": ["Boat Rescue"], "danger": true, "flood": true, "people": 12, "people_text": "12 people", "place": "bagha", "model": "gemini-3.6-flash"}
+{"text": "chagolnaiya local school badh e 60 manush আশ্রয় nisi tarpol o bhetor e pani dhukse r sobar food requirement severe", "needs": ["Food"], "flood": true, "people": 60, "people_text": "60 manush", "place": "chagolnaiya", "model": "gemini-3.6-flash"}
+{"text": "pani komar karone ghor haratam na tobe 2 ghorer sobaier khabar sesh water to ase exact solution holo food pack", "needs": ["Food"], "flood": true, "households": 2, "households_text": "2 ghorer", "model": "gemini-3.6-flash"}
+{"text": "subarnachare sob khabar peyechi thank you kintu ghor tao dube gese so matha gojabar shelter fast emergency", "needs": ["Shelter"], "flood": true, "place": "subarnachare", "model": "gemini-3.6-flash"}
+{"text": "jaintapur e baner pani komteche kintu amader ghorer dada aged person injury hoye bloody infection ache doctor medicine nai", "needs": ["Medicine"], "ill": true, "flood": true, "place": "jaintapur", "model": "gemini-3.6-flash"}
+{"text": "sonagazi bazar e safe place ache shukno khabar o ache kintu khobor nilam shob tube well dube gese clear water nai", "needs": ["Water"], "flood": true, "place": "sonagazi", "model": "gemini-3.6-flash"}
+{"text": "chauddagram e rescue team guesilo tarpor o 25 jan ke nite pare ni speed boat chara tara atke achhe ghorer vetor", "needs": ["Boat Rescue"], "trapped": true, "people": 25, "people_text": "25 jan", "place": "chauddagram", "model": "gemini-3.6-flash"}
+{"text": "khabar ache water purifier ase but 4 family shelter nai raastay triple tangai bose ache severe rain", "needs": ["Shelter"], "households": 4, "households_text": "4 family", "model": "gemini-3.6-flash"}
+{"text": "sunamgonj flood update: ration peyechi ghore kintu amar bacchar severe fever medicine nai hospital bendho flood er jonno", "needs": ["Medicine"], "ill": true, "flood": true, "place": "sunamgonj", "model": "gemini-3.6-flash"}
+{"text": "Gowainghat flooded khabar r water nai high building e safe achi so rescue boat lagbe na post relief needed fast", "needs": ["Food", "Water"], "flood": true, "place": "Gowainghat", "model": "gemini-3.6-flash"}
+{"text": "amader ghore khabar r pure water onek ache. Kintu kobirhat r nodi venge ghor veshe jache immediate rescue nahoile morbo", "needs": [], "danger": true, "flood": true, "place": "kobirhat", "model": "gemini-3.6-flash"}
+{"text": "noakhali basar pani uthse dry food delivered. But 45 people er pure water supply asolei zero panibahito rog hocche", "needs": ["Water"], "flood": true, "people": 45, "people_text": "45 people", "place": "noakhali", "model": "gemini-3.6-flash"}
+{"text": "amra high roof e surrokkhito achi, but pakundiyate flooded area e 2 ghorer elder person shikhito sickness e bogche medicine pathan", "needs": ["Medicine"], "ill": true, "flood": true, "households": 2, "households_text": "2 ghorer", "place": "pakundiya", "model": "gemini-3.6-flash"}
+{"text": "rangabali te water khabar sob pailam tobe cyclone centre o dube meye baccha der shelter ashol nai open space e ache", "needs": ["Shelter"], "flood": true, "place": "rangabali", "model": "gemini-3.6-flash"}
+{"text": "shobai bollo boat ashbe ashe nai. amra 6 jan ghorer upper floor e trapped. khabar ache, boat rescued dorkar urgently", "needs": ["Boat Rescue"], "trapped": true, "people": 6, "people_text": "6 jan", "model": "gemini-3.6-flash"}
+{"text": "Kaliakair upazila te panibondhi hoye achi local boat ache choto tobe 10 family hunger absolute no food since 2 days", "needs": ["Food"], "trapped": true, "households": 10, "households_text": "10 family", "place": "Kaliakair", "model": "gemini-3.6-flash"}
+{"text": "kashiani te relief team khabar dilo kintu amader pure drinking water missing full flood situation water pure tablet o nai", "needs": ["Water"], "flood": true, "place": "kashiani", "model": "gemini-3.6-flash"}
+{"text": "amader sob kit ache biskut water pipe sob. tobe khali 1 ta boat o nai ghor pura dube gese 8 jan trapped rescue asap", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 8, "people_text": "8 jan", "model": "gemini-3.6-flash"}
+{"text": "bhai gowainghat e ekhon pani kemon ache? rasta ki dube ache na gari cholteche?", "needs": [], "place": "gowainghat", "model": "gemini-3.6-flash"}
+{"text": "Alhamdulillah char dorbesh e pani onek komeshe ekhon sob normal hotche", "needs": [], "place": "char dorbesh", "model": "gemini-3.6-flash"}
+{"text": "ধন্যবাদ ভাই আপনারা গতকাল খাবার পাঠাইছিলেন জৈন্তাপুর এ। সবাই পাইছে।", "needs": [], "place": "জৈন্তাপুর", "model": "gemini-3.6-flash"}
+{"text": "amra ekhane 50 ta pariwar er jonno dry food pack korchi kalke companiganj niye jabo inshallah", "needs": [], "households": 50, "households_text": "50", "place": "companiganj", "model": "gemini-3.6-flash"}
+{"text": "Char jabber e ki kono bhabe pani uthese? Uncle phon dichen na to ti chinta hocche", "needs": [], "place": "Char jabber", "model": "gemini-3.6-flash"}
+{"text": "kurigram Sadar weather update: today sunny sky, no rain since morning.", "needs": [], "place": "kurigram", "model": "gemini-3.6-flash"}
+{"text": "সোনাগাজী এলাকায় পানি পুরো নাই হয়ে গেছে, শুকনা রাস্তা এখন।", "needs": [], "place": "সোনাগাজী", "model": "gemini-3.6-flash"}
+{"text": "bhai apnader musapur team ki relief pathaitese? amra kisu taka donate korte chai", "needs": [], "place": "musapur", "model": "gemini-3.6-flash"}
+{"text": "senbag school shelter e shobai clean water pipe line pailo ajke, khub bhalo lagse", "needs": [], "place": "senbag", "model": "gemini-3.6-flash"}
+{"text": "পীরগঞ্জ এর খবর কি কেউ বলতে পারবেন? বন্যার জল কি নেমে গেছে নাকি আছে?", "needs": [], "place": "পীরগঞ্জ", "model": "gemini-3.6-flash"}
+{"text": "Hello, is this the relief coordinator for Nalchhity upazila?", "needs": [], "place": "Nalchhity", "model": "gemini-3.6-flash"}
+{"text": "feni sadar e flood water receding fast. people returning to their homes.", "needs": [], "place": "feni sadar", "model": "gemini-3.6-flash"}
+{"text": "ঝিনাইগাতী বাজারে আজকে সব দোকান খুলছে, পানি নাই আর।", "needs": [], "place": "ঝিনাইগাতী", "model": "gemini-3.6-flash"}
+{"text": "Taltali upazila volunteer group received 100 bags of rice today. Thanks to all donors.", "needs": [], "place": "Taltali", "model": "gemini-3.6-flash"}
+{"text": "raninagar e pani akn puro purinai ghore phire jacche manush", "needs": [], "place": "raninagar", "model": "gemini-3.6-flash"}
+{"text": "bhai apnake galti se msg disilam, wrong number sorry bhai flood msg na eta", "needs": [], "model": "gemini-3.6-flash"}
+{"text": "Assalamu alaikum bhai, amader amader elakai pani onek neme geche, kono rokom obhab nai ekhon", "needs": [], "model": "gemini-3.6-flash"}
+{"text": "আজকের আবহাওয়া রিপোর্ট অনুযায়ী বৃষ্টি থামার সম্ভাবনা আছে। সবাই সাবধানে থাকবেন।", "needs": [], "model": "gemini-3.6-flash"}
+{"text": "We have extra 500 liters of drinking water bottles available for distribution if needed anywhere.", "needs": [], "model": "gemini-3.6-flash"}
+{"text": "amra sharadin por shobai shustho bhabe ashroy kendro theke ghorer dike jacchi, dhonnobad", "needs": [], "model": "gemini-3.6-flash"}
+{"text": "bhai ajke Gowainghat jaoar bus ki cholteche? rasta porishkar hoise?", "needs": [], "place": "Gowainghat", "model": "gemini-3.6-flash"}
+{"text": "আমাদের চর দরবেশ এ আর ত্রাণ পাঠানো লাগবে না, সরকারি সাহায্য পেয়ে গেছি।", "needs": [], "place": "চর দরবেশ", "model": "gemini-3.6-flash"}
+{"text": "jaintapur flood situation is fully under control now.", "needs": [], "place": "jaintapur", "model": "gemini-3.6-flash"}
+{"text": "companiganj er dam repair kaj shuru hoise local manush mila korse", "needs": [], "place": "companiganj", "model": "gemini-3.6-flash"}
+{"text": "চর জব্বার হাই স্কুলে যে ফ্রি মেডিকেল ক্যাম্প চলতেছিল তা আজ শেষ হলো।", "needs": [], "place": "চর জব্বার", "model": "gemini-3.6-flash"}
+{"text": "Kurigram news: rivers are flowing below danger level right now.", "needs": [], "place": "Kurigram", "model": "gemini-3.6-flash"}
+{"text": "sonagazi te sokale bristi hoisilo kintu akhn rood uthse", "needs": [], "place": "sonagazi", "model": "gemini-3.6-flash"}
+{"text": "মুছাপুর সাইক্লোন শেল্টারে এখন কত জন মানুষ আছে বলতে পারেন?", "needs": [], "place": "মুছাপুর", "model": "gemini-3.6-flash"}
+{"text": "Senbagh hotline check, is this number working for disaster management?", "needs": [], "place": "Senbagh", "model": "gemini-3.6-flash"}
+{"text": "pirganj elakar shob mobile network rasta thik hoye gese, jogajog cholse", "needs": [], "place": "pirganj", "model": "gemini-3.6-flash"}
+{"text": "নলছিটি থিকা আমরা ১০ জন ভলান্টিয়ার রেডি আছি অন্য কোথাও হেল্প লাগলে বলবেন।", "needs": [], "people": 10, "people_text": "১০", "place": "নলছিটি", "model": "gemini-3.6-flash"}
+{"text": "Feni Sadar college field e ajke bikel 4 tay relief distribution hobe.", "needs": [], "place": "Feni Sadar", "model": "gemini-3.6-flash"}
+{"text": "jhenaigati te ar kono ghor bari panite dube nai, sob shukay gese", "needs": [], "place": "jhenaigati", "model": "gemini-3.6-flash"}
+{"text": "তালতলি উপজেলার সকল বাঁধ নিরাপদ আছে, আতঙ্কের কিছু নেই।", "needs": [], "place": "তালতলি", "model": "gemini-3.6-flash"}
+{"text": "Raninagar police station confirmed no casualties during the heavy rain last night.", "needs": [], "place": "Raninagar", "model": "gemini-3.6-flash"}

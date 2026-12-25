@@ -1,25 +1,15 @@
 """
-ReliefNet — Learned SMS NLU inference.
+ReliefNet — Learned SMS reading.
 
-This module owns the *model-primary* parsing path: a fine-tuned BanglaBERT
-that extracts the location span, the need set, the severity, the affected
-counts and the trapped flag from a raw emergency SMS.
+A fine-tuned encoder (scripts/nlp/sms_model.py) reads a message: which words
+name a place, which numbers count families or people, and which of nine facts
+the message states. The place is then looked up in backend/app/nlp/places.py
+and the severity follows from the facts by backend/app/core/severity.py.
 
-Design notes
-------------
-- **Lazy loading.** The checkpoint is ~450 MB and the tokenizer pulls a
-  Hugging Face download, so the engine is constructed on first use and then
-  cached for the process lifetime.  Importing this module is cheap.
-- **Graceful degradation.** If torch/transformers are missing, or the
-  artifacts were never trained, `SmsNluEngine.available` is False and the
-  caller falls back to the regex parser.  The backend never hard-fails
-  because the model is absent.
-- **In-process.** Inference runs inside the API process; there is no sidecar
-  or inference server to operate.
-
-The engine mirrors the output contract of
-``backend.app.sms.parser.parse_sms_report`` so it can be swapped in without
-touching the ingestion pipeline.
+  * Loaded on first use and kept for the life of the process.
+  * If torch, the weights or their metadata are missing, `available` is False
+    and `parse_sms_report` uses the keyword rules. The API never fails
+    because the model is absent.
 """
 
 from __future__ import annotations
@@ -32,69 +22,35 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from backend.app.core.severity import decide_severity
+from backend.app.nlp.places import find_place
+from backend.app.sms.parser import PEOPLE_PER_HOUSEHOLD, normalize_bangla_digits
+
 logger = logging.getLogger(__name__)
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
+ARCHITECTURE = "clues-v2"
 
-# Confidence below this on the severity head means the model is not sure and
-# the caller should prefer the deterministic rule.
-SEVERITY_CONFIDENCE_FLOOR = 0.55
-
-# Thresholds for the multi-label needs head.  A need clears the absolute
-# floor, or it is the top-ranked need and clears the relative floor.
-NEEDS_THRESHOLD = 0.30
-NEEDS_RELATIVE_THRESHOLD = 0.20
-
-_BANGLA_DIGITS = {
-    "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4",
-    "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9",
-}
-
-# Mirrors the "is_trapped" cues the corpus grounds the trapped flag in.
-_TRAPPED_CUES = (
-    "panibondi", "পানিবন্দী", "atke", "আটকে", "trapped", "buj boshe",
-    "বুজ বসে", "আটকে আছে",
-)
-
-# The regex parser's location defaults are wrong for unknown locations, so
-# the model path reports None rather than inventing Sonagazi coordinates.
-_NO_LOCATION = {
-    "location": None,
-    "division": None,
-    "district": None,
-    "upazila": None,
-    "union": None,
-    "lat": None,
-    "lon": None,
-}
+# How sure the model must be that a message states a fact.
+CLUE_FLOOR = 0.5
+# Counts above this are phone numbers or money, not people.
+MAX_COUNT = 1_000_000
 
 
 class NLUUnavailableError(RuntimeError):
     """Raised when the learned model cannot be used for inference."""
 
 
-def normalize_bangla_digits(text: str) -> str:
-    """Convert Bangla numerals to ASCII digits."""
-    return "".join(_BANGLA_DIGITS.get(ch, ch) for ch in text)
+def _artifacts_dir() -> Path:
+    """The weights folder, honouring the settings override."""
+    from backend.app.core.config import settings
 
-
-def _artifact_paths() -> Tuple[Path, Path]:
-    """Resolve the artifact directory, honouring the settings override."""
-    directory = ARTIFACTS_DIR
-    try:
-        from backend.app.core.config import settings
-
-        if settings.NLP_ARTIFACTS_DIR:
-            directory = Path(settings.NLP_ARTIFACTS_DIR)
-    except Exception:  # pragma: no cover - config is optional at import time
-        pass
-    return directory / "model_state.pt", directory / "model_meta.json"
+    return Path(settings.NLP_ARTIFACTS_DIR) if settings.NLP_ARTIFACTS_DIR else ARTIFACTS_DIR
 
 
 @dataclass
 class NluPrediction:
-    """Structured model output for one message."""
+    """What the model read in one message."""
 
     location: Optional[str] = None
     location_level: Optional[str] = None
@@ -107,15 +63,17 @@ class NluPrediction:
     lon: Optional[float] = None
     location_confidence: str = "LOW"
     needs: List[str] = field(default_factory=list)
-    severity: str = "MODERATE"
+    severity: str = "LOW"
     households: Optional[int] = None
     people: Optional[int] = None
     is_trapped: bool = False
     is_urgent: bool = False
+    # How sure the model is of each fact, 0 to 1.
     scores: Dict[str, float] = field(default_factory=dict)
 
     def to_parser_contract(self, sender: str, raw_message: str) -> Dict[str, Any]:
-        """Render the prediction in the shape the SMS pipeline expects."""
+        """The same shape as backend.app.sms.parser.parse_sms_report."""
+        missing = [name for name, value in (("location", self.location), ("needs", self.needs), ("people", self.households)) if not value]
         return {
             "raw_message": raw_message,
             "sender": sender,
@@ -133,17 +91,25 @@ class NluPrediction:
             "people_affected": self.people,
             "households_affected": self.households,
             "is_urgent": self.is_urgent,
+            "missing_fields": missing,
             "is_trapped": self.is_trapped,
         }
 
 
-class SmsNluEngine:
-    """
-    Lazy wrapper around the fine-tuned multi-task model.
+def _count(words: str) -> Optional[int]:
+    """The number a marked piece of text states, in digits or as a word."""
+    digits = re.search(r"\d+", normalize_bangla_digits(words).replace(",", ""))
+    if digits:
+        n = int(digits.group())
+        return n if 0 < n <= MAX_COUNT else None
+    from scripts.nlp.phrases import NUMBER_WORDS
 
-    Use :func:`get_engine` rather than constructing this directly; the
-    engine is a process-wide singleton so the checkpoint is loaded once.
-    """
+    words = " ".join(words.lower().split())
+    return next((n for n, forms in NUMBER_WORDS.items() if words in forms), None)
+
+
+class SmsNluEngine:
+    """The loaded model. Use :func:`get_engine`, which keeps one per process."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -151,32 +117,13 @@ class SmsNluEngine:
         self._model = None
         self._tokenizer = None
         self._meta: Dict[str, Any] = {}
-        self._gazetteer: Dict[str, Any] = {}
-        self._location_index: Dict[str, Any] = {}
         self._unavailable_reason: Optional[str] = None
 
-    # -- availability -------------------------------------------------------
     @property
     def available(self) -> bool:
-        """
-        True when the engine can serve inference requests.
-
-        The check actually loads the checkpoint rather than merely testing
-        that the files exist.  A file-existence check is not sufficient:
-        a checkpoint saved by a different model architecture loads as a
-        file but fails to populate the weights, and reporting the engine as
-        available in that state would hide the failure behind the regex
-        fallback.
-        """
-        if self._loaded:
-            return self._model is not None
+        """True when the weights are really loaded, not merely present as a file."""
         self._load()
         return self._model is not None
-
-    @staticmethod
-    def _check_artifacts() -> bool:
-        state_path, meta_path = _artifact_paths()
-        return state_path.exists() and meta_path.exists()
 
     @property
     def unavailable_reason(self) -> Optional[str]:
@@ -186,251 +133,118 @@ class SmsNluEngine:
     def meta(self) -> Dict[str, Any]:
         return dict(self._meta)
 
-    # -- loading ------------------------------------------------------------
     def _load(self) -> None:
-        """Load the checkpoint, tokenizer and gazetteer. Idempotent."""
         if self._loaded:
             return
         with self._lock:
             if self._loaded:
                 return
-            if not self._check_artifacts():
-                self._unavailable_reason = (
-                    f"model artifacts missing at {_artifact_paths()[0].parent}"
-                )
-                self._loaded = True
-                return
             try:
-                import torch
-                from transformers import AutoModel, AutoTokenizer
-
-                from scripts.nlp.label_space import (
-                    HOUSEHOLD_SCALE,
-                    LOCATION_NAMES,
-                    PEOPLE_SCALE,
-                    SEVERITY_CLASSES,
-                    TOKEN_LABELS,
-                )
-                from scripts.nlp.model import MultiTaskSmsModel
-            except ImportError as exc:  # pragma: no cover - env dependent
-                self._unavailable_reason = f"torch/transformers unavailable: {exc}"
-                self._loaded = True
-                return
-
-            try:
-                state_path, meta_path = _artifact_paths()
-                with open(meta_path, "r", encoding="utf-8") as fh:
-                    meta = json.load(fh)
-                base_model = meta.get("base_model", "csebuetnlp/banglabert")
-
-                self._tokenizer = AutoTokenizer.from_pretrained(base_model)
-                model = MultiTaskSmsModel(base_model)
-                state = torch.load(state_path, map_location="cpu")
-                model.load_state_dict(state)
-                model.eval()
-
-                self._model = model
-                self._meta = {
-                    **meta,
-                    "household_scale": meta.get("household_scale", HOUSEHOLD_SCALE),
-                    "people_scale": meta.get("people_scale", PEOPLE_SCALE),
-                    "severity_classes": meta.get("severity", SEVERITY_CLASSES),
-                    "token_labels": meta.get("token_labels", TOKEN_LABELS),
-                    "locations": meta.get("locations", LOCATION_NAMES),
-                }
-                self._load_gazetteer()
-            except Exception as exc:  # pragma: no cover - env dependent
-                logger.warning("NLU engine failed to load: %s", exc)
+                self._load_from(_artifacts_dir())
+            except Exception as exc:
+                logger.warning("SMS model not loaded; using keyword rules: %s", exc)
                 self._unavailable_reason = f"failed to load model: {exc}"
                 self._model = None
             finally:
                 self._loaded = True
 
-    def _load_gazetteer(self) -> None:
-        """Build the canonical-name -> location record index."""
-        try:
-            from scripts.nlp.gazetteer import get_gazetteer
-        except ImportError:  # pragma: no cover - scripts is repo-local
-            logger.warning("gazetteer unavailable; locations will not resolve")
-            return
+    def _load_from(self, folder: Path) -> None:
+        for name in ("model_state.pt", "model_meta.json"):
+            if not (folder / name).exists():
+                raise NLUUnavailableError(f"{name} missing in {folder}")
+        meta = json.loads((folder / "model_meta.json").read_text(encoding="utf-8"))
+        if meta.get("architecture") != ARCHITECTURE:
+            raise NLUUnavailableError(f"weights are for {meta.get('architecture', 'an older model')}, not {ARCHITECTURE}")
 
-        index: Dict[str, Any] = {}
-        for record in get_gazetteer():
-            index[record.canonical.lower()] = record
-            for alias in record.aliases:
-                index.setdefault(alias.lower(), record)
-        self._location_index = index
-        self._gazetteer = {k: v for k, v in index.items()}
+        import torch
+        from transformers import AutoTokenizer
 
-    # -- inference ----------------------------------------------------------
+        from scripts.nlp.sms_model import SmsModel
+
+        state = torch.load(folder / "model_state.pt", map_location="cpu", weights_only=True)
+        model = SmsModel(str(folder / "encoder"), pretrained=False)
+        # Stored in half precision, run in full.
+        model.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in state.items()})
+        model.eval()
+        self._tokenizer = AutoTokenizer.from_pretrained(str(folder / "tokenizer"))
+        self._meta = meta
+        self._model = model
+
     def predict(self, text: str) -> NluPrediction:
-        """Run the model over one message and return a structured prediction."""
+        """Read one message."""
         self._load()
         if self._model is None:
-            raise NLUUnavailableError(
-                self._unavailable_reason or "model unavailable"
-            )
+            raise NLUUnavailableError(self._unavailable_reason or "model unavailable")
 
         import torch
 
-        from scripts.nlp.model import MultiTaskSmsModel  # noqa: F401
+        from scripts.nlp.sms_data import clean
 
-        max_length = int(self._meta.get("max_length", 96))
-        enc = self._tokenizer(
-            text,
-            truncation=True,
-            max_length=max_length,
-            return_offsets_mapping=True,
-            return_tensors=None,
-        )
-        offsets = enc.pop("offset_mapping")
-        input_ids = torch.tensor([enc["input_ids"]], dtype=torch.long)
-        attention_mask = torch.tensor([enc["attention_mask"]], dtype=torch.long)
-
+        text = clean(text)
+        enc = self._tokenizer(text, truncation=True, max_length=self._meta["max_length"], return_offsets_mapping=True)
         with torch.no_grad():
-            out = self._model.predict(input_ids, attention_mask)
+            tag_logits, clue_logits = self._model(torch.tensor([enc["input_ids"]]), torch.tensor([enc["attention_mask"]]))
+        chance = dict(zip(self._meta["clues"], torch.sigmoid(clue_logits[0]).tolist()))
+        stated = {clue for clue, p in chance.items() if p >= CLUE_FLOOR}
+        if "trapped" in stated:
+            stated.add("Boat Rescue")
+        needs = [clue for clue in self._meta["clues"][:5] if clue in stated]
 
-        needs_probs = out["needs_probs"][0]
-        severity_probs = out["severity_probs"][0]
-        confidence_probs = out["confidence_probs"][0]
-        token_logits = out["token_logits"][0]
+        marked = self._marked_words(tag_logits[0].softmax(-1), enc["offset_mapping"], text)
+        counts = {
+            kind: next((n for words, _ in marked[kind] if (n := _count(words))), None) for kind in ("HOUSEHOLDS", "PEOPLE")
+        }
+        households, people = counts["HOUSEHOLDS"], counts["PEOPLE"]
+        if households and not people:
+            people = households * PEOPLE_PER_HOUSEHOLD
+        elif people and not households:
+            households = max(1, people // PEOPLE_PER_HOUSEHOLD)
 
-        needs = self._decode_needs(needs_probs)
-        severity, severity_score = self._decode_severity(severity_probs)
-        confidence = self._decode_confidence(confidence_probs)
-        span = self._decode_location(token_logits, offsets, text)
-        location = self._resolve_location(span)
-
-        households = int(out["households"][0])
-        people = int(out["people"][0])
-        is_trapped = self._detect_trapped(text)
-
+        place = find_place(words for words, _ in marked["PLACE"]) or {}
+        severity = decide_severity(needs, "trapped" in stated, "danger" in stated, "ill" in stated, "flood" in stated)
+        sureness = min((p for _, p in marked["PLACE"]), default=0.0)
         return NluPrediction(
-            location=location["canonical"],
-            location_level=location["level"],
-            location_span=span,
-            division=location["division"],
-            district=location["district"],
-            upazila=location["upazila"],
-            union=location["union"],
-            lat=location["lat"],
-            lon=location["lon"],
-            location_confidence=confidence,
+            location=place.get("canonical"),
+            location_level=place.get("level"),
+            location_span=", ".join(words for words, _ in marked["PLACE"]) or None,
+            **{k: place.get(k) for k in ("division", "district", "upazila", "union", "lat", "lon")},
+            location_confidence="LOW" if not place else "HIGH" if sureness >= 0.8 else "MEDIUM",
             needs=needs,
             severity=severity,
-            households=households or None,
-            people=people or None,
-            is_trapped=is_trapped,
-            is_urgent=severity == "CRITICAL" or is_trapped,
-            scores={
-                "severity": severity_score,
-                "location_confidence": float(confidence_probs.max()),
-            },
+            households=households,
+            people=people,
+            is_trapped="trapped" in stated,
+            is_urgent=severity == "CRITICAL",
+            scores=chance,
         )
 
-    # -- decoding helpers ---------------------------------------------------
-    @staticmethod
-    def _decode_needs(probs) -> List[str]:
-        """
-        Decode the multi-label needs head.
+    def _marked_words(self, probs, offsets, text: str) -> Dict[str, List[Tuple[str, float]]]:
+        """{kind: [(words, how sure)]} from the tag of each word piece."""
+        out: Dict[str, List[Tuple[str, float]]] = {"PLACE": [], "HOUSEHOLDS": [], "PEOPLE": []}
+        runs: List[List[Any]] = []  # [kind, start, end, sureness]
+        for (start, end), row in zip(offsets, probs):
+            if end <= start:
+                continue
+            sure, tag = row.max(-1)
+            begins, _, kind = self._meta["tags"][int(tag)].partition("-")
+            continues = runs and runs[-1][0] == kind and runs[-1][4]
+            if kind and continues and (begins == "I" or start == runs[-1][2]):
+                runs[-1][2] = end
+                runs[-1][3] = min(runs[-1][3], float(sure))
+            elif kind:
+                runs.append([kind, start, end, float(sure), True])
+            elif runs:
+                runs[-1][4] = False
+        for kind, start, end, sure, _ in runs:
+            # Finish a word the tags stopped halfway through.
+            if kind == "PLACE":
+                while end < len(text) and (text[end].isalnum() or "\u0980" <= text[end] <= "\u09ff"):
+                    end += 1
+                while start > 0 and (text[start - 1].isalnum() or "\u0980" <= text[start - 1] <= "\u09ff"):
+                    start -= 1
+            out[kind].append((text[start:end].strip(), sure))
+        return out
 
-        The head is trained with a per-need binary objective, so its outputs
-        are independent sigmoids rather than a softmax over the five
-        categories.  A fixed probability threshold is brittle on a
-        fine-tuned encoder, so a need is accepted when it clears the
-        absolute floor *or* when it is the model's top-ranked need and
-        clears the relative floor.  That keeps a single clear need
-        ("chaal" -> Food) from being dropped by a diffuse distribution while
-        still suppressing the long tail.
-        """
-        from scripts.nlp.label_space import NEED_CATEGORIES
-
-        scores = probs.tolist()
-        if not scores:
-            return []
-
-        ranked = sorted(
-            range(len(scores)), key=lambda i: scores[i], reverse=True
-        )
-        accepted = {
-            i for i, score in enumerate(scores) if score >= NEEDS_THRESHOLD
-        }
-        top = ranked[0]
-        if scores[top] >= NEEDS_RELATIVE_THRESHOLD:
-            accepted.add(top)
-
-        return [NEED_CATEGORIES[i] for i in sorted(accepted)]
-
-    @staticmethod
-    def _decode_severity(probs) -> Tuple[str, float]:
-        from scripts.nlp.label_space import SEVERITY_CLASSES
-
-        scores = probs.tolist()
-        best = max(range(len(scores)), key=lambda i: scores[i])
-        name = SEVERITY_CLASSES[best]
-        # A low-confidence severity prediction falls back to MODERATE rather
-        # than escalating an alert on a guess.
-        if scores[best] < SEVERITY_CONFIDENCE_FLOOR:
-            return "MODERATE", scores[best]
-        return name, scores[best]
-
-    @staticmethod
-    def _decode_confidence(probs) -> str:
-        from scripts.nlp.label_space import CONFIDENCE_CLASSES
-
-        scores = probs.tolist()
-        best = max(range(len(scores)), key=lambda i: scores[i])
-        return CONFIDENCE_CLASSES[best]
-
-    def _decode_location(self, token_logits, offsets, text) -> Optional[str]:
-        """Turn the token classification into a location surface string."""
-        from scripts.nlp.label_space import TOKEN_LABEL_TO_IDX
-
-        labels = token_logits.argmax(dim=-1).tolist()
-        b_loc = TOKEN_LABEL_TO_IDX["B-LOC"]
-        i_loc = TOKEN_LABEL_TO_IDX["I-LOC"]
-
-        # Reconstruct the span from the offsets of the tagged tokens.
-        tagged = [
-            (start, end)
-            for label, (start, end) in zip(labels, offsets)
-            if label in (b_loc, i_loc) and end > start
-        ]
-        if not tagged:
-            return None
-        start = tagged[0][0]
-        end = tagged[-1][1]
-        return text[start:end].strip() or None
-
-    def _resolve_location(self, span: Optional[str]) -> Dict[str, Any]:
-        """Map a decoded span onto a gazetteer record."""
-        if not span:
-            return dict(_NO_LOCATION, canonical=None, level=None)
-        key = span.lower().strip()
-        record = self._location_index.get(key)
-        if record is None:
-            for alias_key, candidate in self._location_index.items():
-                if key in alias_key or alias_key in key:
-                    record = candidate
-                    break
-        if record is None:
-            return dict(_NO_LOCATION, canonical=None, level=None)
-        return {
-            "canonical": record.canonical,
-            "level": record.level,
-            "division": record.division,
-            "district": record.district,
-            "upazila": record.upazila,
-            "union": record.union,
-            "lat": record.lat,
-            "lon": record.lon,
-        }
-
-    @staticmethod
-    def _detect_trapped(text: str) -> bool:
-        """The trapped flag must be grounded in textual evidence."""
-        lowered = normalize_bangla_digits(text).lower()
-        return any(cue in lowered for cue in _TRAPPED_CUES)
 
 def _model_enabled() -> bool:
     """Read the NLP_MODEL_ENABLED setting, defaulting to enabled."""
@@ -461,75 +275,16 @@ def get_engine() -> SmsNluEngine:
 
 def parse_sms_report(sender: str, raw_message: str) -> Dict[str, Any]:
     """
-    Model-primary SMS parsing with a regex union and automatic fallback.
-
-    Returns the same dictionary shape as
-    ``backend.app.sms.parser.parse_sms_report``.  When the learned model is
-    disabled, unavailable, or raises, the regex parser result is returned
-    instead and the fallback is logged.
-
-    The two parsers are complementary rather than redundant.  Measured on
-    the held-out test split, the model locates the sender far more reliably
-    (0.61-0.76 exact vs the regex parser's 0.17-0.32) and grades severity
-    better (0.99 vs 0.67), while the regex parser recovers more of the
-    needs a message implies (recall 0.62 vs 0.38).  Unioning the need sets
-    therefore beats either parser alone on need F1 while keeping the model's
-    location and severity advantage.
+    Read a message with the model, or with the keyword rules when it is off or
+    unavailable. `parser` says which: "MODEL" or "RULES".
     """
+    from backend.app.sms.parser import parse_sms_report as rules_parse
+
     if _model_enabled():
         engine = get_engine()
         if engine.available:
             try:
-                prediction = engine.predict(raw_message)
-                result = prediction.to_parser_contract(sender, raw_message)
-                if result["need_types"]:
-                    return _merge_with_regex(result, sender, raw_message)
-                logger.info("model produced no needs; falling back to regex parser")
+                return {**engine.predict(raw_message).to_parser_contract(sender, raw_message), "parser": "MODEL"}
             except Exception as exc:
-                logger.warning("model inference failed; falling back: %s", exc)
-
-    from backend.app.sms.parser import parse_sms_report as regex_parse
-
-    return regex_parse(sender, raw_message)
-
-
-def _merge_with_regex(
-    result: Dict[str, Any], sender: str, raw_message: str
-) -> Dict[str, Any]:
-    """
-    Union the model's needs with the regex parser's needs.
-
-    The model's location, severity, trapped flag and counts are kept — it is
-    the more reliable of the two on those fields.  Only the need set is
-    merged, because that is the one field where the regex parser is
-    measurably better at not dropping a request.
-
-    The union is only applied when the regex parser actually found a
-    location, so a stray keyword match cannot attach a need to an
-    otherwise-correct model parse.
-    """
-    try:
-        from backend.app.sms.parser import parse_sms_report as regex_parse
-
-        regex_result = regex_parse(sender, raw_message)
-    except Exception as exc:  # pragma: no cover - defensive
-        logger.warning("regex union failed; keeping model result: %s", exc)
-        return result
-
-    if not regex_result.get("location"):
-        return result
-
-    model_needs = list(result.get("need_types") or [])
-    regex_needs = list(regex_result.get("need_types") or [])
-
-    merged: List[str] = []
-    for need in model_needs + [n for n in regex_needs if n not in model_needs]:
-        if need not in merged:
-            merged.append(need)
-
-    if merged == model_needs:
-        return result
-
-    result["need_types"] = merged
-    result["need_type_string"] = ", ".join(merged)
-    return result
+                logger.warning("model inference failed; using rules: %s", exc)
+    return {**rules_parse(sender, raw_message), "parser": "RULES"}

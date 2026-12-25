@@ -1,6 +1,6 @@
 """ReliefNet learned SMS NLU package.
 
-Provides lazy, in-process inference over the fine-tuned BanglaBERT model.
+Provides lazy, in-process inference over the fine-tuned BanglishBERT model.
 The model is loaded on first use and kept in a process-wide singleton; if the
 artifacts are unavailable the caller falls back to the regex parser.
 """

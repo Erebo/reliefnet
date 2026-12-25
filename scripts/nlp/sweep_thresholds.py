@@ -34,6 +34,7 @@ def decode(probs, abs_floor, rel_floor):
 
 
 def main() -> None:
+    raise SystemExit("This was for the first model. The app now uses the one from scripts/nlp/train_sms.py.")
     engine = SmsNluEngine()
     rows = [
         json.loads(line)

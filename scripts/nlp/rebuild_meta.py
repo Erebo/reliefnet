@@ -30,6 +30,7 @@ ARTIFACTS_DIR = REPO_ROOT / "backend" / "app" / "nlp" / "artifacts"
 
 
 def main() -> None:
+    raise SystemExit("This was for the first model. The app now uses the one from scripts/nlp/train_sms.py.")
     state_path = ARTIFACTS_DIR / "model_state.pt"
     if not state_path.exists():
         print(f"no checkpoint at {state_path}", file=sys.stderr)

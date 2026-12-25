@@ -92,6 +92,7 @@ _HANDBOOK_ALIASES: Dict[str, List[str]] = {
     "Sunamganj": ["sunamganj", "sunamgong", "sunamganj district"],
     "Dhaka": ["dhaka", "dhaka city", "dhaaka"],
     "Kurigram": ["kurigram", "kuri gram", "kurigram district"],
+    "Basurhat Pourashava": ["basurhat", "bosurhat"],
 }
 
 # Bangla-script aliases that cannot be derived from the Latin name.
@@ -122,6 +123,12 @@ _BANJA_ALIASES: Dict[str, List[str]] = {
     "Sunamganj": ["সুনামগঞ্জ"],
     "Dhaka": ["ঢাকা"],
     "Kurigram": ["কুড়িগ্রাম"],
+    "Musapur": ["মুছাপুর", "মুসাপুর"],
+    "Basurhat Pourashava": ["বসুরহাট", "বসুরহাট পৌরসভা"],
+    "Munshirhat": ["মুন্সীরহাট", "মুন্সিরহাট"],
+    "Char Elahi": ["চর এলাহী", "চর এলাহি"],
+    "Bholaganj": ["ভোলাগঞ্জ"],
+    "Nijpat": ["নিজপাট"],
 }
 
 # Geo suffixes used when a citizen names their area.

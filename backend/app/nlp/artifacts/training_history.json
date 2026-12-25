@@ -1,112 +1,314 @@
-[
-  {
-    "epoch": 1,
-    "train": {
-      "total": 4.766373765384052,
-      "token": 0.47617527348458344,
-      "needs": 0.6045648867779589,
-      "severity": 0.590176833664721,
-      "confidence": 0.5983752466421178,
-      "households": 2.9122680797644542,
-      "people": 2.9196202577428614
+{
+  "round_1": [
+    {
+      "epoch": 1,
+      "train_loss": 1.3265,
+      "seconds": 331,
+      "dev": {
+        "mean_f1": 0.7584,
+        "all_clues_right": 0.4095,
+        "loss": 0.8959,
+        "Water": 0.863,
+        "Food": 0.678,
+        "Medicine": 0.97,
+        "Boat Rescue": 0.643,
+        "Shelter": 0.625,
+        "trapped": 0.696,
+        "danger": 0.6,
+        "ill": 0.857,
+        "flood": 0.575,
+        "PLACE": 0.96,
+        "HOUSEHOLDS": 0.69,
+        "PEOPLE": 0.944
+      }
     },
-    "validation": {
-      "total": 3.6000200816563197,
-      "token": 0.06309850428785596,
-      "needs": 0.5005032590457371,
-      "severity": 0.040804892512304444,
-      "confidence": 0.20755029363291605,
-      "households": 2.9375783375331332,
-      "people": 2.9291183267320906
+    {
+      "epoch": 2,
+      "train_loss": 0.3023,
+      "seconds": 322,
+      "dev": {
+        "mean_f1": 0.8115,
+        "all_clues_right": 0.4952,
+        "loss": 0.814,
+        "Water": 0.84,
+        "Food": 0.837,
+        "Medicine": 0.941,
+        "Boat Rescue": 0.769,
+        "Shelter": 0.714,
+        "trapped": 0.72,
+        "danger": 0.583,
+        "ill": 0.96,
+        "flood": 0.659,
+        "PLACE": 0.97,
+        "HOUSEHOLDS": 0.897,
+        "PEOPLE": 0.848
+      }
     },
-    "seconds": 1597.2321712970734
-  },
-  {
-    "epoch": 2,
-    "train": {
-      "total": 3.434265006518533,
-      "token": 0.10605253996525674,
-      "needs": 0.509582353187791,
-      "severity": 0.07846337745085041,
-      "confidence": 0.1803127140837147,
-      "households": 2.6823067183190203,
-      "people": 2.68983911115227
+    {
+      "epoch": 3,
+      "train_loss": 0.1533,
+      "seconds": 322,
+      "dev": {
+        "mean_f1": 0.8302,
+        "all_clues_right": 0.5333,
+        "loss": 1.0155,
+        "Water": 0.875,
+        "Food": 0.905,
+        "Medicine": 0.941,
+        "Boat Rescue": 0.741,
+        "Shelter": 0.857,
+        "trapped": 0.72,
+        "danger": 0.533,
+        "ill": 0.909,
+        "flood": 0.745,
+        "PLACE": 0.954,
+        "HOUSEHOLDS": 0.839,
+        "PEOPLE": 0.944
+      }
     },
-    "validation": {
-      "total": 2.523101793016706,
-      "token": 0.050687461239951,
-      "needs": 0.4942024350166321,
-      "severity": 0.05471409506031445,
-      "confidence": 0.09193850638610976,
-      "households": 1.8845519849232264,
-      "people": 1.9072805506842476
+    {
+      "epoch": 4,
+      "train_loss": 0.0913,
+      "seconds": 332,
+      "dev": {
+        "mean_f1": 0.8468,
+        "all_clues_right": 0.581,
+        "loss": 0.9668,
+        "Water": 0.875,
+        "Food": 0.8,
+        "Medicine": 0.971,
+        "Boat Rescue": 0.769,
+        "Shelter": 0.968,
+        "trapped": 0.818,
+        "danger": 0.667,
+        "ill": 0.87,
+        "flood": 0.737,
+        "PLACE": 0.98,
+        "HOUSEHOLDS": 0.824,
+        "PEOPLE": 0.882
+      }
     },
-    "seconds": 1457.3088307380676
-  },
-  {
-    "epoch": 3,
-    "train": {
-      "total": 1.850608322214573,
-      "token": 0.11291041529030664,
-      "needs": 0.5144341640861322,
-      "severity": 0.08979453705251217,
-      "confidence": 0.15881709318528783,
-      "households": 1.0815617024687165,
-      "people": 1.0900864528214678
+    {
+      "epoch": 5,
+      "train_loss": 0.0654,
+      "seconds": 332,
+      "dev": {
+        "mean_f1": 0.8509,
+        "all_clues_right": 0.5714,
+        "loss": 1.1425,
+        "Water": 0.894,
+        "Food": 0.818,
+        "Medicine": 1.0,
+        "Boat Rescue": 0.769,
+        "Shelter": 0.909,
+        "trapped": 0.818,
+        "danger": 0.625,
+        "ill": 0.909,
+        "flood": 0.714,
+        "PLACE": 0.959,
+        "HOUSEHOLDS": 0.882,
+        "PEOPLE": 0.914
+      }
     },
-    "validation": {
-      "total": 0.9738466279847281,
-      "token": 0.05132545190198081,
-      "needs": 0.5001794006143297,
-      "severity": 0.042432602175644464,
-      "confidence": 0.06434953255312784,
-      "households": 0.3584860363176891,
-      "people": 0.36272257353578297
+    {
+      "epoch": 6,
+      "train_loss": 0.0525,
+      "seconds": 330,
+      "dev": {
+        "mean_f1": 0.8275,
+        "all_clues_right": 0.5143,
+        "loss": 1.4752,
+        "Water": 0.857,
+        "Food": 0.826,
+        "Medicine": 0.971,
+        "Boat Rescue": 0.714,
+        "Shelter": 0.857,
+        "trapped": 0.643,
+        "danger": 0.737,
+        "ill": 0.88,
+        "flood": 0.674,
+        "PLACE": 0.975,
+        "HOUSEHOLDS": 0.882,
+        "PEOPLE": 0.914
+      }
     },
-    "seconds": 1567.263278722763
-  },
-  {
-    "epoch": 4,
-    "train": {
-      "total": 1.0120427910740495,
-      "token": 0.0911204485843579,
-      "needs": 0.50438192381081,
-      "severity": 0.06079150902781081,
-      "confidence": 0.1131091517865235,
-      "households": 0.32038921873408854,
-      "people": 0.32324311010381007
+    {
+      "epoch": 7,
+      "train_loss": 0.0447,
+      "seconds": 327,
+      "dev": {
+        "mean_f1": 0.8263,
+        "all_clues_right": 0.5333,
+        "loss": 1.4388,
+        "Water": 0.88,
+        "Food": 0.864,
+        "Medicine": 0.971,
+        "Boat Rescue": 0.69,
+        "Shelter": 0.789,
+        "trapped": 0.692,
+        "danger": 0.706,
+        "ill": 0.909,
+        "flood": 0.702,
+        "PLACE": 0.974,
+        "HOUSEHOLDS": 0.857,
+        "PEOPLE": 0.882
+      }
     },
-    "validation": {
-      "total": 0.7295679688453675,
-      "token": 0.03881497162261179,
-      "needs": 0.4838707847254617,
-      "severity": 0.020799780849899564,
-      "confidence": 0.04139169092689242,
-      "households": 0.17431894647223609,
-      "people": 0.17301089486905508
+    {
+      "epoch": 8,
+      "train_loss": 0.0317,
+      "seconds": 325,
+      "dev": {
+        "mean_f1": 0.8438,
+        "all_clues_right": 0.5524,
+        "loss": 1.4256,
+        "Water": 0.88,
+        "Food": 0.844,
+        "Medicine": 0.971,
+        "Boat Rescue": 0.741,
+        "Shelter": 0.857,
+        "trapped": 0.72,
+        "danger": 0.706,
+        "ill": 0.957,
+        "flood": 0.762,
+        "PLACE": 0.974,
+        "HOUSEHOLDS": 0.857,
+        "PEOPLE": 0.857
+      }
     },
-    "seconds": 1444.7201080322266
-  },
-  {
-    "epoch": 5,
-    "train": {
-      "total": 0.8787731291554498,
-      "token": 0.0802249903163166,
-      "needs": 0.4966930585338714,
-      "severity": 0.04948582847648901,
-      "confidence": 0.09271406315610553,
-      "households": 0.22407815013582824,
-      "people": 0.22503190836373796
+    {
+      "epoch": 9,
+      "train_loss": 0.0314,
+      "seconds": 322,
+      "dev": {
+        "mean_f1": 0.8264,
+        "all_clues_right": 0.5048,
+        "loss": 1.5197,
+        "Water": 0.898,
+        "Food": 0.809,
+        "Medicine": 0.971,
+        "Boat Rescue": 0.714,
+        "Shelter": 0.833,
+        "trapped": 0.643,
+        "danger": 0.706,
+        "ill": 0.917,
+        "flood": 0.733,
+        "PLACE": 0.979,
+        "HOUSEHOLDS": 0.857,
+        "PEOPLE": 0.857
+      }
+    }
+  ],
+  "round_2": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1004,
+      "seconds": 331,
+      "dev": {
+        "mean_f1": 0.8523,
+        "all_clues_right": 0.5333,
+        "loss": 1.1529,
+        "Water": 0.875,
+        "Food": 0.864,
+        "Medicine": 0.97,
+        "Boat Rescue": 0.769,
+        "Shelter": 0.778,
+        "trapped": 0.75,
+        "danger": 0.706,
+        "ill": 0.87,
+        "flood": 0.701,
+        "PLACE": 0.974,
+        "HOUSEHOLDS": 0.97,
+        "PEOPLE": 1.0
+      }
     },
-    "validation": {
-      "total": 0.7080333573477608,
-      "token": 0.037097471473472456,
-      "needs": 0.4816841883318765,
-      "severity": 0.01944546978920698,
-      "confidence": 0.03751651171062674,
-      "households": 0.15945416327033723,
-      "people": 0.15764837616256305
+    {
+      "epoch": 2,
+      "train_loss": 0.0741,
+      "seconds": 354,
+      "dev": {
+        "mean_f1": 0.8425,
+        "all_clues_right": 0.5238,
+        "loss": 1.2986,
+        "Water": 0.875,
+        "Food": 0.909,
+        "Medicine": 1.0,
+        "Boat Rescue": 0.69,
+        "Shelter": 0.833,
+        "trapped": 0.621,
+        "danger": 0.75,
+        "ill": 0.8,
+        "flood": 0.733,
+        "PLACE": 0.985,
+        "HOUSEHOLDS": 0.97,
+        "PEOPLE": 0.944
+      }
     },
-    "seconds": 2150.974588871002
-  }
-]
+    {
+      "epoch": 3,
+      "train_loss": 0.0483,
+      "seconds": 365,
+      "dev": {
+        "mean_f1": 0.8451,
+        "all_clues_right": 0.581,
+        "loss": 1.4012,
+        "Water": 0.863,
+        "Food": 0.833,
+        "Medicine": 0.971,
+        "Boat Rescue": 0.741,
+        "Shelter": 0.789,
+        "trapped": 0.75,
+        "danger": 0.824,
+        "ill": 0.815,
+        "flood": 0.733,
+        "PLACE": 0.967,
+        "HOUSEHOLDS": 0.941,
+        "PEOPLE": 0.914
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0404,
+      "seconds": 351,
+      "dev": {
+        "mean_f1": 0.863,
+        "all_clues_right": 0.581,
+        "loss": 1.2724,
+        "Water": 0.88,
+        "Food": 0.87,
+        "Medicine": 1.0,
+        "Boat Rescue": 0.714,
+        "Shelter": 0.857,
+        "trapped": 0.75,
+        "danger": 0.8,
+        "ill": 0.87,
+        "flood": 0.78,
+        "PLACE": 0.98,
+        "HOUSEHOLDS": 0.941,
+        "PEOPLE": 0.914
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0335,
+      "seconds": 344,
+      "dev": {
+        "mean_f1": 0.8552,
+        "all_clues_right": 0.581,
+        "loss": 1.3587,
+        "Water": 0.88,
+        "Food": 0.87,
+        "Medicine": 1.0,
+        "Boat Rescue": 0.69,
+        "Shelter": 0.857,
+        "trapped": 0.667,
+        "danger": 0.75,
+        "ill": 0.923,
+        "flood": 0.788,
+        "PLACE": 0.983,
+        "HOUSEHOLDS": 0.941,
+        "PEOPLE": 0.914
+      }
+    }
+  ]
+}

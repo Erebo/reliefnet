@@ -45,7 +45,9 @@ from scripts.nlp.label_space import (  # noqa: E402
 from scripts.nlp.model import MultiTaskSmsModel, compute_loss  # noqa: E402
 
 SPLITS_DIR = REPO_ROOT / "data" / "nlp" / "splits"
-ARTIFACTS_DIR = REPO_ROOT / "backend" / "app" / "nlp" / "artifacts"
+# The first model. The app now runs the one trained by scripts/nlp/train_sms.py and
+# refuses these weights, so they are kept out of its folder.
+ARTIFACTS_DIR = REPO_ROOT / "nlp-model.v1"
 DEFAULT_MODEL = "csebuetnlp/banglabert"
 
 

@@ -67,3 +67,8 @@ data/nlp/eval_report.json
 # Java compiled files
 *.class
 bin/
+
+# Local backups, too large for GitHub
+*.backup-*
+*.backup-*/
+frontend.new-ui-*.tar.gz

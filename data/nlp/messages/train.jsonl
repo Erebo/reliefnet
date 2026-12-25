@@ -1,0 +1,801 @@
+{"text": "গোয়াইনঘাট থেইকা কইতাছি আমরা ৬টা পরিবার পানিবন্দী। একটা নৌকা পাঠান তাড়াতাড়ি বাচ্চাগুলো কানতেছে", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 6, "households_text": "৬টা", "place": "গোয়াইনঘাট", "model": "gemini-helium"}
+{"text": "খাবার আর বিশুদ্ধ পানি দরকার ফেনী সদরে আমাদের বাড়িতে পানি উঠে গেছে রান্না করার উপায় নাই", "needs": ["Food", "Water"], "flood": true, "place": "ফেনী সদর", "model": "gemini-helium"}
+{"text": "ভাই একটা ট্রলার বা নৌকা লাগবে ১২ জন মানুষ ছাদের ওপর আটকে আছি পানি গলা সমান", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 12, "people_text": "১২ জন", "model": "gemini-helium"}
+{"text": "জৈন্তাপুর এলাকায় শুকনা খাবার আর ওরস্যালাইন পাঠান পাতলা পায়খানা শুরু হইছে অনেকের", "needs": ["Food", "Medicine"], "ill": true, "place": "জৈন্তাপুর", "model": "gemini-helium"}
+{"text": "আসসালামু আলাইকুম আমরা বেগমগঞ্জে আছি ৩ পরিবার। খাবার আছে কিন্তু খাওয়ার পানি নাই একদমই", "needs": ["Water"], "households": 3, "households_text": "৩", "place": "বেগমগঞ্জ", "model": "gemini-helium"}
+{"text": "নৌকা নাই বের হতে পারছি না ৪ দিন ধরে মুছাপুর থেকে বলছি", "needs": ["Boat Rescue"], "trapped": true, "place": "মুছাপুর", "model": "gemini-helium"}
+{"text": "শুধু চিড়া মুড়ি আর মোমবাতি দেন ভাই আর কিছু লাগবে না চর দরবেশ", "needs": ["Food"], "place": "চর দরবেশ", "model": "gemini-helium"}
+{"text": "কোম্পানিগন্জ এ ৮ জন আটকা পড়ছি বুড়ো মানুষ আছে নৌকা পাঠান প্লিজ", "needs": ["Boat Rescue"], "trapped": true, "people": 8, "people_text": "৮ জন", "place": "কোম্পানিগন্জ", "model": "gemini-helium"}
+{"text": "কুড়িগ্রাম চরে আছি পানি কমেছে কিন্তু ঘরবাড়ি শেষ এখন চাল ডাল আর তেল দরকার", "needs": ["Food"], "flood": true, "place": "কুড়িগ্রাম", "model": "gemini-helium"}
+{"text": "পানি বাড়তেছে ফুলগাজি বাজারে কোমর সমান পানি আমাদের উদ্ধার করেন নৌকা নিয়া আসেন", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "place": "ফুলগাজি", "model": "gemini-helium"}
+{"text": "৫টা পরিবার মিলে আছি স্কুলে আমাদের বাচ্চাদের জন্য দুধ আর পানি দরকার", "needs": ["Food", "Water"], "households": 5, "households_text": "৫টা", "model": "gemini-helium"}
+{"text": "রূহিয়া তে বন্যার পানি ঢুকছে তবে আমরা নিরাপদে আছি শুধু খাওয়ার পানি আর ওষুধ দেন", "needs": ["Water", "Medicine"], "flood": true, "place": "রূহিয়া", "model": "gemini-helium"}
+{"text": "ইন্দুরকানী থেকে লিখছি আমাদের ৫ জন মানুষ মাটির ঘরে আটকে আছি ঘর ভাইঙ্গা পড়তে পারে তাড়াতাড়ি নৌকা পাঠান", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "people": 5, "people_text": "৫ জন", "place": "ইন্দুরকানী", "model": "gemini-helium"}
+{"text": "তালা উপজেলায় রাস্তাঘাট সব ডুবে গেছে আমরা বের হইতে পারতেছি না", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "place": "তালা", "model": "gemini-helium"}
+{"text": "মাধবপুর এলাকায় ত্রাণ পাইনি এখনো ৪ পরিবার না খেয়ে আছি", "needs": ["Food"], "households": 4, "households_text": "৪", "place": "মাধবপুর", "model": "gemini-helium"}
+{"text": "জরুরি একটা নৌকা দরকার ভাই পানি ঘরের চালে উঠছে", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "model": "gemini-helium"}
+{"text": "শেরপুর সদরে আছি খাবার পানি আর জ্বরের ওষুধ লাগবে আমার মেয়ের খুব জ্বর", "needs": ["Water", "Medicine"], "ill": true, "place": "শেরপুর সদর", "model": "gemini-helium"}
+{"text": "মুক্তাগাছা থেকে বলছি আমাদের এখানে নৌকা আছে কিন্তু কোনো খাবার নাই", "needs": ["Food"], "place": "মুক্তাগাছা", "model": "gemini-helium"}
+{"text": "নৌকা পাঠান ভাই আমরা ৭ জন আটকে গেছি", "needs": ["Boat Rescue"], "trapped": true, "people": 7, "people_text": "৭ জন", "model": "gemini-helium"}
+{"text": "গোয়াইনঘাট এর অবস্থা খুব খারাপ খাবার পানির খুব অভাব আমাদের দুই পরিবারে", "needs": ["Water"], "households": 2, "households_text": "দুই", "place": "গোয়াইনঘাট", "model": "gemini-helium"}
+{"text": "ফেনী সদর থাইকা বলছি গর্ভবতী মহিলা আছে নৌকা না পাইলে বিপদ হবে", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "place": "ফেনী সদর", "model": "gemini-helium"}
+{"text": "জৈন্তাপুরে আমাদের ১০ পরিবারের জন্য শুকনা খাবার আর পানি পাঠালে উপকার হতো", "needs": ["Food", "Water"], "households": 10, "households_text": "১০", "place": "জৈন্তাপুর", "model": "gemini-helium"}
+{"text": "বেগমগন্জ এ পানি নামছে না নৌকা ছাড়া বাজারে যাওয়া যায় না খাবার শেষ", "needs": ["Boat Rescue", "Food"], "trapped": true, "flood": true, "place": "বেগমগন্জ", "model": "gemini-helium"}
+{"text": "শুধু পানি আর বিস্কুট লাগবে ৩ দিন ধরে চুলা জ্বালাইতে পারি নাই", "needs": ["Water", "Food"], "model": "gemini-helium"}
+{"text": "মুছাপুর এ ১৫ জন মানুষ একটা পাকা বাড়িতে আশ্রয় নিছি এখন নৌকা দরকার বের হওয়ার জন্য", "needs": ["Boat Rescue"], "trapped": true, "people": 15, "people_text": "১৫ জন", "place": "মুছাপুর", "model": "gemini-helium"}
+{"text": "চর দরবেশ এলাকায় টিউবওয়েল সব তলিয়ে গেছে খাওয়ার পানি দেন দয়া করে", "needs": ["Water"], "flood": true, "place": "চর দরবেশ", "model": "gemini-helium"}
+{"text": "কোম্পানীগঞ্জ এ আমার আব্বা খুব অসুস্থ হাঁটতে পারেন না একটা নৌকা দিয়া হাসপাতালে নিতে হবে", "needs": ["Boat Rescue"], "trapped": true, "ill": true, "place": "কোম্পানীগঞ্জ", "model": "gemini-helium"}
+{"text": "খাওয়ার পানি আর প্যারাসিটামল দরকার আমাদের এখানে", "needs": ["Water", "Medicine"], "model": "gemini-helium"}
+{"text": "কুড়িগ্রাম সদরে ৪টা পরিবার পানিবন্দী হয়ে আছি কেউ খোঁজ নিচ্ছে না নৌকা পাঠান", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 4, "households_text": "৪টা", "place": "কুড়িগ্রাম", "model": "gemini-helium"}
+{"text": "ফুলগাজী তে ত্রাণ আসছে কিন্তু আমাদের বাড়িতে পৌঁছায়নি শুকনা খাবার চাই", "needs": ["Food"], "place": "ফুলগাজী", "model": "gemini-helium"}
+{"text": "রূহিয়া থেকে বলছি আমাদের ৯ জন মানুষের জন্য কিছু চাল আর ডাল পাঠান", "needs": ["Food"], "people": 9, "people_text": "৯ জন", "place": "রূহিয়া", "model": "gemini-helium"}
+{"text": "ইন্দুরকানী এলাকায় স্রোত অনেক বেশি নৌকা ছাড়া পার হওয়া যাচ্ছে না আমাদের উদ্ধার করেন", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "place": "ইন্দুরকানী", "model": "gemini-helium"}
+{"text": "তালা তে পানি উঠছে ঘরে আমরা ৩ জন আছি কোনো সাহায্য পাইনি", "needs": [], "flood": true, "people": 3, "people_text": "৩ জন", "place": "তালা", "model": "gemini-helium"}
+{"text": "ভাই নৌকা পাঠান তাড়াতাড়ি আমাদের ৬ জন মানুষ ডুবে যাচ্ছি", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 6, "people_text": "৬ জন", "model": "gemini-helium"}
+{"text": "মাধবপুর এ আমাদের ঘরটা ঠিক আছে কিন্তু খাওয়ার পানি আর ওষুধ লাগবে", "needs": ["Water", "Medicine"], "place": "মাধবপুর", "model": "gemini-helium"}
+{"text": "আমার মায়ের খুব জ্বর আর বমি হচ্ছে পানিতে ঘর ডুবে আছে সেনবাগ থেকে বলছি একটু ওষুধ দেন", "needs": ["Medicine"], "ill": true, "flood": true, "households": 1, "people": 1, "place": "সেনবাগ", "model": "gemini-helium"}
+{"text": "ফুলগাজিতে এক বাচ্চাকে সাপে কামড়াইছে জলদি নৌকা পাঠান হাসপাতালে নিতে হবে", "needs": ["Boat Rescue"], "danger": true, "ill": true, "people": 1, "people_text": "এক", "place": "ফুলগাজি", "model": "gemini-helium"}
+{"text": "ডায়রিয়ায় মানুষ মরে যাচ্ছে স্যালাইন নাই ঘরে খাবার পানিও নাই", "needs": ["Medicine", "Water"], "danger": true, "ill": true, "model": "gemini-helium"}
+{"text": "বেগমগঞ্জ আমাদের বাড়িতে একজন গর্ভবতী বউ আছে প্রসব বেদনা উঠছে চারদিকে পানি বের হতে পারতেছি না", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "ill": true, "flood": true, "households": 1, "people": 1, "people_text": "একজন", "place": "বেগমগঞ্জ", "model": "gemini-helium"}
+{"text": "দাদা খুব অসুস্থ হাঁটতে পারেন না ঘরের ভেতর কোমর পানি বাকেরগঞ্জ", "needs": [], "ill": true, "flood": true, "place": "বাকেরগঞ্জ", "model": "gemini-helium"}
+{"text": "ছাগলনাইয়াতে ৩টা বাচ্চার পাতলা পায়খানা আর জ্বর কোনো ওষুধ নাই", "needs": ["Medicine"], "ill": true, "people": 3, "people_text": "৩টা", "place": "ছাগলনাইয়া", "model": "gemini-helium"}
+{"text": "সাপে কামড় দিছে একজনকে জলদি সাহায্য করেন পানিতে রাস্তাঘাট সব তলায় গেছে নোয়াখালি", "needs": ["Boat Rescue"], "danger": true, "ill": true, "flood": true, "people": 1, "people_text": "একজন", "place": "নোয়াখালি", "model": "gemini-helium"}
+{"text": "আসসালামু আলাইকুম গোয়াইনঘাট থেকে লিখছি আমার নানী খুব অসুস্থ বয়স ৮০ বছর শ্বাসকষ্ট হচ্ছে", "needs": [], "ill": true, "people": 1, "place": "গোয়াইনঘাট", "model": "gemini-helium"}
+{"text": "ভাই পায়ে খুব কেটে গেছে বন্যার পানিতে ইনফেকশন হয়ে গেছে ওষুধ দরকার", "needs": ["Medicine"], "ill": true, "flood": true, "model": "gemini-helium"}
+{"text": "পরশুরাম এখানে আশ্রয়কেন্দ্রে অনেক বুড়া মানুষ আর বাচ্চা জ্বরে ভুগছে খাবার স্যালাইন আর প্যারাসিটামল লাগবে", "needs": ["Medicine"], "ill": true, "place": "পরশুরাম", "model": "gemini-helium"}
+{"text": "চর দরবেশ ৫ পরিবারের সবাই ডায়রিয়ায় আক্রান্ত বিশুদ্ধ পানি আর ওষুধ পাঠান", "needs": ["Water", "Medicine"], "ill": true, "households": 5, "households_text": "৫", "place": "চর দরবেশ", "model": "gemini-helium"}
+{"text": "জৈন্তাপুর বন্যার পানিতে পা পিছলে পড়ে চাচার হাত ভেঙে গেছে নৌকা ছাড়া নেওয়া যাচ্ছে না", "needs": ["Boat Rescue"], "ill": true, "flood": true, "people": 1, "place": "জৈন্তাপুর", "model": "gemini-helium"}
+{"text": "জীবননগর আমাদের এলাকায় সবার জ্বর আর চর্মরোগ দেখা দিছে পানি নামতেছে না", "needs": [], "ill": true, "flood": true, "place": "জীবননগর", "model": "gemini-helium"}
+{"text": "একজন প্রসূতি মা খুব খারাপ অবস্থায় আছে পানি বাড়তেছে রায়গঞ্জ জলদি নৌকা দেন", "needs": ["Boat Rescue"], "danger": true, "ill": true, "flood": true, "people": 1, "people_text": "একজন", "place": "রায়গঞ্জ", "model": "gemini-helium"}
+{"text": "নবাবগঞ্জ থেকে বলছি আমার বাবার হার্টের রোগ ওষুধ শেষ হয়ে গেছে বের হতে পারছি না", "needs": ["Medicine", "Boat Rescue"], "trapped": true, "ill": true, "people": 1, "place": "নবাবগঞ্জ", "model": "gemini-helium"}
+{"text": "ভুয়াপুর ২ জন লোক সাপের কামড়ে অসুস্থ বাঁচান ভাই", "needs": [], "danger": true, "ill": true, "people": 2, "people_text": "২", "place": "ভুয়াপুর", "model": "gemini-helium"}
+{"text": "বাচ্চাটার গায়ে অনেক জ্বর খিঁচুনি হচ্ছে কি করব বুঝতেছি না চারদিকে পানি", "needs": [], "danger": true, "ill": true, "flood": true, "people": 1, "model": "gemini-helium"}
+{"text": "সেনবাগ আশ্রয়কেন্দ্রে গর্ভবতী মহিলাদের জন্য আলাদা কোনো ব্যবস্থা নাই আর ওষুধও নাই", "needs": ["Medicine", "Shelter"], "ill": true, "place": "সেনবাগ", "model": "gemini-helium"}
+{"text": "আমার বড় ভাই পানিতে পড়ে মাথায় আঘাত পাইছে রক্ত পড়তেছে ফুলগাজী", "needs": [], "ill": true, "flood": true, "people": 1, "place": "ফুলগাজী", "model": "gemini-helium"}
+{"text": "ডায়রিয়া আর বমি থামতেছে না স্যালাইন নাই ঘরে", "needs": ["Medicine"], "ill": true, "model": "gemini-helium"}
+{"text": "বেগমগন্জ ৩ জন বৃদ্ধ মানুষ খুব অসুস্থ হয়ে পড়ছে খাবার আর ওষুধ দরকার", "needs": ["Food", "Medicine"], "ill": true, "people": 3, "people_text": "৩", "place": "বেগমগন্জ", "model": "gemini-helium"}
+{"text": "নোয়াখালী ঘরের ভেতর সাপ ঢুকছে সবাই ভয়ে আছি একজনকে কামড়াইছেও", "needs": [], "danger": true, "ill": true, "people": 1, "people_text": "একজন", "place": "নোয়াখালী", "model": "gemini-helium"}
+{"text": "ছাগলনাইয়া আমার বউয়ের পেটে বাচ্চা ৯ মাস চলছে এখন খুব ব্যথা", "needs": [], "ill": true, "people": 1, "place": "ছাগলনাইয়া", "model": "gemini-helium"}
+{"text": "পানিতে ডুবে যাওয়ার পর থেকে দাদির খুব কাশি আর জ্বর গোয়াইনঘাট", "needs": [], "ill": true, "flood": true, "people": 1, "place": "গোয়াইনঘাট", "model": "gemini-helium"}
+{"text": "পরশুরাম থেকে বলছি এখানে ২টা পরিবার খুব বিপদে আছে সবাই জ্বরে কাতরাচ্ছে খাবার নাই", "needs": ["Food"], "ill": true, "households": 2, "households_text": "২টা", "place": "পরশুরাম", "model": "gemini-helium"}
+{"text": "বাকেরগন্জ পাতলা পায়খানায় মানুষ দুর্বল হয়ে গেছে বিশুদ্ধ খাবার পানি নাই", "needs": ["Water"], "ill": true, "place": "বাকেরগন্জ", "model": "gemini-helium"}
+{"text": "ভাই একটু ওষুধ আর স্যালাইন দিয়ে যান আমার ছোট বোনটার খুব জ্বর", "needs": ["Medicine"], "ill": true, "people": 1, "model": "gemini-helium"}
+{"text": "চর দরবেশ বন্যার পানিতে টিনের কাটায় পা কেটে গেছে খুব ব্যথা", "needs": [], "ill": true, "flood": true, "place": "চর দরবেশ", "model": "gemini-helium"}
+{"text": "জৈন্তাপুরে একজন গর্ভবতী মহিলাকে হাসপাতালে নেওয়া জরুরি নৌকা পাঠান", "needs": ["Boat Rescue"], "ill": true, "people": 1, "people_text": "একজন", "place": "জৈন্তাপুর", "model": "gemini-helium"}
+{"text": "বৃদ্ধ বাবা মা নিয়ে ঘরের চালের ওপর আছি বাবার খুব শ্বাসকষ্ট হচ্ছে", "needs": [], "trapped": true, "ill": true, "households": 1, "people": 2, "model": "gemini-helium"}
+{"text": "রায়গঞ্জে বন্যার পর থেকে ডায়রিয়া ছড়িয়ে পড়ছে স্যালাইন পাওয়া যাচ্ছে না", "needs": ["Medicine"], "ill": true, "place": "রায়গঞ্জ", "model": "gemini-helium"}
+{"text": "ভুয়াপুর আমার ছেলের খুব জ্বর আর গায়ে র‍্যাশ উঠছে", "needs": [], "ill": true, "people": 1, "place": "ভুয়াপুর", "model": "gemini-helium"}
+{"text": "নবাবগঞ্জে সাপে কাটা রোগী আছে কিন্তু কোনো নৌকা নাই হাসপাতালে নেওয়ার জন্য", "needs": ["Boat Rescue"], "danger": true, "ill": true, "people": 1, "place": "নবাবগঞ্জ", "model": "gemini-helium"}
+{"text": "সেনবাগে আমাদের বাড়িতে একজন প্যারালাইসিস রোগী আছে পানি উঠতেছে ঘরের ভেতর", "needs": [], "ill": true, "flood": true, "households": 1, "people": 1, "people_text": "একজন", "place": "সেনবাগ", "model": "gemini-helium"}
+{"text": "খুব বিপদে আছি দাদার বুকে ব্যথা করতেছে চারদিকে বন্যার পানি", "needs": [], "danger": true, "ill": true, "flood": true, "people": 1, "model": "gemini-helium"}
+{"text": "fulgazi school shelter e jaiga nai r kono khabar o pai nai kal theke plz help", "needs": ["Food", "Shelter"], "flood": true, "place": "fulgazi", "model": "gemini-3.8-flash"}
+{"text": "amdr feni sadar er ghor venge gese pani te. 2ta poribar ekhon rastay ache asroy dorkar", "needs": ["Shelter"], "flood": true, "households": 2, "households_text": "2ta", "place": "feni sadar", "model": "gemini-3.8-flash"}
+{"text": "shelter e manush beshi khabar pani nai ekdom bachader khub kosto hocche sunamganj", "needs": ["Water"], "place": "sunamganj", "model": "gemini-3.8-flash"}
+{"text": "amader ghor dube gese parshuram e shelter e jaiga pacchina kothao jawar rasta nai", "needs": ["Shelter"], "trapped": true, "flood": true, "place": "parshuram", "model": "gemini-3.8-flash"}
+{"text": "shelter house e 50 jon achi kono shukna khabar nai pani o sesh tara tari pathan", "needs": ["Food", "Water"], "people": 50, "people_text": "50", "model": "gemini-3.8-flash"}
+{"text": "kabirhat e cyclone shelter e pa falanor jaiga nai khub ovab khabar r oshudh er", "needs": ["Food", "Medicine"], "place": "kabirhat", "model": "gemini-3.8-flash"}
+{"text": "chauddagram e ghorbari sob nosto hoia gese amra 8 jon open space e achi asroy lagbe", "needs": ["Shelter"], "flood": true, "people": 8, "people_text": "8", "place": "chauddagram", "model": "gemini-3.8-flash"}
+{"text": "chhagalnaiya te shelter e water nai r 2 jon onek sick oshudh dorkar emergency", "needs": ["Water", "Medicine"], "ill": true, "people": 2, "people_text": "2", "place": "chhagalnaiya", "model": "gemini-3.8-flash"}
+{"text": "basha bhenge pore jacche panir torey amader bachan daganbhuiyan e plz rescue", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "place": "daganbhuiyan", "model": "gemini-3.8-flash"}
+{"text": "ashroy kendro te onk biroddho manush o baccha khabar nai pani o nai", "needs": ["Food", "Water"], "model": "gemini-3.8-flash"}
+{"text": "kutubdia te jhor batash e ghor uraya niye gese 4ti poribar asroy hin", "needs": ["Shelter"], "households": 4, "households_text": "4ti", "place": "kutubdia", "model": "gemini-3.8-flash"}
+{"text": "char dorbesh union school e khub bhir pani dhape dhape uthtese amdr eikhan theke shoran", "needs": ["Boat Rescue"], "flood": true, "place": "char dorbesh", "model": "gemini-3.8-flash"}
+{"text": "belabo te flood er karone tin ghor venge porse amra kothaw jete parchina rescue boat chai", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "place": "belabo", "model": "gemini-3.8-flash"}
+{"text": "habiganj sadar ashroy kendre khabar pani nai shobai trishnay kosto pacche", "needs": ["Water"], "place": "habiganj sadar", "model": "gemini-3.8-flash"}
+{"text": "kachua e amdr bari pani uthe bhenge gese 6 jon manush ekta chade atka rescue korun", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 6, "people_text": "6", "place": "kachua", "model": "gemini-3.8-flash"}
+{"text": "hossainpur e madrasa shelter e jaiga sesh notun asroy kothay pabo keu bolen", "needs": ["Shelter"], "place": "hossainpur", "model": "gemini-3.8-flash"}
+{"text": "bari ghor sob dube gese amra 15 jon manush ekhon asroy khujtesi kono jayga nai", "needs": ["Shelter"], "flood": true, "people": 15, "people_text": "15", "model": "gemini-3.8-flash"}
+{"text": "feny sadar shelter e khabar nai amra 3 din dhori kichu khai na please help", "needs": ["Food"], "place": "feny sadar", "model": "gemini-3.8-flash"}
+{"text": "school ghore 100 manush ghadaghati kore ache khabar r panir oshobdha", "needs": ["Food", "Water"], "people": 100, "people_text": "100", "model": "gemini-3.8-flash"}
+{"text": "fulgazi te basha venge pore gese amader bachate keu ashen basha dube jacche", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "place": "fulgazi", "model": "gemini-3.8-flash"}
+{"text": "bhai nodir parer 20 ghor ahare pani ache kintu khabar main problem khabar nai shukno khabar dorkar urgently", "needs": ["Food"], "flood": true, "households": 20, "households_text": "20", "model": "gemini-3.6-flash"}
+{"text": "amra Senbagh e pani te bondi. nauka peyechi bace gesi kintu shishu der jonno midesine ar pure water ekdom nai", "needs": ["Water", "Medicine"], "trapped": true, "flood": true, "place": "Senbagh", "model": "gemini-3.6-flash"}
+{"text": "Nokhali Sadar high school ashroye khabar paichi kintu khabardabar chara khabar pani ar oshudh er druto proyojon.", "needs": ["Water", "Medicine"], "place": "Nokhali Sadar", "model": "gemini-3.6-flash"}
+{"text": "Char Jabbar e amra sobai ghore pani uttarse kintu nauka pailam ashroy centre jaoyar jonno. sob thik ache bas khabar nai", "needs": ["Food"], "flood": true, "place": "Char Jabbar", "model": "gemini-3.6-flash"}
+{"text": "Fulgazi bazaar er shathe 150 jon manush ache. pani komtece kintu khabar ar drunkaing water nai", "needs": ["Food", "Water"], "flood": true, "people": 150, "people_text": "150", "place": "Fulgazi", "model": "gemini-3.6-flash"}
+{"text": "shukno khabar pailam gomobir hashpatal theke, kintu oshukhi ma er jonno kisu oshud ar khabar pani nai Kaborhat e", "needs": ["Water", "Medicine"], "ill": true, "place": "Kaborhat", "model": "gemini-3.6-flash"}
+{"text": "Char Dorbesh gram e batash ebong banna hocche. amra safe e achi kintu 30 family er shelter chara upay nai", "needs": ["Shelter"], "flood": true, "households": 30, "households_text": "30", "place": "Char Dorbesh", "model": "gemini-3.6-flash"}
+{"text": "Subarnachar er 5 ghor er manush safer jaygay ache. shob thik ache shudhu khabar missing ar shukna mup", "needs": ["Food"], "households": 5, "households_text": "5", "place": "Subarnachar", "model": "gemini-3.6-flash"}
+{"text": "Choddogram pukur er par bhenge flood hoyeche. amra bance gesi kitnu ghar bari bhenge gese akhon shelter ar khabar chai", "needs": ["Food", "Shelter"], "flood": true, "place": "Choddogram", "model": "gemini-3.6-flash"}
+{"text": "Feni shohor er feni sadar e ashroy pailam kintu 40 jon polar jonno khabar o safe drinking water ekdom missing", "needs": ["Food", "Water"], "people": 40, "people_text": "40", "place": "feni sadar", "model": "gemini-3.6-flash"}
+{"text": "Belabo upazila e pani kom, choto polapan valo ache kintu amader kisu chaler o shukno khabar er short ache", "needs": ["Food"], "flood": true, "place": "Belabo", "model": "gemini-3.6-flash"}
+{"text": "Homna te ghorer vetore buuk pani kintu amra chala te uthe achi live danger nai. druto boat rescue dorkar amader barir 8 jon er jonno", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 8, "people_text": "8", "place": "Homna", "model": "gemini-3.6-flash"}
+{"text": "Mymensingh sadar e pani barta se. khabar anse kichu relief manush kintu khabar pani ekhono pay ni keu", "needs": ["Water"], "flood": true, "place": "Mymensingh sadar", "model": "gemini-3.6-flash"}
+{"text": "Gaybandha sadar nodir pare 12 paribar achi. dry food paiam kintu severe fever high ill patients ache so medecine khub dorkar", "needs": ["Medicine"], "ill": true, "households": 12, "households_text": "12", "place": "Gaybandha sadar", "model": "gemini-3.6-flash"}
+{"text": "Rangabali te 2 barir manush safer e asi. kintu pure water and baby food ekdom sesh hoye gese", "needs": ["Food", "Water"], "households": 2, "households_text": "2", "place": "Rangabali", "model": "gemini-3.6-flash"}
+{"text": "Shibgonj bazar e relief er nouka ashse but amader 50 family er shelter nai, shob choolay pani", "needs": ["Shelter"], "flood": true, "households": 50, "households_text": "50", "place": "Shibgonj", "model": "gemini-3.6-flash"}
+{"text": "chotto tin ta bacha sobai safe ache pahaar er upore kintu tin din dhore pani clear nai khabar dorkar ar osudh dorkar", "needs": ["Food", "Water", "Medicine"], "model": "gemini-3.6-flash"}
+{"text": "amader khabar ache bistar kintu shukno khabar dorkar medical team pathan karon baccha asukh e vugse", "needs": ["Food", "Medicine"], "ill": true, "model": "gemini-3.6-flash"}
+{"text": "ghore banna er pani uthe gese kitnu amra 4 jon unharmed achi. nauka chara ber howa jaitese na please boat rescue pathan", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 4, "people_text": "4", "model": "gemini-3.6-flash"}
+{"text": "Feni Sadar te banna. amader sob jinish thik ache, water botol ache kintu amar maa osukhe porse tar urgent medicine lagbe", "needs": ["Medicine"], "ill": true, "flood": true, "place": "Feni Sadar", "model": "gemini-3.6-flash"}
+{"text": "senbag er obostha ki ekhon brishti thamsene bhai? amra dhaka theke ashte chaitesi", "needs": [], "place": "senbag", "model": "gemini-3.8-flash"}
+{"text": "আলহামদুলিল্লাহ চৌদ্দগ্রাম বাজারে পানি নেমে গেছে দোকানপাট খুলছে আজকে", "needs": [], "place": "চৌদ্দগ্রাম", "model": "gemini-3.8-flash"}
+{"text": "Bhaiya we reached parshuram safely with dry food cartons thanks for the info", "needs": [], "place": "parshuram", "model": "gemini-3.8-flash"}
+{"text": "vai eta kar number? ami bablu ke phone dite gesilam vul hoise sorry", "needs": [], "model": "gemini-3.8-flash"}
+{"text": "Gowainghat road e gari choltese ekhon shobai shustho ache kono jhamela nai", "needs": [], "place": "Gowainghat", "model": "gemini-3.8-flash"}
+{"text": "চর দরবেশ এলাকায় কালকে সেনাবাহিনী খাবার দিয়ে গেছে আমাদের আর লাগবে না ধন্যবাদ ভাই", "needs": [], "place": "চর দরবেশ", "model": "gemini-3.8-flash"}
+{"text": "fulgazi te brishti nai rod uthche ajke shokal theke", "needs": [], "place": "fulgazi", "model": "gemini-3.8-flash"}
+{"text": "Feni Sadar hospital e amra 50 packet orsaline disi shobai valo ase", "needs": [], "place": "Feni Sadar", "model": "gemini-3.8-flash"}
+{"text": "আমাদের চর চান্দিয়া গ্রামে ত্রাণ পৌঁছে গেছে আলহামদুলিল্লাহ সবাই নিরাপদ আশ্রয়ে আছে", "needs": [], "place": "চর চান্দিয়া", "model": "gemini-3.8-flash"}
+{"text": "Kaharole weather update: sunshine all day no river water overflowing right now", "needs": [], "place": "Kaharole", "model": "gemini-3.8-flash"}
+{"text": "bhai sonagaji r kon dike relief lagbe janan amader team ready ache", "needs": [], "place": "sonagaji", "model": "gemini-3.8-flash"}
+{"text": "পাইকগাছা তে পরিস্থিতি স্বাভাবিক আছে ভয়ের কিছু নাই চাচা", "needs": [], "place": "পাইকগাছা", "model": "gemini-3.8-flash"}
+{"text": "zakiganj r pani komte shuru korse rastar upor theke nemese pray", "needs": [], "place": "zakiganj", "model": "gemini-3.8-flash"}
+{"text": "Amra shobai bhalo achi chinta korben na basha te pani otheni", "needs": [], "model": "gemini-3.8-flash"}
+{"text": "গৌরীপুর থেকে আমরা ১০ জন ভলান্টিয়ার রওনা দিচ্ছি ফেনীর দিকে", "needs": [], "place": "গৌরীপুর", "model": "gemini-3.8-flash"}
+{"text": "Naldanga upazila te kono bonna nai shob shantopurno", "needs": [], "place": "Naldanga", "model": "gemini-3.8-flash"}
+{"text": "apnader send kora taka peyechi onek upokar holo dawat roilo ashben", "needs": [], "model": "gemini-3.8-flash"}
+{"text": "বোয়ালমারী বাজারে মাছের দাম কেমন আজকে? ঢাকা থেকে ফোন দিছিলাম মামা", "needs": [], "place": "বোয়ালমারী", "model": "gemini-3.8-flash"}
+{"text": "Water level dropped completely in our yard, we cleaned the rooms today", "needs": [], "model": "gemini-3.8-flash"}
+{"text": "Salam vaiya shob packet amra bitoron kore felsi kalke dhaka firbo", "needs": [], "model": "gemini-3.8-flash"}
+{"text": "help us pani uthe gese sunamgonj", "needs": [], "flood": true, "place": "sunamgonj", "model": "gemini-3.6-flash"}
+{"text": "খাবার নাই পানি নাই সাহায্য পাঠান", "needs": ["Food", "Water"], "model": "gemini-3.6-flash"}
+{"text": "bhad bhenge geche sob sesh sonar gozi", "needs": [], "flood": true, "place": "sonar gozi", "model": "gemini-3.6-flash"}
+{"text": "please send boat immediately", "needs": ["Boat Rescue"], "model": "gemini-3.6-flash"}
+{"text": "সরাইল এর অবস্থা খুব খারাপ বাঁচান আমাদের", "needs": [], "place": "সরাইল", "model": "gemini-3.6-flash"}
+{"text": "chakaraya flood emergency help", "needs": [], "flood": true, "place": "chakaraya", "model": "gemini-3.6-flash"}
+{"text": "amra ghorer vitor atke achi musapur", "needs": [], "trapped": true, "place": "musapur", "model": "gemini-3.6-flash"}
+{"text": "পানি বাড়তেছে খুব ভয় লাগতেছে বেগমগঞ্জ", "needs": [], "flood": true, "place": "বেগমগঞ্জ", "model": "gemini-3.6-flash"}
+{"text": "kabirhat e flood relief lagbe urgent", "needs": [], "flood": true, "place": "kabirhat", "model": "gemini-3.6-flash"}
+{"text": "খুব বিপদে আছি কেও আসেন", "needs": [], "model": "gemini-3.6-flash"}
+{"text": "parsuram e sob dube gese help plss", "needs": [], "flood": true, "place": "parsuram", "model": "gemini-3.6-flash"}
+{"text": "বাচ্চা অসুস্থ ওষুধ দরকার পরশুরাম", "needs": ["Medicine"], "ill": true, "place": "পরশুরাম", "model": "gemini-3.6-flash"}
+{"text": "subarnachar urgently need dry food", "needs": ["Food"], "place": "subarnachar", "model": "gemini-3.6-flash"}
+{"text": "গৌাইনঘাট পানিবন্দী সব মানুষ", "needs": [], "trapped": true, "flood": true, "place": "গৌাইনঘাট", "model": "gemini-3.6-flash"}
+{"text": "no food left kalia area", "needs": ["Food"], "place": "kalia", "model": "gemini-3.6-flash"}
+{"text": "মতলব উত্তর ত্রান লাগবে খুব দ্রুত", "needs": [], "place": "মতলব উত্তর", "model": "gemini-3.6-flash"}
+{"text": "rangabali inundate please rescue", "needs": ["Boat Rescue"], "flood": true, "place": "rangabali", "model": "gemini-3.6-flash"}
+{"text": "fulbaria disaster situation plz help", "needs": [], "place": "fulbaria", "model": "gemini-3.6-flash"}
+{"text": "চর চান্দিয়া আশ্রয় চাই পানি উঠে গেছে", "needs": ["Shelter"], "flood": true, "place": "চর চান্দিয়া", "model": "gemini-3.6-flash"}
+{"text": "need shelter water everywhere", "needs": ["Shelter"], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "সালাম নেবেন, আমি শিক্ষক বলছি। ছাগলনাইয়া এলাকায় প্রায় পঁচিশ পরিবার এখন পানির নিচে বন্দি। পানীয় জল ও শুকনো খাবারের মারাত্মক অভাব।", "needs": ["Food", "Water"], "trapped": true, "flood": true, "households": 25, "households_text": "পঁচিশ", "place": "ছাগলনাইয়া", "model": "gemini-3.6-flash"}
+{"text": "আমাদের ভলান্টিয়ার টিম থেকে জানাচ্ছি, চর দরবেশ ইউনিয়নে 40 টি ঘর সম্পূর্ণ ভেসে গেছে। তিনশত মানুষ আশ্রয়হীন, স্পিডবোট উদ্ধার দরকার।", "needs": ["Boat Rescue", "Shelter"], "flood": true, "households": 40, "households_text": "40", "people": 300, "people_text": "তিনশত", "place": "চর দরবেশ", "model": "gemini-3.6-flash"}
+{"text": "বেগুমগঞ্জ এর স্কুলে ১০০ জন মানুষ আশ্রয় নিয়েছে। কারোর কাছে খাবার পানি ও ঔষধ নাই, শিশুরা অসুস্থ হয়ে পড়ছে।", "needs": ["Water", "Medicine"], "ill": true, "people": 100, "people_text": "১০০", "place": "বেগুমগঞ্জ", "model": "gemini-3.6-flash"}
+{"text": "পানির স্রোতে ঘরবাড়ি ভেঙে ফেনী সদর এলাকায় পাঁচজন পানিতে তোড়ে ভেসে যাওয়ার ঝুঁকিতে, দ্রুত বাঁচান! কোনো নৌকা নাই।", "needs": ["Boat Rescue"], "danger": true, "flood": true, "people": 5, "people_text": "পাঁচজন", "place": "ফেনী সদর", "model": "gemini-3.6-flash"}
+{"text": "সোনাগাজী তে প্রায় ৫০ পরিবার আটকা পড়ে আছে। পানি ক্রমশ বাড়ছে, জরুরি ত্রাণ প্রয়োজন।", "needs": [], "trapped": true, "flood": true, "households": 50, "households_text": "৫০", "place": "সোনাগাজী", "model": "gemini-3.6-flash"}
+{"text": "সুনামগঞ্জ বাজারে ৬০ জন লোক আটকা। চারদিক পানিতে থৈথৈ করছে, দ্রুত বোট দরকার।", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 60, "people_text": "৬০", "place": "সুনামগঞ্জ", "model": "gemini-3.6-flash"}
+{"text": "আমি স্থানীয় হাইস্কুলের মাস্টার। সুবর্ণচর এলাকায় দুইশত পরিবার পানিবন্দি, বিশুদ্ধ খাবার পানির তীব্র সংকট।", "needs": ["Water"], "trapped": true, "flood": true, "households": 200, "households_text": "দুইশত", "place": "সুবর্ণচর", "model": "gemini-3.6-flash"}
+{"text": "চৌদ্দগ্রাম এর দিকে পানির নিচে প্রায় ১২০ টি পরিবার। ছাদের উপর জমে আছে, দ্রুত উদ্ধারের জন্য বোট পাঠান।", "needs": ["Boat Rescue"], "flood": true, "households": 120, "households_text": "১২০", "place": "চৌদ্দগ্রাম", "model": "gemini-3.6-flash"}
+{"text": "রাঙ্গাবালী সাইক্লোন শেল্টারে চারশত মানুষ আশ্রয় নিয়েছে। খাবার একদম শেষ, ওষুধ দরকার।", "needs": ["Food", "Medicine"], "people": 400, "people_text": "চারশত", "place": "রাঙ্গাবালী", "model": "gemini-3.6-flash"}
+{"text": "আমরা স্বেচ্ছাসেবক দল। শায়েস্তাগঞ্জ এলাকার ১৫ টি ঘরের লোক পানিতে আটকে আছে, পানি ঘরের চালে উঠে গেছে জীবন বাঁচান!", "needs": [], "trapped": true, "danger": true, "flood": true, "households": 15, "households_text": "১৫", "place": "শায়েস্তাগঞ্জ", "model": "gemini-3.6-flash"}
+{"text": "মুকসুদপুর প্রাথমিক বিদ্যালয়ের ১০ জন শিক্ষক ও শিক্ষার্থী আটকা। পানীয় জল নাই।", "needs": ["Water"], "trapped": true, "people": 10, "people_text": "১০", "place": "মুকসুদপুর", "model": "gemini-3.6-flash"}
+{"text": "গোয়ালন্দ খেয়াঘাটের কাছে 30 টি পরিবার কোমর পানিতে আটকা। খাবার ও স্যালাইন প্রয়োজন।", "needs": ["Food", "Medicine"], "trapped": true, "flood": true, "households": 30, "households_text": "30", "place": "গোয়ালন্দ", "model": "gemini-3.6-flash"}
+{"text": "চুয়াডাঙ্গা সদর এর কাছে বানের পানিতে 80 জন মানুষ আটকা পরে আসে, কোনো উদ্ধারকারী নৌকা পৌঁছায় নাই।", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 80, "people_text": "80", "place": "চুয়াডাঙ্গা সদর", "model": "gemini-3.6-flash"}
+{"text": "নিয়ামাতপুর গ্রামে প্রবল বন্যায় পাঁচশত পরিবার গৃহহীন। মাথার ওপর ছাদ নাই, আশ্রয়কেন্দ্রের সহায়তা দরকার।", "needs": ["Shelter"], "flood": true, "households": 500, "households_text": "পাঁচশত", "place": "নিয়ামাতপুর", "model": "gemini-3.6-flash"}
+{"text": "নোয়াখালী থেকে বলছি, আমাদের টিম জরিপ করে দেখেছে ৭০ পরিবার পানিবন্দী। শুকনো খাবার প্রয়োজন।", "needs": ["Food"], "trapped": true, "flood": true, "households": 70, "households_text": "৭০", "place": "নোয়াখালী", "model": "gemini-3.6-flash"}
+{"text": "স্কুলের প্রধান শিক্ষক বলছি। এখানে দেড়শত মানুষ আশ্রয়ে আছে, খাবার পানির খুব কষ্ট ও কয়েকজন অসুস্থ।", "needs": ["Water"], "ill": true, "people": 150, "people_text": "দেড়শত", "model": "gemini-3.6-flash"}
+{"text": "আমাদের টিম মাঠে কাজ করছে, এখানে প্রায় 90 টি পরিবার বন্যায় আটকা। ঘরের ভেতর জল, বোট রেসকিউ টিম দরকার।", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 90, "households_text": "90", "model": "gemini-3.6-flash"}
+{"text": "এখানে বানের জলে ঘরবাড়ি ডুবে ২০ জন মানুষ ছাদের উপর আটকা। পানির তোড় বেশি, দ্রুত বাঁচান!", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 20, "people_text": "২০", "model": "gemini-3.6-flash"}
+{"text": "স্বেচ্ছাসেবক হিসেবে জানাচ্ছি, চার পরিবার পানির স্রোতে তলিয়ে যাওয়ার মুখে, ছোট বাচ্চা আছে। বাঁচান আমাদের!", "needs": [], "danger": true, "flood": true, "households": 4, "households_text": "চার", "model": "gemini-3.6-flash"}
+{"text": "বন্যা পরিস্থিতিতে পঞ্চাশ জন মানুষ আশ্রয় কেন্দ্রে জমা হয়েছে। চাল ডাল খাবার কিছু নাই।", "needs": ["Food"], "flood": true, "people": 50, "people_text": "পঞ্চাশ", "model": "gemini-3.6-flash"}
+{"text": "পরশুরাম বাজারে পানি উঠে গেছে সব রাস্তাঘাট ডুবে গেল গরু ছাগল নিয়ে বিপদে আছি", "needs": [], "flood": true, "place": "পরশুরাম", "model": "gemini-3.6-flash"}
+{"text": "গোয়াইনঘাট এলাকায় পানির চাপ খুব বাড়ছে ধান খেত সব পানির নিচে তলাই গেছে", "needs": [], "flood": true, "place": "গোয়াইনঘাট", "model": "gemini-3.6-flash"}
+{"text": "আমাদের সুবর্ণচর গ্রামে গতকাল রাত থেকে পানি বাড়তেছে মেইন রোড ডুবে গাড়ি চলাচল বন্ধ", "needs": [], "flood": true, "place": "সুবর্ণচর", "model": "gemini-3.6-flash"}
+{"text": "ফুলগাজী নদীর পাড় ভেঙে পানি ঢুকতেছে চারদিকে শুধু পানি আর পানি খেতের ফসল সব শেষ", "needs": [], "flood": true, "place": "ফুলগাজী", "model": "gemini-3.6-flash"}
+{"text": "রাস্তাঘাট সব পানিতে তলিয়ে গেছে হাাস মুরগি নিয়ে খুব চিন্তায় আছি পানি আরও উঠতাছে", "needs": [], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "ফেনী সদর এর দিকে পানি হাঁটু সমান হয়ে গেছে তরকারির খেত নষ্ট হয়ে যাচ্ছে", "needs": [], "flood": true, "place": "ফেনী সদর", "model": "gemini-3.6-flash"}
+{"text": "ছাগলনাইয়া তে ক্রমাগত পানি বাড়তাছে গরু বাছুর উঁচু জায়গায় সরিয়ে নিচ্ছি", "needs": [], "flood": true, "place": "ছাগলনাইয়া", "model": "gemini-3.6-flash"}
+{"text": "দাগনভূঞা এলাকায় রাস্তা সব বন্ধ হয়ে গেছে পানির নিচে রোপণ করা আমন ধান নষ্ট হচ্ছে", "needs": [], "flood": true, "place": "দাগনভূঞা", "model": "gemini-3.6-flash"}
+{"text": "টানা বৃষ্টিতে উঠানে পানি চলে আসছে কাঁচা রাস্তা ধসে গেছে চলাফেরা কষ্টকর", "needs": [], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "চৌদ্দগ্রাম এর নিচু জমি সব ডুবে গেছে পানের বরজ পানিতে তলিয়ে গেছে বড় ক্ষতি হয়ে গেল", "needs": [], "flood": true, "place": "চৌদ্দগ্রাম", "model": "gemini-3.6-flash"}
+{"text": "সোনাগাজী অঞ্চলে নদীর পানি বিপদসীমার উপরে খেতের ফসল সব তলাইয়া গেছে", "needs": [], "flood": true, "place": "সোনাগাজী", "model": "gemini-3.6-flash"}
+{"text": "ময়মনসিংহ সদর এলাকায় হু হু করে পানি প্রবেশ করছে পুকুরের মাছ সব ভেসে গেল", "needs": [], "flood": true, "place": "ময়মনসিংহ সদর", "model": "gemini-3.6-flash"}
+{"text": "পুকুর ভেসে মাছ চলে গেছে খেতের ফসলও শেষ রাস্তা পানিতে ডুবে একাকার", "needs": [], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "বোরহান উদ্দিন এলাকায় নদীর পানি থৈ থৈ করছে গবাদিপশু রাখার যায়গা পাইতাছি না", "needs": [], "flood": true, "place": "বোরহান উদ্দিন", "model": "gemini-3.6-flash"}
+{"text": "সিরাজগঞ্জ সদর এর দিকে বাঁধের উপর পানি উঠে আসছে রাস্তার যোগাযোগ বিচ্ছিন্ন প্রায়", "needs": [], "flood": true, "place": "সিরাজগঞ্জ সদর", "model": "gemini-3.6-flash"}
+{"text": "বেগমগঞ্জ তে সকাল থেকে দ্রুত পানি বাড়তেছে খেতের শাকসবজি সব পচে যাবে", "needs": [], "flood": true, "place": "বেগমগঞ্জ", "model": "gemini-3.6-flash"}
+{"text": "চিতলমারী বাজারে ঢোকার রাস্তায় কোমর সমান পানি চলাচলের খুব সমস্যা হচ্ছে", "needs": [], "flood": true, "place": "চিতলমারী", "model": "gemini-3.6-flash"}
+{"text": "আমাদের বাড়ির চারপাশে শুধু পানি আর পানি পাকা ধান ডুবে গেছে কি যে অবস্থা", "needs": [], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "সুবর্ণচর এর নিচু এলাকাগুলোতে পানি ঢুকে গেছে ছাগল আর মুরগি নিয়ে বিপাকে আছি", "needs": [], "flood": true, "place": "সুবর্ণচর", "model": "gemini-3.6-flash"}
+{"text": "অনবরত বৃষ্টিতে গ্রামের কাঁচা পথ সব তলিয়ে গেছে খেতের ফসল পানির নিচে", "needs": [], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "bhai Feni Sadar e 5 fit pani uthe geche 15 tarik thake khabar nai please kisu shukno khabar pathan", "needs": ["Food"], "flood": true, "place": "Feni Sadar", "model": "gemini-3.6-flash"}
+{"text": "parshuram nodir pani bartece ghorer majhe 4 feet pani amra 6 jon aatke asi nouka lagbe jibon bachaan", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 6, "people_text": "6 jon", "place": "parshuram", "model": "gemini-3.6-flash"}
+{"text": "amader ghor venge porce pani 6 feet high ekon thakar kono jaiga nai thaka dorkar", "needs": ["Shelter"], "flood": true, "model": "gemini-3.6-flash"}
+{"text": "senbagh e 80 yr er dadi khub bimar oushodh o khabar nai keu ektu dekhen 01711122334", "needs": ["Food", "Medicine"], "ill": true, "place": "senbagh", "model": "gemini-3.6-flash"}
+{"text": "kabirhat er dakhin para sob drowning ghor pani te toliye geche emergency 20 family atka poreche rescue boat lagbe fast", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "households": 20, "households_text": "20 family", "place": "kabirhat", "model": "gemini-3.6-flash"}
+{"text": "gowainghat bazar 3 feet pani khabar pani ebong aushadh dorkar 12 tarik teke severe problem", "needs": ["Water", "Medicine"], "flood": true, "place": "gowainghat", "model": "gemini-3.6-flash"}
+{"text": "chagalnaiya a nodir pani 7 feet fast flood emergency amra ghorer chate 5 jon manush bachan nouka pathan urgent", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 5, "people_text": "5 jon", "place": "chagalnaiya", "model": "gemini-3.6-flash"}
+{"text": "fulgazi te heavy rain 2 feet water pure area flood kintu amader kache clear drinking water arobong khabar nai", "needs": ["Food", "Water"], "flood": true, "place": "fulgazi", "model": "gemini-3.6-flash"}
+{"text": "amader khabar ache kintu shishur 104 jhor oushodh dorkar pani 3 inch uthse", "needs": ["Medicine"], "ill": true, "flood": true, "model": "gemini-3.6-flash"}
+{"text": "companiganj char dorbesh er kache 40 paribar flood water e bondhi kouthao jaoya jacche na rescue boat lage", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 40, "households_text": "40 paribar", "place": "companiganj", "model": "gemini-3.6-flash"}
+{"text": "char dorbesh e 10 fit pani ghor bhenge manush pani te vashse bachao jaldi boat pathan jibon bachan", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "place": "char dorbesh", "model": "gemini-3.6-flash"}
+{"text": "chirirbandar e ghorer vetore waist deep water kicu khete parci na shukna khabar ar khabar pani lagbe", "needs": ["Food", "Water"], "flood": true, "place": "chirirbandar", "model": "gemini-3.6-flash"}
+{"text": "borhanuddin school er paash a 25 family asray nai shukno khabar dorkar", "needs": ["Food"], "households": 25, "households_text": "25 family", "place": "borhanuddin", "model": "gemini-3.6-flash"}
+{"text": "rayganj e amader ghor vange geche fast 3 din dhori shilter dorkar", "needs": ["Shelter"], "place": "rayganj", "model": "gemini-3.6-flash"}
+{"text": "paikgachha te 5 feet flood water water level high acute drinking water crisis khabar pani chai", "needs": ["Water"], "flood": true, "place": "paikgachha", "model": "gemini-3.6-flash"}
+{"text": "bandar upazila 10 jon buro manush sob pani te aatke ache aatke porci bahir hone jacche na rescue lagbe", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 10, "people_text": "10 jon", "place": "bandar", "model": "gemini-3.6-flash"}
+{"text": "burichang er 80 family atka achi nodir pani 4 feet uthe geche emergency nouka lagbe bahir howar jonno", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 80, "households_text": "80 family", "place": "burichang", "model": "gemini-3.6-flash"}
+{"text": "amader barite 35 jon lok ashe 2 din dhore flood er pani 5 fit thakar jaiga lagbe ar shukno khabar", "needs": ["Food", "Shelter"], "flood": true, "people": 35, "people_text": "35 jon", "model": "gemini-3.6-flash"}
+{"text": "pani 6 feet severe flood disaster 12 jon manush sob floating water e baji rakhi emergency rescue boat needed quick", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 12, "people_text": "12 jon", "model": "gemini-3.6-flash"}
+{"text": "borhanuddin amader 4 jon shishu khub sick vomiting medical help o medicine urgent 01800000000", "needs": ["Medicine"], "ill": true, "place": "borhanuddin", "model": "gemini-3.6-flash"}
+{"text": "bhai Feni er Daganbhuiyan te fast floor dubi gese 5 ta family atke ache Nouka lagbe urgent rescue korun", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 5, "households_text": "5 ta family", "place": "Daganbhuiyan", "model": "gemini-3.6-flash"}
+{"text": "Chaugachha upazilay banya khub kharab obstha khabar ar visual drinking water khub dorkar quickly pathan", "needs": ["Food", "Water"], "flood": true, "place": "Chaugachha", "model": "gemini-3.6-flash"}
+{"text": "gorer vithay pani uthe gese Sunamganj er Derai e amra 8 jon manush bondhi hoiya achi, nouka chada ber howa jacche na", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 8, "people_text": "8 jon", "place": "Derai", "model": "gemini-3.6-flash"}
+{"text": "amader barete chotto baccha r ma jhoro batase panic e ache, shukna khabar ar khabar pani chai kono rescue lagbe na", "needs": ["Food", "Water"], "model": "gemini-3.6-flash"}
+{"text": "Subarnachar er ghor bari sob dube jache 120 ghor manush gorer chale uthese ekta speed boat ba nouka dao vhai emergency", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "households": 120, "households_text": "120 ghor", "place": "Subarnachar", "model": "gemini-3.6-flash"}
+{"text": "Fulgazi Bazar er pashchime flood water prochur, khabar nai choto baccader oushodh o emergency medicine lagbe", "needs": ["Food", "Medicine"], "ill": true, "flood": true, "place": "Fulgazi", "model": "gemini-3.6-flash"}
+{"text": "amader ghor vange gese pani fast bartece bachao rescue boat pathan taratari", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "model": "gemini-3.6-flash"}
+{"text": "Kabirhat area te banya khub kharap situation 50 jon loker jonno kisu dried food aroph pure water aid chai", "needs": ["Food", "Water"], "flood": true, "people": 50, "people_text": "50 jon", "place": "Kabirhat", "model": "gemini-3.6-flash"}
+{"text": "Begumganj er union e pani onog uthe gese. 3 paribar ghorer vetor trapped, neme jawar nouka nai plzz help", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 3, "households_text": "3 paribar", "place": "Begumganj", "model": "gemini-3.6-flash"}
+{"text": "Jaintapur borders side e flood scene bad, khabare o khawar panite khub kosto hocche. kisu trim relief pathan", "needs": ["Food", "Water"], "flood": true, "place": "Jaintapur", "model": "gemini-3.6-flash"}
+{"text": "Char Chandia te charipashe severe flooding, amra surakkhto achi ashray kendre kintu khabar or oshud khub emergency", "needs": ["Food", "Medicine"], "flood": true, "place": "Char Chandia", "model": "gemini-3.6-flash"}
+{"text": "Sonagazi upazila te tin paribarer 14 jon bondhi ashchee nouka pathaben to rescue urgently plss", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 3, "households_text": "tin paribarer", "people": 14, "people_text": "14 jon", "place": "Sonagazi", "model": "gemini-3.6-flash"}
+{"text": "Sunamganj er main town e banya, pure drinking water nai o dry food khub proyojon local der jonno", "needs": ["Food", "Water"], "flood": true, "place": "Sunamganj", "model": "gemini-3.6-flash"}
+{"text": "Hijla te meghna nodir pani ghore ghore, amader kintu shudhu chaal daal aare shukno khabar dorkar", "needs": ["Food"], "flood": true, "place": "Hijla", "model": "gemini-3.6-flash"}
+{"text": "Naniarchar elakar ghorbari dube geche nicher floor full. 6 ghorer manush roof e uthe ache immediate boat rescue chai", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 6, "households_text": "6 ghorer", "place": "Naniarchar", "model": "gemini-3.6-flash"}
+{"text": "Nakla er ghor gulo vese jache river er panite! 4 jon floating, jivon bachate rescue boat ar help egiye ashun!", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 4, "people_text": "4 jon", "place": "Nakla", "model": "gemini-3.6-flash"}
+{"text": "Kalapara te pani barche ghore pani sodro oushodh ar watter er khub shomoshya ekhon", "needs": ["Water", "Medicine"], "flood": true, "place": "Kalapara", "model": "gemini-3.6-flash"}
+{"text": "amader para purai jolmogno, 20 jon manush baper ghore atka kintu ber hoite partasilam na. noka lagbe", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 20, "people_text": "20 jon", "model": "gemini-3.6-flash"}
+{"text": "choto bhai er khub jhor medical medicine r kisu pani lagbe disaster relief help plz", "needs": ["Water", "Medicine"], "ill": true, "model": "gemini-3.6-flash"}
+{"text": "amra high school shelter e achi 40 family kintu pure watter r dry food severe shortage rescue dorkar nai", "needs": ["Food", "Water"], "households": 40, "households_text": "40 family", "model": "gemini-3.6-flash"}
+{"text": "কোম্পানীগঞ্জ হাই স্কুলের প্রধান শিক্ষক বলছি এখানে আশ্রয়কেন্দ্রে ৪৫০ জন মানুষ উঠেছে শুকনো খাবার ও স্যালাইন খুব দরকার", "needs": ["Food", "Medicine"], "people": 450, "people_text": "৪৫০", "place": "কোম্পানীগঞ্জ", "model": "gemini-3.8-flash"}
+{"text": "আমাদের চর জব্বার ইউনিয়নে প্রায় দুইশত পরিবার পানিবন্দী হয়ে আছে ত্রাণের খাবার পাঠালে খুব উপকার হতো", "needs": ["Food"], "trapped": true, "flood": true, "households": 200, "households_text": "দুইশত", "place": "চর জব্বার", "model": "gemini-3.8-flash"}
+{"text": "আমরা কয়েকজন ভলান্টিয়ার আসছি দাগনভূঞা এলাকায় পানি কোমর সমান ৬০ টা পরিবার আটকায় আছে বোট লাগবে উদ্ধার করতে", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 60, "households_text": "৬০", "place": "দাগনভূঞা", "model": "gemini-3.8-flash"}
+{"text": "নোয়াখালী সুবর্ণচর রোডে এক হাজার মানুষ গৃহহীন হয়ে রাস্তায় বসে আছে কারো ঘরে খাবার নাই খাওয়ার পানি নাই", "needs": ["Food", "Water"], "people": 1000, "people_text": "এক হাজার", "place": "সুবর্ণচর", "model": "gemini-3.8-flash"}
+{"text": "গোয়াইনঘাট বাজারের কাছে পানি ঘরের চালে উঠছে পঁচাত্তর জন মানুষ ছাদের উপর আটকা জীবন বাঁচান দ্রুত বোট পাঠান", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 75, "people_text": "পঁচাত্তর", "place": "গোয়াইনঘাট", "model": "gemini-3.8-flash"}
+{"text": "সুনামগঞ্জ সদরের আশেপাশে এখনো আশিটি পরিবার পুরা বানের পানিতে ভাসা রান্নার কোনো উপায় নাই", "needs": ["Food"], "flood": true, "households": 80, "households_text": "আশিটি", "place": "সুনামগঞ্জ", "model": "gemini-3.8-flash"}
+{"text": "ছাগলনাইয়া ৩ নং ওয়ার্ডে বন্যায় ৩৫ টা ঘর ভাইঙ্গা গেছে কোনো আশ্রয়কেন্দ্র নাই মানুষগুলো খোলা আকাশের নিচে", "needs": ["Shelter"], "flood": true, "households": 35, "households_text": "৩৫", "place": "ছাগলনাইয়া", "model": "gemini-3.8-flash"}
+{"text": "জৈন্তাপুর সীমান্তে পানি বাড়ছে ১২০ জন মানুষ ডায়রিয়ায় আক্রান্ত জরুরি ওষুধ আর স্যালাইন প্রয়োজন", "needs": ["Medicine"], "ill": true, "flood": true, "people": 120, "people_text": "১২০", "place": "জৈন্তাপুর", "model": "gemini-3.8-flash"}
+{"text": "রাউজান কলেজের পাশে পানি ঢুকছে আমরা রেড ক্রিসেন্ট থেকে বলছি ৩০০ পরিবারের বিশুদ্ধ পানির ব্যবস্থা নাই", "needs": ["Water"], "flood": true, "households": 300, "households_text": "৩০০", "place": "রাউজান", "model": "gemini-3.8-flash"}
+{"text": "কোটালীপাড়া বিল অঞ্চলে পানি বাড়ছে ৫০ পরিবার ঘর ছাড়া আশ্রয় দেওয়ার জায়গা নাই শুকনো খাদ্য দরকার", "needs": ["Food", "Shelter"], "flood": true, "households": 50, "households_text": "৫০", "place": "কোটালীপাড়া", "model": "gemini-3.8-flash"}
+{"text": "শিবালয় ঘাটের কাছে বানের তোড়ে ১৫ পরিবার ভেসে যাওয়ার উপক্রম অবিলম্বে ট্রলার পাঠিয়ে জানমাল রক্ষা করুন", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "households": 15, "households_text": "১৫", "place": "শিবালয়", "model": "gemini-3.8-flash"}
+{"text": "বাগাতিপাড়া থেকে মাস্টার বলছি আমাদের মাদ্রাসায় ৪০০ জন লোক আশ্রয় নিছে কিন্তু খাবার পানি এক ফোঁটাও নাই", "needs": ["Water"], "people": 400, "people_text": "৪০০", "place": "বাগাতিপাড়া", "model": "gemini-3.8-flash"}
+{"text": "হাকিমপুর এলাকায় পানি নামছে না আড়াইশ মানুষ জ্বরে ভুগতেছে প্যারাসিটামল আর এন্টিবায়োটিক খুব দরকার", "needs": ["Medicine"], "ill": true, "flood": true, "people": 250, "people_text": "আড়াইশ", "place": "হাকিমপুর", "model": "gemini-3.8-flash"}
+{"text": "এখানে প্রাইমারি স্কুলে দেড়শো জন লোক উঠছে খাবার সংকট দেখা দিছে শুকনো মুড়ি চিড়া দরকার", "needs": ["Food"], "people": 150, "people_text": "দেড়শো", "model": "gemini-3.8-flash"}
+{"text": "আমাদের টিমের হিসেব মতে বন্যায় ৭৮ টি পরিবারের বাড়ি তলিয়ে গেছে তারা কোনো আশ্রয় পাইতেছে না", "needs": ["Shelter"], "flood": true, "households": 78, "households_text": "৭৮", "model": "gemini-3.8-flash"}
+{"text": "নোয়াখালি জিলা স্কুলে আমরা ভলান্টিয়াররা আছি প্রায় পাঁচশত মানুষের জন্য রান্না করা খাবার আর পানি লাগবে", "needs": ["Food", "Water"], "people": 500, "people_text": "পাঁচশত", "place": "নোয়াখালি", "model": "gemini-3.8-flash"}
+{"text": "দাগনভুইয়া উপজেলার পূব পাড়ায় ৭০ পরিবার পানিতে আটকা পড়িয়াছে উদ্ধারের কোনো নৌকা নাই সাহায্য পাঠান", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 70, "households_text": "৭০", "place": "দাগনভুইয়া", "model": "gemini-3.8-flash"}
+{"text": "কোম্পানিগন্জ চরে ঘরবাড়ি ভাইঙ্গা গেছে ৯০ জন মানুষ গাছের ডালে আশ্রয় নিছে দ্রুত উদ্ধার না করলে ডুবে মারা যাবে", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 90, "people_text": "৯০", "place": "কোম্পানিগন্জ", "model": "gemini-3.8-flash"}
+{"text": "সুনামগন্জে বন্যার পানিতে ভেসে গেছে নলকূপ ৪৫০ পরিবার বিশুদ্ধ পানির কষ্টে ভুগছে দ্রুত পানি সরবরাহ করুন", "needs": ["Water"], "flood": true, "households": 450, "households_text": "৪৫০", "place": "সুনামগন্জে", "model": "gemini-3.8-flash"}
+{"text": "গোয়াইনঘাট থেকে শিক্ষক রফিক বলছি এখানে বানের পানিতে ১৮ টি ঘর ধসে গেছে আশ্রয় দরকার অবিলম্বে", "needs": ["Shelter"], "flood": true, "households": 18, "households_text": "১৮", "place": "গোয়াইনঘাট", "model": "gemini-3.8-flash"}
+{"text": "চরজব্বার গ্রামে চারিদিকে পানিবন্দী হয়ে আছে একশত পরিবার শিশুরা না খেয়ে আছে জরুরি খাদ্য সাহায্য চাই", "needs": ["Food"], "trapped": true, "flood": true, "households": 100, "households_text": "একশত", "place": "চরজব্বার", "model": "gemini-3.8-flash"}
+{"text": "ছাগলনাইয়াতে বানের তোড় বাড়ছে ষাটটি পরিবারকে এখনি নিরাপদ আশ্রয়ে সরানো না গেলে বড় বিপদ হবে রেসকিউ টিম দরকার", "needs": ["Boat Rescue", "Shelter"], "trapped": true, "danger": true, "flood": true, "households": 60, "households_text": "ষাটটি", "place": "ছাগলনাইয়াতে", "model": "gemini-3.8-flash"}
+{"text": "চারদিকে তীব্র পানি চারশত জন মানুষ আটকা পরে আছে পেটের অসুখে কাতর স্যালাইন ও খাবার দরকার", "needs": ["Food", "Medicine"], "trapped": true, "ill": true, "flood": true, "people": 400, "people_text": "চারশত", "model": "gemini-3.8-flash"}
+{"text": "জৈন্তাপুরে বন্যায় ৪০ টি বাড়ি সম্পূর্ণ পানির নিচে তলিয়ে গেছে পরিবারগুলোর মাথা গোঁজার ঠাঁই নাই", "needs": ["Shelter"], "flood": true, "households": 40, "households_text": "৪০", "place": "জৈন্তাপুরে", "model": "gemini-3.8-flash"}
+{"text": "রাউজানে আমরা সেচ্ছাসেবকরা রিপোর্ট করতেছি এখানে অন্তত ২৫০ জন লোক বানের পানিতে অবরুদ্ধ রেসকিউ বোট জরুরি", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 250, "people_text": "২৫০", "place": "রাউজানে", "model": "gemini-3.8-flash"}
+{"text": "কোটালিপাড়া হাই স্কুলে আশ্রয় নেওয়া ৩২০ মানুষের জরুরি ঔষধ ও চিকিৎসক দরকার অনেকেই পেটের পীড়ায় অসুস্থ", "needs": ["Medicine"], "ill": true, "people": 320, "people_text": "৩২০", "place": "কোটালিপাড়া", "model": "gemini-3.8-flash"}
+{"text": "শিবালয়ে প্রবল বন্যায় নদীর পাড় ভাঙছে ৫০ টি পরিবার আশ্রয়হীন হয়ে পড়েছে জরুরি খাদ্য সামগ্রী পৌঁছান", "needs": ["Food", "Shelter"], "flood": true, "households": 50, "households_text": "৫০", "place": "শিবালয়ে", "model": "gemini-3.8-flash"}
+{"text": "হাকিমপুরে পানি বন্দি হয়ে আছে আশি পরিবার কেউ ঘর থেকে বের হতে পারছে না খাদ্য পানি সংকট চরম", "needs": ["Food", "Water"], "trapped": true, "flood": true, "households": 80, "households_text": "আশি", "place": "হাকিমপুরে", "model": "gemini-3.8-flash"}
+{"text": "বাগাতিপাড়ায় পানি উঠছে স্কুল শিক্ষক বলছি এখানে প্রায় সত্তর জন বয়োবৃদ্ধ মানুষ অসুস্থ তাদের ওষুধ প্রয়োজন", "needs": ["Medicine"], "ill": true, "flood": true, "people": 70, "people_text": "সত্তর", "place": "বাগাতিপাড়ায়", "model": "gemini-3.8-flash"}
+{"text": "সুবর্ণচরে বানের কারণে তিনশত পরিবার অনাহারে দিন কাটাতেছে দ্রুত শুকনো খাবারের প্যাকেট সরবরাহ করুন", "needs": ["Food"], "flood": true, "households": 300, "households_text": "তিনশত", "place": "সুবর্ণচরে", "model": "gemini-3.8-flash"}
+{"text": "আমাদের আশ্রয় কেন্দ্রে ১৮০ জন বন্যার্ত উঠেছে খাবার পানির চরম সংকট পানি বিশুদ্ধকরণ ট্যাবলেট পাঠান", "needs": ["Water", "Medicine"], "people": 180, "people_text": "১৮০", "model": "gemini-3.8-flash"}
+{"text": "এখানে ৬০ পরিবার পানির মধ্যে ঘর ভেঙে আটকা আছে স্রোতে ভেসে যাচ্ছে যেকোনো মুহূর্তে বাঁচান", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "households": 60, "households_text": "৬০", "model": "gemini-3.8-flash"}
+{"text": "মাঠ পর্যায়ের তথ্য অনুযায়ী বন্যায় ২৫ টি পরিবার গৃহহীন হয়েছে খোলা মাঠে আছে অবিলম্বে আশ্রয়ের ব্যবস্থা করুন", "needs": ["Shelter"], "flood": true, "households": 25, "households_text": "২৫", "model": "gemini-3.8-flash"}
+{"text": "আমরা কলেজ ভলান্টিয়ার টিম বলছি ৫৫০ মানুষের গ্রামে পানি উঠে সম্পূর্ণ বিচ্ছিন্ন খাবার পৌঁছে দিতে নৌকা দরকার", "needs": ["Food", "Boat Rescue"], "trapped": true, "flood": true, "people": 550, "people_text": "৫৫০", "model": "gemini-3.8-flash"}
+{"text": "এই গ্রামে বন্যায় পানিবন্দি দেড় হাজার মানুষ খাবার পানি নাই ডায়রিয়া ছড়াচ্ছে ওরস্যালাইন খুব প্রয়োজন", "needs": ["Water", "Medicine"], "trapped": true, "ill": true, "flood": true, "people": 1500, "people_text": "দেড় হাজার", "model": "gemini-3.8-flash"}
+{"text": "গোয়াইনঘাট এর রাস্তাঘাট সব পানিতে ডুবে গেছে। ধানের জমি সব শেষ।", "needs": [], "flood": true, "place": "গোয়াইনঘাট", "model": "gemini-helium"}
+{"text": "ভাই, আমাদের এদিকে পানি বাড়ছে। গরুর খড়কুটো সব ভিজে নষ্ট হয়ে যাচ্ছে।", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "সোনাগাজীতে পুকুরের সব মাছ ভেসে গেছে। রাস্তায় কোমর পানি।", "needs": [], "flood": true, "place": "সোনাগাজী", "model": "gemini-helium"}
+{"text": "কোম্পানিগঞ্জ এর পাকা রাস্তা ভেঙ্গে গেছে পানির চাপে।", "needs": [], "flood": true, "place": "কোম্পানিগঞ্জ", "model": "gemini-helium"}
+{"text": "চৌদ্দগ্রামে ফসলি জমি সব পানির নিচে। কি যে হবে আল্লাহ জানে।", "needs": [], "flood": true, "place": "চৌদ্দগ্রাম", "model": "gemini-helium"}
+{"text": "চর দরবেশ এ নদীর পানি ঢুকছে খুব দ্রুত। ঘাসের জমি সব ডুবে গেছে।", "needs": [], "flood": true, "place": "চর দরবেশ", "model": "gemini-helium"}
+{"text": "ফেনি সদর এলাকায় হাঁটু পানি রাস্তায়। দোকানপাট সব বন্ধ।", "needs": [], "flood": true, "place": "ফেনি সদর", "model": "gemini-helium"}
+{"text": "আমাদের গ্রামের কাঁচা রাস্তাটা একদম কাদাপানিতে একাকার। হাঁটাও যাচ্ছে না।", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "জৈন্তাপুর এ পাহাড়ি ঢল নামছে। সব সবজির ক্ষেত নষ্ট হয়ে গেল।", "needs": [], "flood": true, "place": "জৈন্তাপুর", "model": "gemini-helium"}
+{"text": "কুড়িগ্রামে চরের অনেক মানুষ গরু ছাগল নিয়ে বাঁধে আশ্রয় নিচ্ছে। পানি বাড়ছেই।", "needs": [], "flood": true, "place": "কুড়িগ্রাম", "model": "gemini-helium"}
+{"text": "ফুলগাজি তে মুহুরী নদীর বাঁধ ভেঙে গেছে। সব ফসল তলিয়ে যাচ্ছে।", "needs": [], "flood": true, "place": "ফুলগাজি", "model": "gemini-helium"}
+{"text": "ছাগলনাইয়া বাজারের রাস্তায় পানি উঠে গেছে। গাড়ি চলাচল বন্ধ।", "needs": [], "flood": true, "place": "ছাগলনাইয়া", "model": "gemini-helium"}
+{"text": "আসসালামু আলাইকুম। আমাদের এদিকে পানি উঠছে, ধান কাটার আগেই সব ডুবে গেল।", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "নাচোল এ ভারী বৃষ্টির কারণে নিচু এলাকার রাস্তাঘাট ডুবে আছে।", "needs": [], "flood": true, "place": "নাচোল", "model": "gemini-helium"}
+{"text": "শ্রীমঙ্গলে চা বাগানের নিচু এলাকায় পানি জমে গেছে।", "needs": [], "flood": true, "place": "শ্রীমঙ্গল", "model": "gemini-helium"}
+{"text": "শরণখোলা তে বেড়িবাঁধ উপচে পানি ঢুকছে। গরুগুলো রাখার জায়গা নাই।", "needs": [], "flood": true, "place": "শরণখোলা", "model": "gemini-helium"}
+{"text": "চাটখিলে আমন ধানের বীজতলা সব পানির নিচে তলিয়ে গেছে।", "needs": [], "flood": true, "place": "চাটখিল", "model": "gemini-helium"}
+{"text": "বিশ্বম্ভরপুর এর সাথে জেলার যোগাযোগ বিচ্ছিন্ন হওয়ার পথে। রাস্তায় অনেক পানি।", "needs": [], "flood": true, "place": "বিশ্বম্ভরপুর", "model": "gemini-helium"}
+{"text": "হাঁস মুরগি রাখার ঘরগুলোতে পানি ঢুকে পড়েছে। খুব বিপদে আছি।", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "গোয়াইনঘাটে এখনই যা অবস্থা, কাল সকালে সব বাড়িঘর ডুবে যাবে মনে হচ্ছে।", "needs": [], "flood": true, "place": "গোয়াইনঘাট", "model": "gemini-helium"}
+{"text": "সোনাগাজির চরাঞ্চলে গবাদি পশুর খুব কষ্ট হচ্ছে। সব ঘাস পানির নিচে।", "needs": [], "flood": true, "place": "সোনাগাজি", "model": "gemini-helium"}
+{"text": "কোম্পানীগঞ্জে কালভার্ট ভেঙ্গে যাওয়ায় মানুষজন যাতায়াত করতে পারছে না।", "needs": [], "flood": true, "place": "কোম্পানীগঞ্জ", "model": "gemini-helium"}
+{"text": "চৌদ্দগ্রাম এর পুকুরগুলোর পাড় ডুবে সব মাছ বের হয়ে যাচ্ছে।", "needs": [], "flood": true, "place": "চৌদ্দগ্রাম", "model": "gemini-helium"}
+{"text": "পানি যেভাবে বাড়ছে, আমাদের গোয়াল ঘরেও মনে হয় আজ রাতেই পানি ঢুকবে।", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "চর দরবেশে কৃষকদের সব পাট ক্ষেত পানিতে নষ্ট হয়ে যাচ্ছে।", "needs": [], "flood": true, "place": "চর দরবেশ", "model": "gemini-helium"}
+{"text": "ফেনী সদরের অনেক বাড়ির উঠানে এখন হাঁটু সমান পানি।", "needs": [], "flood": true, "place": "ফেনী সদর", "model": "gemini-helium"}
+{"text": "জৈন্তাপুর এর রাস্তাঘাট তলিয়ে গেছে। স্কুলে যাওয়া বন্ধ।", "needs": [], "flood": true, "place": "জৈন্তাপুর", "model": "gemini-helium"}
+{"text": "রাস্তা তো একদম ডুবে গেছে। বাজার থেকে কিছু আনারও উপায় নাই।", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "কুড়িগ্রাম এর ধরলা নদীর পানি বিপদসীমার কাছাকাছি। চরের ফসল সব শেষ।", "needs": [], "flood": true, "place": "কুড়িগ্রাম", "model": "gemini-helium"}
+{"text": "ফুলগাজীতে আবার পানি বাড়ছে। রাস্তাঘাট দিয়ে শুধু নৌকা চলছে।", "needs": [], "flood": true, "place": "ফুলগাজী", "model": "gemini-helium"}
+{"text": "ছাগলনাইয়া তে গরুর খামারে পানি ঢুকেছে। গরুগুলো সব সরিয়ে নিচ্ছি।", "needs": [], "flood": true, "place": "ছাগলনাইয়া", "model": "gemini-helium"}
+{"text": "আল্লাহর রহমতে এখনো ঘরে পানি ঢোকে নাই, তবে উঠান ভরে গেছে।", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "শ্রীমঙ্গলে প্রচুর বৃষ্টি আর পাহাড়ি ঢল। ধানি জমি সব তলিয়ে গেছে।", "needs": [], "flood": true, "place": "শ্রীমঙ্গল", "model": "gemini-helium"}
+{"text": "শরণখোলায় মৎস্য ঘেরগুলো সব ভেসে গেছে জোয়ারের পানিতে।", "needs": [], "flood": true, "place": "শরণখোলা", "model": "gemini-helium"}
+{"text": "আমাদের খালের পাড়ের রাস্তাটা ভেঙে পানি ঢুকছে গ্রামে।", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "assalamu alaikum fulgazi te 22 tarikh rat theke 5 foot pani. amar 70 bochorer ma khub osustho, oshudh nai. ekta nouka lagbe plz 01711223344", "needs": ["Medicine", "Boat Rescue"], "ill": true, "flood": true, "place": "fulgazi", "model": "gemini-helium"}
+{"text": "amr basay 4 hat pani. 2 din dhore kichui khaini. khabar ar khawar pani den keu", "needs": ["Food", "Water"], "flood": true, "model": "gemini-helium"}
+{"text": "kompanigonj er 3 no ward e amra 12 jon atka porchi, 6 foot pani utche. chade asi, bachan plz", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 12, "people_text": "12", "place": "kompanigonj", "model": "gemini-helium"}
+{"text": "kurigram sadar e bonna hoye 15 ta poribar ber hoite partese na. tader jonno shelter r khabar dorkar 01819000111", "needs": ["Boat Rescue", "Shelter", "Food"], "trapped": true, "flood": true, "households": 15, "households_text": "15", "place": "kurigram", "model": "gemini-helium"}
+{"text": "vai jaintapur e 19 tarikh theke brishti, ajke ghorer vitore komor pani. amr 3 maser bacchar jor", "needs": [], "ill": true, "flood": true, "place": "jaintapur", "model": "gemini-helium"}
+{"text": "ekhane pani barte barte 7 foot hoye gese. amra 5 jon dube jachi, nouka pathan", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 5, "people_text": "5", "model": "gemini-helium"}
+{"text": "char jabbar e kal rat 11ta theke current nai r mobile charge o sesh. pani dhukteche", "needs": [], "flood": true, "place": "char jabbar", "model": "gemini-helium"}
+{"text": "feni sador e thaki. 4 din dhore panibondi, 2 bochorer cheler jonno dudh ar saline lagbe", "needs": ["Food", "Medicine"], "trapped": true, "flood": true, "place": "feni sador", "model": "gemini-helium"}
+{"text": "gowainghat e rasta 3 foot panir niche. amar bap er age 65, hat te paren na, daktar lagbe", "needs": ["Medicine"], "ill": true, "flood": true, "place": "gowainghat", "model": "gemini-helium"}
+{"text": "25 august er por theke shob kichu normal achilo kintu ajke abar 2 foot pani uthche", "needs": [], "flood": true, "model": "gemini-helium"}
+{"text": "char chandia r 8 ta ghor vese gese. amra khola akasher niche asi, trana ar thakar jayga lagbe", "needs": ["Shelter"], "flood": true, "households": 8, "households_text": "8", "place": "char chandia", "model": "gemini-helium"}
+{"text": "senbag e amr nani 80 yrs er, panir moddhe atke achen. plz rescue koren 01912345678", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "place": "senbag", "model": "gemini-helium"}
+{"text": "parshuram e bishal bonna. 500 jon manush school e ase, khabar ar bishuddho pani nai", "needs": ["Food", "Water"], "flood": true, "people": 500, "people_text": "500", "place": "parshuram", "model": "gemini-helium"}
+{"text": "help! ghor venge porche, amra 4 jon vitore atka. bachao", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "people": 4, "people_text": "4", "model": "gemini-helium"}
+{"text": "gazaria te 12 tarikh er moddhe pani kome jabe shunchi, kintu akhon o rasta ghat dubai", "needs": [], "flood": true, "place": "gazaria", "model": "gemini-helium"}
+{"text": "pakundia r 20 ta family er ghor e pani. 3 din dhore kichui ranna kora jay na", "needs": [], "flood": true, "households": 20, "households_text": "20", "place": "pakundia", "model": "gemini-helium"}
+{"text": "gazipur sador e amader barite 1 hat pani, kintu khabar ache. kono help lagbe na apadoto", "needs": [], "flood": true, "place": "gazipur sador", "model": "gemini-helium"}
+{"text": "hijla te 5 foot pani, amar 10 bochorer vaiya khub osustho pet betha", "needs": [], "ill": true, "flood": true, "place": "hijla", "model": "gemini-helium"}
+{"text": "khagrachori sadar e pahar dhosh ar bonna eksathe. 6 ta poribar asroyheen, shelter lagbe", "needs": ["Shelter"], "flood": true, "households": 6, "households_text": "6", "place": "khagrachori sadar", "model": "gemini-helium"}
+{"text": "01670000999 ei no e call den, amra 3 din dhore chade, ek fota pani nai khawar moto", "needs": ["Water"], "trapped": true, "flood": true, "model": "gemini-helium"}
+{"text": "fulgaji te pani komteche, ajke 14 tarik. kintu oneker chulkani r jor hoise, oshudh dorkar", "needs": ["Medicine"], "ill": true, "flood": true, "place": "fulgaji", "model": "gemini-helium"}
+{"text": "kuriigram er 1 no union e 30 ta bari dubai. tader nouka diye ber korte hobe", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "households": 30, "households_text": "30", "place": "kuriigram", "model": "gemini-helium"}
+{"text": "amr bou pregnant, 8 mas chole. bari te 4 foot pani, hospital e nite nouka lagbe urgent", "needs": ["Boat Rescue"], "flood": true, "model": "gemini-helium"}
+{"text": "senbagh e 21 tarikh rat 3tay pani dhukse. shob mal-shaman nosto, akhon shudhu shukno khabar lagbe", "needs": ["Food"], "flood": true, "place": "senbagh", "model": "gemini-helium"}
+{"text": "jaintapur er matir ghor gulo venge porche. 2 jon dube marai jaite nichelo", "needs": [], "danger": true, "flood": true, "people": 2, "people_text": "2", "place": "jaintapur", "model": "gemini-helium"}
+{"text": "companigonj te 10 din dhore bonna. amra 3 ta family eksathe asi, kono oshudh nai", "needs": ["Medicine"], "flood": true, "households": 3, "households_text": "3", "place": "companigonj", "model": "gemini-helium"}
+{"text": "vai shobai valo achen? amader ekhane ekhono pani ase nai, dua korben", "needs": [], "model": "gemini-helium"}
+{"text": "feni sador e 2024 er shobcheye boro bonna. 100 ta poribar school e asroy nise, khabar sesh", "needs": ["Food"], "flood": true, "households": 100, "households_text": "100", "place": "feni sador", "model": "gemini-helium"}
+{"text": "gowainghat er 4 foot pani par hoye jete parcina. 7 jon biddho manush atka", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "people": 7, "people_text": "7", "place": "gowainghat", "model": "gemini-helium"}
+{"text": "char jabbar e kal theke pani komche. rasta 2 foot er moto ache ekhono", "needs": [], "flood": true, "place": "char jabbar", "model": "gemini-helium"}
+{"text": "bachan keu! amr 5 bochorer meye pani te vese gese 01533445566", "needs": ["Boat Rescue"], "danger": true, "flood": true, "model": "gemini-helium"}
+{"text": "parashuram e 9 din dhore electricity nai. khawar pani pawa jache na ekdom e", "needs": ["Water"], "flood": true, "place": "parashuram", "model": "gemini-helium"}
+{"text": "gazaria te 4ta ghor dubai, 18 jon manush khola jaygay. tader jonno tirpal ar khabar lagbe", "needs": ["Shelter", "Food"], "flood": true, "households": 4, "households_text": "4", "people": 18, "people_text": "18", "place": "gazaria", "model": "gemini-helium"}
+{"text": "pakundia r bazar e 3 foot pani. amr dokan dubai gese, 50 hajar takar khoti", "needs": [], "flood": true, "place": "pakundia", "model": "gemini-helium"}
+{"text": "hijla te 16 tarikh theke pani barte barte akhon buk soman. khub voy lagtese", "needs": [], "flood": true, "place": "hijla", "model": "gemini-helium"}
+{"text": "vai sonagazi char elakay amra 14 jon ekta school er chade, niche pani, namar kono way nai", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "sonagazi", "people_text": "14", "people": 14}
+{"text": "fulgazi te amader bari puro dube gese, khater upor khat diye bose achi, keu ekta nouka pathan plz", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "fulgazi"}
+{"text": "bhai pani buk porjonto uthe gese baccha gula ke kole niye daray asi, r parbo na, bachan amader parshuram", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "model": "claude", "place": "parshuram"}
+{"text": "chhagalnaiya mohamaya te boat dorkar, 22 ta family ke shorate hobe, pani bartesei", "needs": ["Boat Rescue"], "flood": true, "model": "claude", "place": "chhagalnaiya", "households_text": "22", "households": 22}
+{"text": "amar abbu stroke er rogi, bari theke ber kora jacche na, hospital nite hobe, nouka lagbe feni", "needs": ["Boat Rescue"], "trapped": true, "ill": true, "model": "claude", "place": "feni"}
+{"text": "আমরা ৯ জন দোতলায়, নিচতলা পুরা পানির নিচে, নামার রাস্তা নাই। দাগনভূঞা", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "দাগনভূঞা", "people_text": "৯", "people": 9}
+{"text": "মাটির ঘর যেকোনো সময় ধসে পড়বে ভিতরে ৬ জন, বের হইতে পারতেছি না তাড়াতাড়ি আসেন পরশুরাম", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "model": "claude", "place": "পরশুরাম", "people_text": "৬", "people": 6}
+{"text": "আমার ছোট ভাইটা পানিতে পড়ে গেছে খুঁজে পাচ্ছি না ডুবুরি পাঠান সোনাগাজী", "needs": ["Boat Rescue"], "danger": true, "flood": true, "model": "claude", "place": "সোনাগাজী"}
+{"text": "ভাই আমাদেরকে বাঁচান আল্লাহর দোহাই লাগে", "needs": [], "danger": true, "model": "claude"}
+{"text": "raat theke gachh er upor boshe asi, sokal hoye gelo keu ashe nai", "needs": ["Boat Rescue"], "trapped": true, "model": "claude"}
+{"text": "water is chest high outside, we are 5 people on top of the roof in munshirhat, please send any boat", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "munshirhat", "people_text": "5", "people": 5}
+{"text": "elderly couple stuck in their house near basurhat bazar, they cannot walk, someone go get them", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "place": "basurhat"}
+{"text": "30 jon atka school er 2nd floor e, khabar shesh kal rat e, companiganj", "needs": ["Food", "Boat Rescue"], "trapped": true, "model": "claude", "place": "companiganj", "people_text": "30", "people": 30}
+{"text": "তিনদিন হইলো পানিবন্দী, না আছে খাওয়ার পানি না আছে চাল, ১৮ ঘর মানুষ ছাগলনাইয়া পৌরসভা", "needs": ["Water", "Food", "Boat Rescue"], "trapped": true, "model": "claude", "place": "ছাগলনাইয়া", "households_text": "১৮", "households": 18}
+{"text": "rastay gola pani, amra ghor theke berote parchi na, oi parer lok o same obostha gowainghat", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "gowainghat"}
+{"text": "amar bon er delivery pain uthse, kono gari nai nouka nai, hospital nibo kemne kabirhat", "needs": ["Medicine", "Boat Rescue"], "trapped": true, "model": "claude", "place": "kabirhat"}
+{"text": "pani beshi, trolar chara ashben na, 11 jon ase ekhane 4ta baccha shoho char elahi", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "char elahi", "people_text": "11", "people": 11}
+{"text": "ব্রিজ ভেঙে গেছে এই পারে ৩৫টা পরিবার আটকা, ওই পারে যাওয়ার কোনো ব্যবস্থা নাই", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "households_text": "৩৫", "households": 35}
+{"text": "speed boat ta ki free ase? 7 jonke jaintapur theke ante hobe", "needs": ["Boat Rescue"], "model": "claude", "place": "jaintapur", "people_text": "7", "people": 7}
+{"text": "আমাদের পাড়ার বুড়ো মানুষগুলোকে সরাতে হবে একটা ট্রলার দেন ভাই চর দরবেশ", "needs": ["Boat Rescue"], "model": "claude", "place": "চর দরবেশ"}
+{"text": "current er tar chhire panite porse, amra ghorer vitor atka, bhoye asi keu mara jabe", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "model": "claude"}
+{"text": "we are surrounded by water on all sides and cant leave, subarnachar, 12 houses", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "subarnachar", "households_text": "12", "households": 12}
+{"text": "দাদুর শ্বাসকষ্ট, বাড়ির চারপাশে পানি, নিয়া যাওয়ার মতো কিছু নাই", "needs": ["Boat Rescue"], "trapped": true, "ill": true, "model": "claude"}
+{"text": "flood er srote amader nouka ulte gese, 2 jon ke paoa jacche na bholaganj", "needs": ["Boat Rescue"], "danger": true, "flood": true, "model": "claude", "place": "bholaganj"}
+{"text": "atka asi vai", "needs": ["Boat Rescue"], "trapped": true, "model": "claude"}
+{"text": "atka porsi 3 jon senbag", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "place": "senbag", "people_text": "3", "people": 3}
+{"text": "নামতে পারতেছি না ছাদ থেকে", "needs": ["Boat Rescue"], "trapped": true, "model": "claude"}
+{"text": "noka den", "needs": ["Boat Rescue"], "model": "claude"}
+{"text": "নৌকা পাঠাইয়েন মুছাপুর", "needs": ["Boat Rescue"], "model": "claude", "place": "মুছাপুর"}
+{"text": "need boat feni sadar asap", "needs": ["Boat Rescue"], "model": "claude", "place": "feni sadar"}
+{"text": "amader niye jan ekhan theke please", "needs": ["Boat Rescue"], "model": "claude"}
+{"text": "sokal theke wait kortesi rescue er jonno, pani to aro bartese, 8 jon, fulgaji north", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "fulgaji", "people_text": "8", "people": 8}
+{"text": "bacha den vai r parchi na", "needs": [], "danger": true, "model": "claude"}
+{"text": "please someone save my family they are going to die", "needs": [], "danger": true, "model": "claude"}
+{"text": "wall pore jacche ghorer, pani dhukse, vitore amar ma r baccha", "needs": [], "danger": true, "flood": true, "model": "claude"}
+{"text": "নদী ভাঙতে ভাঙতে ঘরের পাশে চলে আসছে যেকোনো মুহূর্তে ঘর নদীতে যাবে আমরা ভিতরে", "needs": [], "danger": true, "flood": true, "model": "claude"}
+{"text": "4 jon vese gese srote, ekjoner lash paoa gese parshuram e", "needs": [], "danger": true, "flood": true, "model": "claude", "place": "parshuram", "people_text": "4", "people": 4}
+{"text": "আর কিছুক্ষণ পর হয়তো বেঁচে থাকব না, বাবাকে বলিয়েন মাফ করতে", "needs": [], "danger": true, "model": "claude"}
+{"text": "ghore pani uthar por theke chula jalate pari nai, chira muri jai paren den sonagazi", "needs": ["Food"], "flood": true, "model": "claude", "place": "sonagazi"}
+{"text": "begumganj ashroy kendre 120 jon, dupurer khabar ekhono ashe nai", "needs": ["Food"], "model": "claude", "place": "begumganj", "people_text": "120", "people": 120}
+{"text": "বাচ্চাটার বয়স ৭ মাস, দুধ শেষ, দোকান সব বন্ধ ফেনী", "needs": ["Food"], "model": "claude", "place": "ফেনী"}
+{"text": "আম্মা ডায়াবেটিসের রোগী না খেয়ে আছে সকাল থেকে, কিছু খাবার দেন", "needs": ["Food"], "model": "claude"}
+{"text": "ration lagbe 40 ghor er, union mangalkandi", "needs": ["Food"], "model": "claude", "place": "mangalkandi", "households_text": "40", "households": 40}
+{"text": "chaul nai dal nai tel nai, kinar takao nai", "needs": ["Food"], "model": "claude"}
+{"text": "we have not eaten since yesterday morning, 6 family members", "needs": ["Food"], "model": "claude", "people_text": "6", "people": 6}
+{"text": "কাজ কাম বন্ধ, ঘরে বাজার নাই, ৮টা পরিবার উপোস সেনবাগ", "needs": ["Food"], "model": "claude", "place": "সেনবাগ", "households_text": "৮", "households": 8}
+{"text": "amra chader upor thik asi, khali kisu khabar pathaile hoto", "needs": ["Food"], "model": "claude"}
+{"text": "gorur khabar o nai manusher khabar o nai vai kurigram", "needs": ["Food"], "model": "claude", "place": "kurigram"}
+{"text": "iftar er moto o kisu nai ghore", "needs": ["Food"], "model": "claude"}
+{"text": "biscuit ar mineral water hoileo cholbe, 45 jon asi char chandia school e", "needs": ["Water", "Food"], "model": "claude", "place": "char chandia", "people_text": "45", "people": 45}
+{"text": "na kheye asi, pani o khaite pari na, tube well dube gese", "needs": ["Water", "Food"], "model": "claude"}
+{"text": "খাবার আর পানির জন্য হাহাকার চলতেছে চৌদ্দগ্রাম এ", "needs": ["Water", "Food"], "model": "claude", "place": "চৌদ্দগ্রাম"}
+{"text": "60 family r list korsi, chal, pani, saline lagbe, contact koren daganbhuiyan", "needs": ["Water", "Food", "Medicine"], "model": "claude", "place": "daganbhuiyan", "households_text": "60", "households": 60}
+{"text": "chira gur ar jor er oshudh den vai baccha gula kosto paitese", "needs": ["Food", "Medicine"], "model": "claude"}
+{"text": "amar wife er jor 3 din, ghore khabar o nai noakhali", "needs": ["Food", "Medicine"], "ill": true, "model": "claude", "place": "noakhali"}
+{"text": "ঘর নাই খাওয়াও নাই, স্কুলের বারান্দায় পড়ে আছি", "needs": ["Food", "Shelter"], "model": "claude"}
+{"text": "bari vangse, ranna korar o jayga nai, ghumanor o jayga nai, khabar o nai", "needs": ["Food", "Shelter"], "model": "claude"}
+{"text": "water entered kitchen so cannot cook, need some dry food for 9 people chauddagram", "needs": ["Food"], "flood": true, "model": "claude", "place": "chauddagram", "people_text": "9", "people": 9}
+{"text": "তিনটা কল ছিল গ্রামে, সব পানির নিচে, খাওয়ার পানি আনতে ২ কিমি যাইতে হয়", "needs": ["Water"], "flood": true, "model": "claude"}
+{"text": "pani kinte giye dekhi 1 litre 60 taka, amra khabo ki sylhet", "needs": ["Water"], "model": "claude", "place": "sylhet"}
+{"text": "bonnar pani khaite hocche, valo pani nai kothao sunamganj", "needs": ["Water"], "flood": true, "model": "claude", "place": "sunamganj"}
+{"text": "pani futaite parchi na, lakri nai, bottle pani den", "needs": ["Water"], "model": "claude"}
+{"text": "everyone here is drinking dirty water, please send purifying tablets to jaintapur", "needs": ["Water"], "model": "claude", "place": "jaintapur"}
+{"text": "nongra pani khaye 20 joner pet kharap, valo pani den", "needs": ["Water"], "ill": true, "model": "claude", "people_text": "20", "people": 20}
+{"text": "pani lagbe", "needs": ["Water"], "model": "claude"}
+{"text": "khawar pani koi pabo", "needs": ["Water"], "model": "claude"}
+{"text": "15 poribar er jonno pani lagbe, khawar", "needs": ["Water"], "model": "claude", "households_text": "15", "households": 15}
+{"text": "chal dal ase, kintu khawar pani ta nai char jabbar", "needs": ["Water"], "model": "claude", "place": "char jabbar"}
+{"text": "খাবার পাইছি ধন্যবাদ, এখন খাওয়ার পানিটা হইলে হয়", "needs": ["Water"], "model": "claude"}
+{"text": "ত্রাণের চাল পাইছি কিন্তু রান্না করার মতো পরিষ্কার পানি নাই কবিরহাট", "needs": ["Water"], "model": "claude", "place": "কবিরহাট"}
+{"text": "insulin lagbe urgent, fridge bondho tai ager gula nosto hoye gese", "needs": ["Medicine"], "model": "claude"}
+{"text": "ma er blood pressure er tablet shesh, pharmacy shob bondho companiganj", "needs": ["Medicine"], "model": "claude", "place": "companiganj"}
+{"text": "baby r jonno inhaler lagbe, dokan bondho", "needs": ["Medicine"], "model": "claude"}
+{"text": "প্যারাসিটামল আর ওরস্যালাইন পাঠাবেন ৫০ পরিবারের জন্য ফুলগাজী", "needs": ["Medicine"], "model": "claude", "place": "ফুলগাজী", "households_text": "৫০", "households": 50}
+{"text": "first aid box, bandage, savlon egula dorkar camp e", "needs": ["Medicine"], "model": "claude"}
+{"text": "12 joner diarrhea, orsaline shesh, ekta doctor pathan musapur", "needs": ["Medicine"], "ill": true, "model": "claude", "place": "musapur", "people_text": "12", "people": 12}
+{"text": "chhele tar 104 jor, napa kheyeo komtese na, ki korbo", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "kachher lok er pae perek dhukse, tetanus injection lagbe", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "শ্বাসকষ্টের রোগী, অক্সিজেন লাগবে জরুরি ফেনী সদর", "needs": ["Medicine"], "ill": true, "model": "claude", "place": "ফেনী সদর"}
+{"text": "বাবার হার্টের সমস্যা বাড়ছে, ওষুধ নাই, কেউ ডাক্তারের নাম্বার দেন", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "snake bite hoise amar chachar, konn hospital e antivenom ase bolen taratari", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "pet kharap shobar, baccha ta besi durbol hoye gese", "needs": [], "ill": true, "model": "claude"}
+{"text": "গ্রামের অনেকেই জ্বরে পড়ছে, পানিতে হাঁটতে হাঁটতে পায়ে ঘা", "needs": [], "ill": true, "model": "claude"}
+{"text": "amar nani khub osustho, obostha valo na gowainghat", "needs": [], "ill": true, "model": "claude", "place": "gowainghat"}
+{"text": "skin disease hocche baccader panite theke", "needs": [], "ill": true, "model": "claude"}
+{"text": "cholera case found, 3 patients in our ward senbagh", "needs": [], "ill": true, "model": "claude", "place": "senbagh", "people_text": "3", "people": 3}
+{"text": "বমি থামতেছেই না মেয়েটার", "needs": [], "ill": true, "model": "claude"}
+{"text": "pani te hatte giye pa vangse amar vai er", "needs": [], "ill": true, "flood": true, "model": "claude"}
+{"text": "ghor ure gese jhore, tin gula o nai, 7 jon manush konodike jamu", "needs": ["Shelter"], "model": "claude", "people_text": "7", "people": 7}
+{"text": "tarpaulin den koyekta, brishti te vijtesi char majlishpur", "needs": ["Shelter"], "model": "claude", "place": "char majlishpur"}
+{"text": "ভাড়া বাসা থেকে বের করে দিছে, এই বন্যায় কই যাব", "needs": ["Shelter"], "model": "claude"}
+{"text": "আশ্রয়কেন্দ্র ভরে গেছে, ১০ পরিবার বাইরে দাঁড়ায় আছে", "needs": ["Shelter"], "model": "claude", "households_text": "১০", "households": 10}
+{"text": "bari te komor pani, kothay giye thakbo bolen, kachhe kono shelter ase? parshuram", "needs": ["Shelter"], "flood": true, "model": "claude", "place": "parshuram"}
+{"text": "raat ta katanor moto ekta jaiga dorkar, sathe choto baccha", "needs": ["Shelter"], "model": "claude"}
+{"text": "we lost our house, living under a tree with 5 people", "needs": ["Shelter"], "model": "claude", "people_text": "5", "people": 5}
+{"text": "badh er upor polithin tanaye asi, seta o chire gese sonagazi", "needs": ["Shelter"], "model": "claude", "place": "sonagazi"}
+{"text": "kon school khola ase uthar jonno? amader ghor thakar moto nai", "needs": ["Shelter"], "model": "claude"}
+{"text": "the water took our house, need tent kurigram", "needs": ["Shelter"], "flood": true, "model": "claude", "place": "kurigram"}
+{"text": "chhad nai mathar upor, pete vaat nai", "needs": ["Food", "Shelter"], "model": "claude"}
+{"text": "tabu lagbe 9 ta, ar kisu oshudh alirgaon", "needs": ["Medicine", "Shelter"], "model": "claude", "place": "alirgaon", "households_text": "9", "households": 9}
+{"text": "আশ্রয়কেন্দ্রে জায়গা নাই, বাইরে যারা আছে তাদের খাওয়ার পানি নাই", "needs": ["Water", "Shelter"], "model": "claude"}
+{"text": "uthane pani, ghore ekhono dhuke nai, dekhi ki hoy daganbhuiyan", "needs": [], "flood": true, "model": "claude", "place": "daganbhuiyan"}
+{"text": "নদীর পানি আজকে ২ হাত বাড়ছে, রাতে হয়তো গ্রামে ঢুকবে", "needs": [], "flood": true, "model": "claude"}
+{"text": "muhuri nodir badh vangse fulgazi te, sobai sabdhane thaken", "needs": [], "flood": true, "model": "claude", "place": "fulgazi"}
+{"text": "amader pukur er mach shob vese gese, dhan o shesh", "needs": [], "flood": true, "model": "claude"}
+{"text": "main road e hatu pani, gari cholbe na feni te", "needs": [], "flood": true, "model": "claude", "place": "feni"}
+{"text": "আমন ধানের চারা পানির তলে, এই বছর কী খাব আল্লাহ জানে", "needs": [], "flood": true, "model": "claude"}
+{"text": "bondhu tomader oidike ki obostha, amader ekhane to pani dhuke gese ghore", "needs": [], "flood": true, "model": "claude"}
+{"text": "dokan e pani dhuke mal shob nosto, onek loss hoye gelo", "needs": [], "flood": true, "model": "claude"}
+{"text": "water level 5 ft and rising fast in chhagalnaiya", "needs": [], "flood": true, "model": "claude", "place": "chhagalnaiya"}
+{"text": "300 ghor er uthane pani companiganj er 3 no ward e", "needs": [], "flood": true, "model": "claude", "place": "companiganj", "households_text": "300", "households": 300}
+{"text": "ঘরের ভিতর হাঁটু পানি, তবে আমরা ঠিক আছি, কিছু লাগবে না এখন", "needs": [], "flood": true, "model": "claude"}
+{"text": "goru 4 ta niye rastar upor asi, gowal ghor dube gese", "needs": [], "flood": true, "model": "claude"}
+{"text": "barite pani, mobile e charge o kom, pore kotha hobe", "needs": [], "flood": true, "model": "claude"}
+{"text": "school math pani te vora, class hobe na", "needs": [], "flood": true, "model": "claude"}
+{"text": "pani uthtese re vai nijpat", "needs": [], "flood": true, "model": "claude", "place": "nijpat"}
+{"text": "বন্যা হইছে আমাদের এইখানে", "needs": [], "flood": true, "model": "claude"}
+{"text": "flood in lakshmipur", "needs": [], "flood": true, "model": "claude", "place": "lakshmipur"}
+{"text": "electric pole pore gese rastay, puro elaka ondhokar, pani o ase rastay", "needs": [], "flood": true, "model": "claude"}
+{"text": "vai ajke ki relief dibe sonagazi te? kothay jete hobe", "needs": [], "model": "claude", "place": "sonagazi"}
+{"text": "tran er line e daraiya asi, koto khon lagbe", "needs": [], "model": "claude"}
+{"text": "আপনাদের হটলাইন নাম্বারটা দিবেন প্লিজ", "needs": [], "model": "claude"}
+{"text": "amader ekhane sob thik ase alhamdulillah, onno der den begumganj", "needs": [], "model": "claude", "place": "begumganj"}
+{"text": "pani namse, ghor porishkar kortesi ekhon", "needs": [], "model": "claude"}
+{"text": "গতকাল রাতে উদ্ধারকারী দল আমাদের নিয়ে আসছে, অনেক ধন্যবাদ", "needs": [], "model": "claude"}
+{"text": "boat er jonno ar wait korte hobe na, amra chole ashsi", "needs": [], "model": "claude"}
+{"text": "oshudh pathanor dorkar nai, clinic khulse", "needs": [], "model": "claude"}
+{"text": "20 jon volunteer ready asi, kothay lagbe bolen noakhali", "needs": [], "model": "claude", "place": "noakhali", "people_text": "20", "people": 20}
+{"text": "amra 200 poribar ke khabar diyechi aj chauddagram", "needs": [], "model": "claude", "place": "chauddagram", "households_text": "200", "households": 200}
+{"text": "ami ekjon doctor, free te rogi dekhte chai, kar sathe jogajog korbo", "needs": [], "model": "claude"}
+{"text": "50 ta life jacket ase amader kache, kothay pathabo", "needs": [], "model": "claude"}
+{"text": "২টা স্পিডবোট আছে আমাদের, কারো উদ্ধার লাগলে জানাবেন ফেনী", "needs": [], "model": "claude", "place": "ফেনী"}
+{"text": "donate korte chai bkash number ta den", "needs": [], "model": "claude"}
+{"text": "we can shelter 5 families at our house if needed", "needs": [], "model": "claude", "households_text": "5", "households": 5}
+{"text": "our school building is open as a shelter, it has food and water subarnachar", "needs": [], "model": "claude", "place": "subarnachar"}
+{"text": "kalke 100 packet khichuri niye ashbo parshuram, koyta baje gele valo hoy", "needs": [], "model": "claude", "place": "parshuram"}
+{"text": "আবহাওয়া অফিস বলছে কাল থেকে বৃষ্টি কমবে", "needs": [], "model": "claude"}
+{"text": "agami kal er bus ki cholbe dhaka theke", "needs": [], "model": "claude", "place": "dhaka"}
+{"text": "ei number ki flood control er?", "needs": [], "model": "claude"}
+{"text": "test", "needs": [], "model": "claude"}
+{"text": "test message", "needs": [], "model": "claude"}
+{"text": "ok", "needs": [], "model": "claude"}
+{"text": "ji vai", "needs": [], "model": "claude"}
+{"text": "hello keu achen", "needs": [], "model": "claude"}
+{"text": "ki khobor", "needs": [], "model": "claude"}
+{"text": "thanks a lot", "needs": [], "model": "claude"}
+{"text": "আচ্ছা ঠিক আছে", "needs": [], "model": "claude"}
+{"text": "haire kopal", "needs": [], "model": "claude"}
+{"text": "kal exam ase dua koiro", "needs": [], "model": "claude"}
+{"text": "vai recharge diye den 50 taka", "needs": [], "model": "claude"}
+{"text": "মা ভালো আছে, চিন্তা কইরো না", "needs": [], "model": "claude"}
+{"text": "barite kobe ashba", "needs": [], "model": "claude"}
+{"text": "Eid mubarak sobaike", "needs": [], "model": "claude"}
+{"text": "order ta kobe deliver hobe", "needs": [], "model": "claude"}
+{"text": "your bkash account has received tk 500", "needs": [], "model": "claude"}
+{"text": "আজকে চালের দাম কত", "needs": [], "model": "claude"}
+{"text": "বাজারে মাছের দাম অনেক বেশি এখন", "needs": [], "model": "claude"}
+{"text": "dudh er dam 80 taka hoye gese", "needs": [], "model": "claude"}
+{"text": "nouka baich dekhte jaba?", "needs": [], "model": "claude"}
+{"text": "bari vara dibo, 2 room, call koren", "needs": [], "model": "claude"}
+{"text": "doctor er appointment kalke 5 tay", "needs": [], "model": "claude"}
+{"text": "pani er bill koto ashlo", "needs": [], "model": "claude"}
+{"text": "help", "needs": [], "model": "claude"}
+{"text": "help plz", "needs": [], "model": "claude"}
+{"text": "সাহায্য লাগবে", "needs": [], "model": "claude"}
+{"text": "সাহায্য করেন ভাই আমাদের", "needs": [], "model": "claude"}
+{"text": "urgent call back", "needs": [], "model": "claude"}
+{"text": "vai phone dhoren joruri kotha ase", "needs": [], "model": "claude"}
+{"text": "joruri dorkar, sonagazi, call den", "needs": [], "model": "claude", "place": "sonagazi"}
+{"text": "amra onek koshte asi", "needs": [], "model": "claude"}
+{"text": "obostha onek kharap, keu khobor ney na", "needs": [], "model": "claude"}
+{"text": "কেউ আমাদের খবর নেয় না", "needs": [], "model": "claude"}
+{"text": "6 jon amra, khub bipode, ashen vai", "needs": [], "model": "claude", "people_text": "6", "people": 6}
+{"text": "please come to kabirhat", "needs": [], "model": "claude", "place": "kabirhat"}
+{"text": "আমরা ৩ পরিবার, একটু দেখবেন ভাই", "needs": [], "model": "claude", "households_text": "৩", "households": 3}
+{"text": "vai amar barir manush der khobor pacchi na 2 din, keu ki parshuram theke asen", "needs": [], "model": "claude", "place": "parshuram"}
+{"text": "amader 15 jon er nam list e ase? tran paini", "needs": [], "model": "claude", "people_text": "15", "people": 15}
+{"text": "tran pai nai", "needs": [], "model": "claude"}
+{"text": "sorkari sahajjo koi", "needs": [], "model": "claude"}
+{"text": "list e 70 ta poribar er nam disi, dekhen", "needs": [], "model": "claude", "households_text": "70", "households": 70}
+{"text": "assalamualaikum sir, ami char dorbesh high school er teacher bolchi, school e 85 jon ase, char pashe pani, kew berote partese na", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "char dorbesh", "people_text": "85", "people": 85}
+{"text": "sir amar ward e 112 poribar, chal ar khawar pani sobcheye beshi dorkar. motobi union", "needs": ["Water", "Food"], "model": "claude", "place": "motobi", "households_text": "112", "households": 112}
+{"text": "ami ward member bolchi senbagh theke, 47 poribar er shukna khabar ar 200 packet orsaline lagbe", "needs": ["Food", "Medicine"], "model": "claude", "place": "senbagh", "households_text": "47", "households": 47}
+{"text": "ইউপি মেম্বার বলছি, ২৬টি পরিবারের ঘর সম্পূর্ণ বিধ্বস্ত, ঢেউটিন ও তাঁবু প্রয়োজন চর চান্দিয়া", "needs": ["Shelter"], "model": "claude", "place": "চর চান্দিয়া", "households_text": "২৬", "households": 26}
+{"text": "মোট ৮৫ পরিবার, ৩৪০ জন মানুষ, খাবার পানি আর ত্রিপল জরুরি ভিত্তিতে প্রয়োজন, গোয়াইনঘাট, সিলেট", "needs": ["Water", "Food", "Shelter"], "model": "claude", "place": "গোয়াইনঘাট", "households_text": "৮৫", "households": 85, "people_text": "৩৪০", "people": 340}
+{"text": "volunteer from chhagalnaiya here, 16 families still stuck on the east side, our boat broke", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "place": "chhagalnaiya", "households_text": "16", "households": 16}
+{"text": "camp update: 230 people, 14 with diarrhea, food for one day left, no clean water, no ors", "needs": ["Water", "Food", "Medicine"], "ill": true, "model": "claude", "people_text": "230", "people": 230}
+{"text": "union clinic theke bolchi, rogi 38 jon, saline ar antibiotic shesh kabirhat", "needs": ["Medicine"], "ill": true, "model": "claude", "place": "kabirhat", "people_text": "38", "people": 38}
+{"text": "vai dosh ta poribar er jonno khabar lagbe", "needs": ["Food"], "model": "claude", "households_text": "dosh", "households": 10}
+{"text": "পাঁচ জন মানুষ আটকা, একটা নৌকা দেন", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "people_text": "পাঁচ", "people": 5}
+{"text": "ponchash poribar pani pacche na khawar", "needs": ["Water"], "model": "claude", "households_text": "ponchash", "households": 50}
+{"text": "একশ মানুষের রান্না করা খাবার লাগবে আজ রাতে", "needs": ["Food"], "model": "claude", "people_text": "একশ", "people": 100}
+{"text": "bish ghor manush khola akasher niche", "needs": ["Shelter"], "model": "claude", "households_text": "bish", "households": 20}
+{"text": "ten families trapped, water everywhere", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "households_text": "ten", "households": 10}
+{"text": "৪ পরিবার", "needs": [], "model": "claude", "households_text": "৪", "households": 4}
+{"text": "25 jon fulgazi", "needs": [], "model": "claude", "place": "fulgazi", "people_text": "25", "people": 25}
+{"text": "parshuram", "needs": [], "model": "claude", "place": "parshuram"}
+{"text": "khabar senbagh 12", "needs": ["Food"], "model": "claude", "place": "senbagh", "households_text": "12", "households": 12}
+{"text": "pani 20 poribar sonagazi", "needs": ["Water"], "model": "claude", "place": "sonagazi", "households_text": "20", "households": 20}
+{"text": "osudh lagbe 5", "needs": ["Medicine"], "model": "claude", "people_text": "5", "people": 5}
+{"text": "20 poribar panibondi sonagazi", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "place": "sonagazi", "households_text": "20", "households": 20}
+{"text": "ghor er vitor gola pani, ma re niye table er upor, amar boyos 14, abbu bideshe, plz ashen", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude"}
+{"text": "dada 85 bochor, hatte pare na, pani uthtese, ami eka partesi na ber korte", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude"}
+{"text": "3 din holo pani ase, dokan pat bondho, ghore ja chilo shesh", "needs": ["Food"], "flood": true, "model": "claude"}
+{"text": "৫ দিন যাবত পানি, আম্মার প্রেশারের ওষুধ শেষ, চাউলও শেষ দাগনভূঞা", "needs": ["Food", "Medicine"], "flood": true, "model": "claude", "place": "দাগনভূঞা"}
+{"text": "boat lagbe na vai, pani nai ekhane", "needs": [], "model": "claude"}
+{"text": "pani ase kintu besi na, khabar o ase, tension nai", "needs": [], "flood": true, "model": "claude"}
+{"text": "amra nirapod jaygay asi kintu khawar pani shesh hoye jacche", "needs": ["Water"], "model": "claude"}
+{"text": "keu atka nai ar, kintu khabar kom, 33 poribar companiganj", "needs": ["Food"], "model": "claude", "place": "companiganj", "households_text": "33", "households": 33}
+{"text": "khabar lagbe na vai, nouka lagbe, shobai chole jaite chai", "needs": ["Boat Rescue"], "model": "claude"}
+{"text": "khabar pani shob ase, sudhu dadar oshudh ta lagbe", "needs": ["Medicine"], "model": "claude"}
+{"text": "খাবার আছে, শুধু থাকার জায়গাটা দরকার", "needs": ["Shelter"], "model": "claude"}
+{"text": "আশ্রয়কেন্দ্রে যাইতে চাই কিন্তু যাওয়ার উপায় নাই, আটকায় আছি বাড়িতে", "needs": ["Boat Rescue"], "trapped": true, "model": "claude"}
+{"text": "আটকা ছিলাম, এখন বের হইছি, সবাই সুস্থ", "needs": [], "model": "claude"}
+{"text": "amar vai osustho chilo, ekhon valo ase", "needs": [], "model": "claude"}
+{"text": "khabar paisi, pani paisi, allah apnader valo koruk", "needs": [], "model": "claude"}
+{"text": "bonna to hoise, kintu amader kisu lagbe na, jader lagbe tader den", "needs": [], "flood": true, "model": "claude"}
+{"text": "gotobochor er bonna te khub kosto paisilam", "needs": [], "model": "claude"}
+{"text": "২০২২ সালের বন্যায় আমরা ত্রাণ দিছিলাম সুনামগঞ্জে", "needs": [], "model": "claude"}
+{"text": "bonna hoile ki korbo, kothay jabo age theke jante chai", "needs": [], "model": "claude"}
+{"text": "flood warning ki dise kurigram er jonno?", "needs": [], "model": "claude", "place": "kurigram"}
+{"text": "boat vara koto sunamganj ghurte jabo", "needs": [], "model": "claude", "place": "sunamganj"}
+{"text": "dorkar: chal 50 kg, pani 100 bottle, moment bati. musapur", "needs": ["Water", "Food"], "model": "claude", "place": "musapur"}
+{"text": "100 bottle pani pathaile 60 joner hobe", "needs": ["Water"], "model": "claude", "people_text": "60", "people": 60}
+{"text": "80 packet khabar lagbe 80 poribar er jonno", "needs": ["Food"], "model": "claude", "households_text": "80", "households": 80}
+{"text": "ORS 500 packets needed at jaintapur camp", "needs": ["Medicine"], "model": "claude", "place": "jaintapur"}
+{"text": "2 ta boat lagbe 35 jon ke nite, akta te hobe na", "needs": ["Boat Rescue"], "model": "claude", "people_text": "35", "people": 35}
+{"text": "gram er nam uttor para, nijpat union, 19 ghor er manush ber hoite parteche na pani te", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "nijpat", "households_text": "19", "households": 19}
+{"text": "আমার স্ত্রী ও ২ সন্তান বাড়িতে আটকা, আমি ঢাকায়, কেউ তাদের আনেন পরশুরাম", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "place": "পরশুরাম"}
+{"text": "amar ma phone e bollo pani nak porjonto, phone kete gese, please fulgazi te jan", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "model": "claude", "place": "fulgazi"}
+{"text": "amar ma er phone off 2 din dhore, khub tension e asi", "needs": [], "model": "claude"}
+{"text": "cut off for four days, food gone, 28 families sunamganj", "needs": ["Food", "Boat Rescue"], "trapped": true, "model": "claude", "place": "sunamganj", "households_text": "28", "households": 28}
+{"text": "road washed away, no vehicle can reach us", "needs": ["Boat Rescue"], "trapped": true, "model": "claude"}
+{"text": "road washed away near kurigram, use the other route", "needs": [], "flood": true, "model": "claude", "place": "kurigram"}
+{"text": "সেতু ভাঙ্গা, গাড়ি আসবে না, ঘুরে আসেন ফুলগাজী", "needs": [], "flood": true, "model": "claude", "place": "ফুলগাজী"}
+{"text": "হাওরের পানি ঘরে, খাওয়ার পানি নাই সুনামগঞ্জ", "needs": ["Water"], "flood": true, "model": "claude", "place": "সুনামগঞ্জ"}
+{"text": "jhor e chal ure gese, baccha niye vijtesi", "needs": ["Shelter"], "model": "claude"}
+{"text": "বাড়ি নদীতে চলে গেছে কাল রাতে, এখন অন্যের বারান্দায় আছি", "needs": ["Shelter"], "flood": true, "model": "claude"}
+{"text": "baby food lagbe 1 bochorer baccar jonno, r kisu na", "needs": ["Food"], "model": "claude"}
+{"text": "vat khawar moto kisu nai re vai", "needs": ["Food"], "model": "claude"}
+{"text": "muri den vai muri", "needs": ["Food"], "model": "claude"}
+{"text": "khana pina kicchu nai", "needs": ["Water", "Food"], "model": "claude"}
+{"text": "dana pani kisu nai ghore", "needs": ["Water", "Food"], "model": "claude"}
+{"text": "কিছু খাইতে পারি নাই দুই দিন", "needs": ["Food"], "model": "claude"}
+{"text": "পানি পানি করে বাচ্চাগুলো কাঁদে, খাওয়ার মতো পানি নাই", "needs": ["Water"], "model": "claude"}
+{"text": "pani ar pani, jedike takai", "needs": [], "flood": true, "model": "claude"}
+{"text": "pani komtese na", "needs": [], "flood": true, "model": "claude"}
+{"text": "পানি নামে নাই এখনো", "needs": [], "flood": true, "model": "claude"}
+{"text": "ajke pani aro 1 foot barse gowainghat", "needs": [], "flood": true, "model": "claude", "place": "gowainghat"}
+{"text": "pani komtese alhamdulillah", "needs": [], "model": "claude"}
+{"text": "পানি নাই এখন, রাস্তা শুকনা", "needs": [], "model": "claude"}
+{"text": "ekhane kono pani uthe nai", "needs": [], "model": "claude"}
+{"text": "pani nai feni , 9 jon tesna te mortesi", "needs": ["Water"], "model": "claude", "place": "feni", "people_text": "9", "people": 9}
+{"text": "3 din pani khai nai, mara jacchi, bachan", "needs": ["Water"], "danger": true, "model": "claude"}
+{"text": "amar chele nishshash nite partese na, mara jabe, doctor pathan", "needs": ["Medicine"], "danger": true, "ill": true, "model": "claude"}
+{"text": "onek rokto porteche, bachan", "needs": [], "danger": true, "ill": true, "model": "claude"}
+{"text": "গর্ভবতী বোনের ব্যথা শুরু হইছে, নার্স বা ডাক্তার দরকার চর জব্বার", "needs": ["Medicine"], "ill": true, "model": "claude", "place": "চর জব্বার"}
+{"text": "sanitary pad ar oshudh lagbe meyeder jonno 40 jon", "needs": ["Medicine"], "model": "claude", "people_text": "40", "people": 40}
+{"text": "baccar gaye gota uthse, oshudh den", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "dudin dhore bomi ar patla paykhana, uthe darate pari na", "needs": [], "ill": true, "model": "claude"}
+{"text": "vai amra ramgati theke bolchi, pani onek but thakar jayga pore gesi ekta school e, khali khabar er problem, chal dal kichu ekta hoile hoto", "needs": ["Food"], "flood": true, "model": "claude", "place": "ramgati"}
+{"text": "amader tin sheet er ghor ta kal rat er jhore ure gese, ekhon pasher barir uthane asi, tarpaulin ba kono shelter er bebostha kora jay?", "needs": ["Shelter"], "flood": true, "model": "claude"}
+{"text": "sunamganj er haor elaka, 45 family, dry food nai, clean water nai, medicine o nai, kew akhono ashe nai ekhane", "needs": ["Water", "Food", "Medicine"], "model": "claude", "place": "sunamganj", "households_text": "45", "households": 45}
+{"text": "sob thik ase vai khali ammur thyroid er tablet ta pacchi na kothao, 2 din dhore bondho", "needs": ["Medicine"], "model": "claude"}
+{"text": "relief er khichuri paisi kalke, but pani er bottle deya hoy nai karo ke, 75 jon manush ei school e", "needs": ["Water"], "model": "claude", "people_text": "75", "people": 75}
+{"text": "tube well pani r niche, nodir pani fitkiri diye khacchi, purification tablet thakle den ulipur", "needs": ["Water"], "flood": true, "model": "claude", "place": "ulipur"}
+{"text": "vaiya amar meyer boyos 3, raat theke bomi ar patla paykhana, saline khawaisi but komtese na, doctor lagbe", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "ami ar amar husband 2 jon ei building e atka, nicher tala full pani, stairs o dube gese, please rescue", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "people_text": "2", "people": 2}
+{"text": "pani ghorer chal chuye felse, amra 7 jon chal er upor, jekono somoy vese jabo, allahr waste kew ashen chhagalnaiya", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "flood": true, "model": "claude", "place": "chhagalnaiya", "people_text": "7", "people": 7}
+{"text": "nouka charbar moto obostha nai srot onek, amra atke asi 13 jon, sathe ja chilo khabar shesh", "needs": ["Food", "Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "people_text": "13", "people": 13}
+{"text": "vai apnader oikhane pani koto dur? amader parshuram e to bazar porjonto dube gese already", "needs": [], "flood": true, "model": "claude", "place": "parshuram"}
+{"text": "bari te pani dhukse kintu amra shobai boro apu r basay chole asi, valo asi", "needs": [], "flood": true, "model": "claude"}
+{"text": "amra evacuate kore chole asi feni theke dhaka te, ekhon ar kono shomossa nai", "needs": [], "model": "claude", "place": "feni"}
+{"text": "nouka diye amader niye gese kalke bikale, apnader team ke onek dhonnobad", "needs": [], "model": "claude"}
+{"text": "ajke companiganj e 3 truck tran dise army, sobai paise", "needs": [], "model": "claude", "place": "companiganj"}
+{"text": "amar kache 200 kg chal ase dite chai, kothay pathate hobe address ta den", "needs": [], "model": "claude"}
+{"text": "orsaline 1000 packet collect korsi amra university r student ra, kon area te beshi lagbe", "needs": [], "model": "claude"}
+{"text": "medical camp boshbe kal shokal 10 tay sonagazi govt college e, free chikitsa", "needs": [], "model": "claude", "place": "sonagazi"}
+{"text": "water purification tablet distribution cholche union parishad e, jar lagbe niye jan", "needs": [], "model": "claude"}
+{"text": "pani er line e kaj cholche, aj bikal porjonto supply bondho thakbe", "needs": [], "model": "claude"}
+{"text": "ei shelter e aro 20 poribar thakte parbe, jayga ase", "needs": [], "model": "claude", "households_text": "20", "households": 20}
+{"text": "apnader boat koyta ase? amra rent nite chai", "needs": [], "model": "claude"}
+{"text": "vai list e amar abbur nam thik kore den, Abdul Karim, voter id dibo", "needs": [], "model": "claude"}
+{"text": "kal ki school khola? pani to namse mone hoy", "needs": [], "model": "claude"}
+{"text": "bristi thamse, rod uthse, alhamdulillah", "needs": [], "model": "claude"}
+{"text": "tran er chal er quality khub kharap chilo last time", "needs": [], "model": "claude"}
+{"text": "taka lagbe vai kichu dhar den", "needs": [], "model": "claude"}
+{"text": "kaj nai, taka nai, khub koshto", "needs": [], "model": "claude"}
+{"text": "kaj nai taka nai, chal kinte pari na, 5 jon er songshar", "needs": ["Food"], "model": "claude", "people_text": "5", "people": 5}
+{"text": "রোজা রাখছি সেহরি ইফতারের কিছু নাই, একটু খাবার দিলে দোয়া করবো", "needs": ["Food"], "model": "claude"}
+{"text": "dudh shesh vai, choto baccha 9 mash, kanna korteche khali", "needs": ["Food"], "model": "claude"}
+{"text": "hospital er rogider jonno khabar lagbe 32 jon begumganj", "needs": ["Food"], "model": "claude", "place": "begumganj", "people_text": "32", "people": 32}
+{"text": "এতিমখানায় ৬৫ জন ছাত্র, চাল শেষ আজকে চাটখিল", "needs": ["Food"], "model": "claude", "place": "চাটখিল", "people_text": "৬৫", "people": 65}
+{"text": "মসজিদে আশ্রয় নিছি ৫৫ জন, খিচুড়ি আর পানির ব্যবস্থা করলে ভালো হইত", "needs": ["Water", "Food"], "model": "claude", "people_text": "৫৫", "people": 55}
+{"text": "পানি তো চারদিকে, কিন্তু এক গ্লাস খাওয়ার পানি নাই", "needs": ["Water"], "model": "claude"}
+{"text": "pani charpashe kintu khawar pani nai, ki ajob obostha khulna", "needs": ["Water"], "flood": true, "model": "claude", "place": "khulna"}
+{"text": "salt water dhuke pukur nosto, mishti pani lagbe assasuni", "needs": ["Water"], "model": "claude", "place": "assasuni"}
+{"text": "jerrycan ar pani dorkar, motor bondho current nai tai pani uthe na", "needs": ["Water"], "model": "claude"}
+{"text": "current na thakay motor chole na, khawar pani shesh, 18 jon ei building e", "needs": ["Water"], "model": "claude", "people_text": "18", "people": 18}
+{"text": "amar dialysis er date chilo ajke, ki korbo ekhon, medicine o nai", "needs": ["Medicine"], "model": "claude"}
+{"text": "agun e pure gese amar bacchar hat, burn cream lagbe, kabirhat", "needs": ["Medicine"], "ill": true, "model": "claude", "place": "kabirhat"}
+{"text": "মাথায় টিন পড়ে কেটে গেছে, সেলাই লাগবে, কাছে কোনো হাসপাতাল খোলা আছে?", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "6 jon rogi, jor ar kashi, char chandia te ekta medical team pathaile valo hoy", "needs": ["Medicine"], "ill": true, "model": "claude", "place": "char chandia", "people_text": "6", "people": 6}
+{"text": "chokh utha rog sobar, r pa e gha", "needs": [], "ill": true, "model": "claude"}
+{"text": "mental patient ekjon ase amader shathe, khub kanna kati kore, ar jor o ase", "needs": [], "ill": true, "model": "claude"}
+{"text": "দুইজন রোগী আটকা আছে, একজনের ডায়রিয়া, নৌকা ছাড়া নেয়া যাবে না জৈন্তাপুর", "needs": ["Boat Rescue"], "trapped": true, "ill": true, "model": "claude", "place": "জৈন্তাপুর"}
+{"text": "pregnant woman stuck in fulgazi, she is bleeding, need a boat to hospital right now", "needs": ["Boat Rescue"], "trapped": true, "ill": true, "model": "claude", "place": "fulgazi"}
+{"text": "injured man trapped under the fallen wall, he is losing blood, send rescue", "needs": ["Boat Rescue"], "trapped": true, "danger": true, "ill": true, "model": "claude"}
+{"text": "nouka dube gese majh nodite, 9 jon chilo, 3 jon ke pai nai, duburi pathan chandpur", "needs": ["Boat Rescue"], "danger": true, "flood": true, "model": "claude", "place": "chandpur", "people_text": "9", "people": 9}
+{"text": "ammu re bachan plz, ammu re bachan", "needs": [], "danger": true, "model": "claude"}
+{"text": "bidyut er tar pore ase panite, ekjon shock kheye mara gese, line off korte bolen", "needs": [], "danger": true, "flood": true, "model": "claude"}
+{"text": "bandh vangtese, ekkhuni shobaike na shoraile manush morbe parshuram", "needs": [], "danger": true, "flood": true, "model": "claude", "place": "parshuram"}
+{"text": "amar bon ke shape katse, nil hoye jacche, bachan", "needs": [], "danger": true, "ill": true, "model": "claude"}
+{"text": "ashroy kendrer thikana ta den, choto baccha niye raat e kothay jabo", "needs": ["Shelter"], "model": "claude"}
+{"text": "14 ghor bostir manush, sob ghor pore gese, thakar kono jayga nai", "needs": ["Shelter"], "model": "claude", "households_text": "14", "households": 14}
+{"text": "mosque er baranday ghumai, ektu polythene pele ghera ditam", "needs": ["Shelter"], "model": "claude"}
+{"text": "ঘরের চাল উড়ায় নিছে, ত্রিপল হইলে আপাতত থাকতে পারতাম", "needs": ["Shelter"], "model": "claude"}
+{"text": "need blankets and a tent, 8 people sleeping outside in the rain teknaf", "needs": ["Shelter"], "model": "claude", "place": "teknaf", "people_text": "8", "people": 8}
+{"text": "দুই পরিবার এক রুমে, ঘর নাই, শিশুদের ওষুধও লাগবে", "needs": ["Medicine", "Shelter"], "model": "claude"}
+{"text": "নদীভাঙনে ভিটা গেছে, রাস্তায় থাকি, খাওয়া দাওয়ার ঠিক নাই চিলমারী", "needs": ["Food", "Shelter"], "flood": true, "model": "claude", "place": "চিলমারী"}
+{"text": "pani ar tripol pathaiyen 36 ta family er jonno, khabar ase", "needs": ["Water", "Shelter"], "model": "claude", "households_text": "36", "households": 36}
+{"text": "tripol paisi pani paisi, ekhon chal lagbe", "needs": ["Food"], "model": "claude"}
+{"text": "khabar pani ase amader kase, kintu beshi din thakte parbo na, niye jan, char pasher rasta dube gese", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude"}
+{"text": "amra ready hoye asi, boat kokhon ashbe? 3 family jabo", "needs": ["Boat Rescue"], "model": "claude", "households_text": "3", "households": 3}
+{"text": "amader boat lagbe na ar, onno jaygay pathan", "needs": [], "model": "claude"}
+{"text": "boat dorkar chilo, ekhon pani kome gese, lagbe na", "needs": [], "model": "claude"}
+{"text": "khabar dorkar chilo, pasher bari theke dise, thanks", "needs": [], "model": "claude"}
+{"text": "sobai valo, khali choto bachchar ektu jor", "needs": [], "ill": true, "model": "claude"}
+{"text": "sobai valo, kono rog balai nai", "needs": [], "model": "claude"}
+{"text": "karo diarrhea hoile ki korte hobe, poramorsho den", "needs": [], "model": "claude"}
+{"text": "নৌকাডুবির খবরটা কি সত্যি?", "needs": [], "model": "claude"}
+{"text": "বাঁধ কি ভাঙছে? গুজব শুনতেছি", "needs": [], "model": "claude"}
+{"text": "vai sunlam sylhet e bonna hoise, tomra thik aso?", "needs": [], "model": "claude", "place": "sylhet"}
+{"text": "আমরা কালকে নৌকা নিয়ে সুনামগঞ্জ যাব ত্রাণ দিতে, কেউ যেতে চাইলে বলেন", "needs": [], "model": "claude", "place": "সুনামগঞ্জ"}
+{"text": "rescue team er number ta keu janen", "needs": [], "model": "claude"}
+{"text": "4 jon rescue worker missing na, sobai fire asche", "needs": [], "model": "claude", "people_text": "4", "people": 4}
+{"text": "mosque er math e pani, namaz hobe na", "needs": [], "flood": true, "model": "claude"}
+{"text": "house is flooded but we moved upstairs and we have everything we need", "needs": [], "flood": true, "model": "claude"}
+{"text": "dhan khet 50 poribar er shob shesh, sorkari khotipuron ki pabo", "needs": [], "flood": true, "model": "claude", "households_text": "50", "households": 50}
+{"text": "murgir farm e 500 murgi mara gese panite, amar shob shesh vai", "needs": [], "flood": true, "model": "claude"}
+{"text": "flood er pani hatu porjonto, baccha ra khelteche panite, kono bipod nai", "needs": [], "flood": true, "model": "claude"}
+{"text": "সড়কে পানি, ট্রাক আটকা পড়ছে ৫টা, মালামাল নষ্ট হচ্ছে", "needs": [], "flood": true, "model": "claude"}
+{"text": "ferry bondho, srot beshi", "needs": [], "flood": true, "model": "claude"}
+{"text": "truck e tran asar kotha chilo, truck ashe nai, manush na kheye ase gowainghat", "needs": ["Food"], "model": "claude", "place": "gowainghat"}
+{"text": "amra ekta truck er upor daraye asi 6 jon, highway te srot", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "people_text": "6", "people": 6}
+{"text": "kabirhat e obostha ekhon onek valo, pani nai bollei chole", "needs": [], "model": "claude", "place": "kabirhat"}
+{"text": "parshuram er pani neme jacche ajke theke, manush bari ferot jacche", "needs": [], "model": "claude", "place": "parshuram"}
+{"text": "the flood in companiganj is over, shops have opened again", "needs": [], "model": "claude", "place": "companiganj"}
+{"text": "flood water has almost dried up here in senbagh, thank god", "needs": [], "model": "claude", "place": "senbagh"}
+{"text": "river level is normal today at gowainghat", "needs": [], "model": "claude", "place": "gowainghat"}
+{"text": "nodir pani bipodshimar niche ekhon, voy nai", "needs": [], "model": "claude"}
+{"text": "chhagalnaiya er rasta ekhon shukna, gari choltese", "needs": [], "model": "claude", "place": "chhagalnaiya"}
+{"text": "নদীর পানি কমতে শুরু করছে, আর ভয় নাই ফুলগাজী", "needs": [], "model": "claude", "place": "ফুলগাজী"}
+{"text": "বন্যা শেষ, সবাই বাড়ি ফিরে গেছে দাগনভূঞা", "needs": [], "model": "claude", "place": "দাগনভূঞা"}
+{"text": "আমাদের এলাকা থেকে পানি সরে গেছে, এখন শুধু কাদা", "needs": [], "model": "claude"}
+{"text": "সেনবাগ এর পরিস্থিতি স্বাভাবিক, চিন্তার কিছু নাই", "needs": [], "model": "claude", "place": "সেনবাগ"}
+{"text": "situation normal in subarnachar, no help needed", "needs": [], "model": "claude", "place": "subarnachar"}
+{"text": "amader ekhane pani uthe nai, sob shukna ase", "needs": [], "model": "claude"}
+{"text": "pani ki ekhono ase feni te naki kome gese?", "needs": [], "model": "claude", "place": "feni"}
+{"text": "sonagazi te ki bonna hobe? nana barite jaite chaisilam", "needs": [], "model": "claude", "place": "sonagazi"}
+{"text": "noakhali te pani koto tuku uthse keu janaiben, amar ma okhane thake", "needs": [], "model": "claude", "place": "noakhali"}
+{"text": "rasta ki clear begumganj jaoar? kal jabo", "needs": [], "model": "claude", "place": "begumganj"}
+{"text": "we have 300 blankets to give, tell us which shelter needs them", "needs": [], "model": "claude"}
+{"text": "our team has 2 boats and life jackets ready for anyone who needs rescue", "needs": [], "model": "claude"}
+{"text": "extra medicine ase amader kache, lagle niye jaben", "needs": [], "model": "claude"}
+{"text": "amra 80 bottle pani ar 40 packet biscuit niye rowna disi musapur er dike", "needs": [], "model": "claude", "place": "musapur"}
+{"text": "free medical camp chilo kalke, onek rogi dekhano hoise", "needs": [], "model": "claude"}
+{"text": "doctor team jaintapur theke chole gese, kaj shesh", "needs": [], "model": "claude", "place": "jaintapur"}
+{"text": "মেডিকেল টিম আজকে ১২০ জনকে দেখছে, সবাই ভালো আছে এখন", "needs": [], "model": "claude", "people_text": "১২০", "people": 120}
+{"text": "60 ta paribar ke aj khabar deya hoise char chandia te", "needs": [], "model": "claude", "place": "char chandia", "households_text": "60", "households": 60}
+{"text": "25 pariwar er moddhe chal dal bitoron shesh, chobi pathacchi", "needs": [], "model": "claude", "households_text": "25", "households": 25}
+{"text": "আজ ৪০ পরিবারকে ত্রিপল দেয়া হইছে, আলহামদুলিল্লাহ", "needs": [], "model": "claude", "households_text": "৪০", "households": 40}
+{"text": "12 jan volunteer lagbe kalke packet korar jonno", "needs": [], "model": "claude", "people_text": "12", "people": 12}
+{"text": "৮ জন ভলান্টিয়ার আছি আমরা, যেখানে পাঠাবেন যাব", "needs": [], "model": "claude", "people_text": "৮", "people": 8}
+{"text": "15 jan er team niye fulgazi jacchi sokale", "needs": [], "model": "claude", "place": "fulgazi", "people_text": "15", "people": 15}
+{"text": "ashroy kendro theke amra bari fire aschi, shukria shobai ke", "needs": [], "model": "claude"}
+{"text": "shelter theke bari jacchi amra, ghor porishkar korte hobe", "needs": [], "model": "claude"}
+{"text": "cleaning cholche barite, pani nai ekhon", "needs": [], "model": "claude"}
+{"text": "notun nolkup boshaise amader school e, valo pani pacchi", "needs": [], "model": "claude"}
+{"text": "pani purification machine boshano hoise, shobai valo pani khacche", "needs": [], "model": "claude"}
+{"text": "বিশুদ্ধ পানির গাড়ি আসছে আজকে, সবাই নিছে", "needs": [], "model": "claude"}
+{"text": "chal er bosta gula peye gesi vai, onek shukria", "needs": [], "model": "claude"}
+{"text": "oshudh peye gesi, baccha ekhon valo", "needs": [], "model": "claude"}
+{"text": "gotokal parshuram theke 18 jon ke uddhar kora hoise, sobai nirapod", "needs": [], "model": "claude", "place": "parshuram", "people_text": "18", "people": 18}
+{"text": "rescue complete, everyone from the village is safe now", "needs": [], "model": "claude"}
+{"text": "rescue boat gula ekhon free, karo lagle janaben", "needs": [], "model": "claude"}
+{"text": "no deaths reported, all families are safe", "needs": [], "model": "claude"}
+{"text": "নৌকা চলাচল শুরু হইছে আবার, ভাড়া ৫০ টাকা", "needs": [], "model": "claude"}
+{"text": "বাঁধ মেরামত হইছে, আর পানি আসবে না", "needs": [], "model": "claude"}
+{"text": "bed ache amader hospital e, rogi pathate paren", "needs": [], "model": "claude"}
+{"text": "relief office ta koytay khule? form ta joma dibo", "needs": [], "model": "claude"}
+{"text": "apnader kaj dekhe valo laglo, chaliye jan", "needs": [], "model": "claude"}
+{"text": "khabar er quality niye kotha bolte chai, call diyen", "needs": [], "model": "claude"}
+{"text": "amar baba uddhar team er sathe kaj kore, onar number dorkar", "needs": [], "model": "claude"}
+{"text": "is it safe to travel to sylhet tomorrow?", "needs": [], "model": "claude", "place": "sylhet"}
+{"text": "আগামী সপ্তাহে কি আবার বৃষ্টি হবে?", "needs": [], "model": "claude"}
+{"text": "biscuit chira shob paisi, khali khawar panita nai kabirhat", "needs": ["Water"], "model": "claude", "place": "kabirhat"}
+{"text": "dry food delivered yesterday but no clean water at all for 33 people", "needs": ["Water"], "model": "claude", "people_text": "33", "people": 33}
+{"text": "chal ase, chula ase, but jei pani ase oita khaile pet kharap hoy", "needs": ["Water"], "model": "claude"}
+{"text": "tran er khabar ashse kintu tube well gula ekhono pani r niche", "needs": ["Water"], "flood": true, "model": "claude"}
+{"text": "army khabar diye gese, pani dey nai, 17 ta paribar companiganj", "needs": ["Water"], "model": "claude", "place": "companiganj", "households_text": "17", "households": 17}
+{"text": "food is fine here, just drinking water please chauddagram", "needs": ["Water"], "model": "claude", "place": "chauddagram"}
+{"text": "bathroom ar khawar pani dui tar e somossa ei shelter e", "needs": ["Water"], "model": "claude"}
+{"text": "খাবার পেয়েছি, ওষুধও পেয়েছি, শুধু খাওয়ার পানি বাকি", "needs": ["Water"], "model": "claude"}
+{"text": "pani ase, light ase, but khabar er kono bebostha hoy nai ajke", "needs": ["Food"], "model": "claude"}
+{"text": "mineral water paisi 2 case, kintu khabar kisu dey nai, 28 jan", "needs": ["Food"], "model": "claude", "people_text": "28", "people": 28}
+{"text": "rescue team ashsilo but khabar dey nai kisu", "needs": ["Food"], "model": "claude"}
+{"text": "boat e kore school e asi, thik asi, tobe khabar shesh", "needs": ["Food"], "model": "claude"}
+{"text": "pani namtese kintu bazar bondho, ghore khawar kisu nai daganbhuiyan", "needs": ["Food"], "flood": true, "model": "claude", "place": "daganbhuiyan"}
+{"text": "we got rescued and are safe but nothing to eat here", "needs": ["Food"], "model": "claude"}
+{"text": "ওষুধ আছে, পানি আছে, শুধু ভাতের ব্যবস্থা নাই", "needs": ["Food"], "model": "claude"}
+{"text": "khabar pani niye chinta nai, abbur heart er oshudh lagbe khali", "needs": ["Medicine"], "model": "claude"}
+{"text": "relief paisi but oshudh chilo na oitay, gas er ar pressure er tablet lagbe", "needs": ["Medicine"], "model": "claude"}
+{"text": "we have food and water but two kids have fever and there is no medicine", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "bari te pani uthse, dada r shash koshto, inhaler nai", "needs": ["Medicine"], "ill": true, "flood": true, "model": "claude"}
+{"text": "biscuit pani shob paisi, kintu ammur jor kome na, doctor dorkar", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "khabar paisi, pani paisi, ekhon matha gojar ekta jayga lagbe mangalkandi", "needs": ["Shelter"], "model": "claude", "place": "mangalkandi"}
+{"text": "nouka diye pare namaise, ekhon thakbo kothay? 5 ta paribar", "needs": ["Shelter"], "model": "claude", "households_text": "5", "households": 5}
+{"text": "amader rescue korse thik e, kintu bari to nai, tabu lagbe", "needs": ["Shelter"], "model": "claude"}
+{"text": "jol kome nai, ghor o vanga, chala nai, ekta tripol diyen", "needs": ["Shelter"], "flood": true, "model": "claude"}
+{"text": "everything is ok except we have no roof, need tarp", "needs": ["Shelter"], "model": "claude"}
+{"text": "rescue hoisi kal, ekhon thakar jayga nai khabar o nai", "needs": ["Food", "Shelter"], "model": "claude"}
+{"text": "nouka lagbe na, amra safe jaygay, tobe khabar ar pani pathan", "needs": ["Water", "Food"], "model": "claude"}
+{"text": "chade safely achi, boat na, chira ar pani hole cholbe 9 jan", "needs": ["Water", "Food"], "model": "claude", "people_text": "9", "people": 9}
+{"text": "pani uthse ghore kintu dotolay valo asi, bajar korte parchi na, khabar ar khawar pani shesh", "needs": ["Water", "Food"], "flood": true, "model": "claude"}
+{"text": "no boat needed, just insulin please feni sadar", "needs": ["Medicine"], "model": "claude", "place": "feni sadar"}
+{"text": "khabar pani shob ase, nouka ta khali dorkar char dorbesh", "needs": ["Boat Rescue"], "model": "claude", "place": "char dorbesh"}
+{"text": "khabar ase koyek diner, kintu ber howar upay nai, atke asi 6 jan", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "people_text": "6", "people": 6}
+{"text": "boat ashar kotha chilo ashe nai, upor tolay atka, pani komar nam nai", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude"}
+{"text": "22 jan ke ekhono ber kora jay nai, speed boat lagbe", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "people_text": "22", "people": 22}
+{"text": "rescue team fire gese, amra ekhono atka, 4 ta paribar", "needs": ["Boat Rescue"], "trapped": true, "model": "claude", "households_text": "4", "households": 4}
+{"text": "srote choto nouka jay na, boro trolar lagbe, 16 jan atka bholaganj", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "place": "bholaganj", "people_text": "16", "people": 16}
+{"text": "ghor nodir dike hele porse, ekhoni niye jan noile morbo sobai", "needs": ["Boat Rescue"], "danger": true, "model": "claude"}
+{"text": "baccha pani te porse, bachan keu", "needs": [], "danger": true, "model": "claude"}
+{"text": "chal porjonto pani, duibe jacchi, bachan ramgati", "needs": [], "danger": true, "flood": true, "model": "claude", "place": "ramgati"}
+{"text": "embankment is breaking right next to us, we will all die, save us", "needs": [], "danger": true, "flood": true, "model": "claude"}
+{"text": "shelter er chhad vengge porar moto, vitore 200 jan, bipod hobe", "needs": [], "danger": true, "model": "claude", "people_text": "200", "people": 200}
+{"text": "7 ta paribar, khabar ar khawar pani lagbe ishwardi", "needs": ["Water", "Food"], "model": "claude", "place": "ishwardi", "households_text": "7", "households": 7}
+{"text": "11 paribar er khabar lagbe", "needs": ["Food"], "model": "claude", "households_text": "11", "households": 11}
+{"text": "14 jan er oshudh lagbe, list disi", "needs": ["Medicine"], "model": "claude", "people_text": "14", "people": 14}
+{"text": "6ta pariwar er ghor nai, tabu den", "needs": ["Shelter"], "model": "claude", "households_text": "6", "households": 6}
+{"text": "5 jan manush, boat pathan", "needs": ["Boat Rescue"], "model": "claude", "people_text": "5", "people": 5}
+{"text": "90 gharer uthane pani ulipur", "needs": [], "flood": true, "model": "claude", "place": "ulipur", "households_text": "90", "households": 90}
+{"text": "3 ta gharer lok jon na kheye ase", "needs": ["Food"], "model": "claude", "households_text": "3", "households": 3}
+{"text": "৯টা ঘরের মানুষের খাওয়ার পানি নাই", "needs": ["Water"], "model": "claude", "households_text": "৯", "households": 9}
+{"text": "amar 2 ta meye, dudin khay nai", "needs": ["Food"], "model": "claude"}
+{"text": "30 jan students ar 3 jan teacher school er chade atka", "needs": ["Boat Rescue"], "trapped": true, "flood": true, "model": "claude", "people_text": "30", "people": 30}
+{"text": "begumganj shohor er kachei, begumganj sadar, pani r tanki kharap, khawar pani nai", "needs": ["Water"], "model": "claude", "place": "begumganj"}
+{"text": "chhagalnaiya sadar er kache asi khabar lagbe", "needs": ["Food"], "model": "claude", "place": "chhagalnaiya"}
+{"text": "sonagazi jaoar bus kokhon chare", "needs": [], "model": "claude", "place": "sonagazi"}
+{"text": "parshuram jaite koto khon lage", "needs": [], "model": "claude", "place": "parshuram"}
+{"text": "lalmohan te shishuder khabar ar oshudh er obhab", "needs": ["Food", "Medicine"], "model": "claude", "place": "lalmohan"}
+{"text": "sarail er dike ghor bari nosto, manush rastay thake", "needs": ["Shelter"], "model": "claude", "place": "sarail"}
+{"text": "ei camp e pani nongra, tai shobar pet kharap, 44 jan", "needs": ["Water"], "ill": true, "model": "claude", "people_text": "44", "people": 44}
+{"text": "panibahito rog chorateche amader ekhane", "needs": [], "ill": true, "model": "claude"}
+{"text": "flood er pani te hete pa e infection hoise amar", "needs": [], "ill": true, "flood": true, "model": "claude"}
+{"text": "babar pa e infection, antibiotic nai ghore", "needs": ["Medicine"], "ill": true, "model": "claude"}
+{"text": "osukh nai karo, alhamdulillah", "needs": [], "model": "claude"}
+{"text": "clinic ta khola ase 24 ghonta, jar dorkar jaiben", "needs": [], "model": "claude"}
+{"text": "dhan sob panir tole, krishok ra mathay hat diye boshe ase", "needs": [], "flood": true, "model": "claude"}
+{"text": "pani to dhuktese kintu amra ready chilam, sob upore tule rakhsi, lagbe na kisu", "needs": [], "flood": true, "model": "claude"}
+{"text": "rasta ghat dube gese kashiani te, tobe manush thik ase", "needs": [], "flood": true, "model": "claude", "place": "kashiani"}
+{"text": "bajar er dokan pat pani te, beshi khoti hoy nai", "needs": [], "flood": true, "model": "claude"}
+{"text": "water has entered the ground floor of our school in jaintapur", "needs": [], "flood": true, "model": "claude", "place": "jaintapur"}
+{"text": "বৃষ্টি থামার নাম নাই, উঠান ভরা পানি", "needs": [], "flood": true, "model": "claude"}
+{"text": "মুরাদনগর এ গোমতীর পানি ঢুকতেছে", "needs": [], "flood": true, "model": "claude", "place": "মুরাদনগর"}
