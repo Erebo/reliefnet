@@ -596,10 +596,14 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
  * the overview page uncrowded while the data stays one click away.
  */
 interface IntelligenceDrawerProps {
+  criticalGapsCount?: number;
   onSelectReport?: (reportId: number) => void;
 }
 
-export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({ onSelectReport }) => {
+export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
+  criticalGapsCount,
+  onSelectReport,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleOpenReport = (reportId: number) => {
@@ -612,14 +616,26 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({ onSelect
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="group inline-flex items-center gap-2 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold transition-colors shadow-sm"
+        className="group min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 rounded-lg text-xs font-semibold transition-colors"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <BrainCircuit className="w-3.5 h-3.5" />
-        Open Intelligence Dashboard
-        <ArrowRight className="w-3 h-3 opacity-60 group-hover:translate-x-0.5 group-hover:opacity-100 transition-all" />
+        <BrainCircuit className="w-4 h-4 text-slate-700" aria-hidden="true" />
+        <span>Intelligence Drawer</span>
+        {typeof criticalGapsCount === 'number' && (
+          <span
+            className={`px-1.5 py-0.5 rounded font-mono text-xs font-semibold ${
+              criticalGapsCount > 0
+                ? 'bg-red-50 text-red-800 border border-red-200'
+                : 'bg-slate-100 text-slate-700 border border-slate-200'
+            }`}
+          >
+            {criticalGapsCount} {criticalGapsCount === 1 ? 'Gap' : 'Gaps'}
+          </span>
+        )}
+        <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
       </button>
 
       <SideDrawer

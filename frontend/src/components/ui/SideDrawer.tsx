@@ -78,33 +78,34 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
         )}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 bg-white flex-shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200 bg-white flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             {Icon && (
-              <span className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center flex-shrink-0">
-                <Icon className="w-3.5 h-3.5" />
+              <span className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center flex-shrink-0">
+                <Icon className="w-4 h-4" />
               </span>
             )}
             <div className="min-w-0">
-              <h3 className="text-sm font-black text-slate-900 tracking-tight truncate">
+              <h3 className="text-sm font-semibold text-slate-900 tracking-tight truncate">
                 {title}
               </h3>
               {subtitle && (
-                <p className="text-[11px] text-slate-500 mt-0.5 truncate">{subtitle}</p>
+                <p className="text-xs text-slate-600 mt-0.5 truncate">{subtitle}</p>
               )}
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close panel"
-            className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors flex-shrink-0"
+            className="text-slate-500 hover:text-slate-900 p-2 rounded-lg hover:bg-slate-100 transition-colors flex-shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">{children}</div>
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">{children}</div>
       </aside>
     </div>,
     document.body,

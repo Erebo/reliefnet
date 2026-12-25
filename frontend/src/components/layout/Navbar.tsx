@@ -1,6 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Search, User, LogOut, ChevronRight, Map, LayoutDashboard, Truck, BookOpen } from 'lucide-react';
+import {
+  Search,
+  User,
+  LogOut,
+  ChevronRight,
+  Map,
+  LayoutDashboard,
+  Truck,
+  BookOpen,
+  Menu,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../api/client';
 import { SearchResult } from '../../types';
@@ -49,6 +60,13 @@ const SEARCHABLE_ENTITIES: SearchResult[] = [
   { id: 36, title: 'Feni Central High School Relief Camp', bangla_title: 'ফেনী সেন্ট্রাল হাই স্কুল', type: 'SCHOOL', lat: 22.9850, lon: 91.4250, subtitle: 'Feni Sadar • Town Camp (Capacity: 1,200)' },
 ];
 
+const NAV_ITEMS = [
+  { label: 'Overview', path: '/overview', icon: LayoutDashboard },
+  { label: 'Response Map', path: '/map', icon: Map },
+  { label: 'Relief Operations', path: '/operations', icon: Truck },
+  { label: 'About', path: '/about', icon: BookOpen },
+];
+
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -56,188 +74,353 @@ export const Navbar: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const searchDebounceRef = useRef<number | null>(null);
+
+  // Close mobile menu and search dropdown on route change or Escape
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setIsSearchOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const filterLocal = (q: string): SearchResult[] => {
     const term = q.trim().toLowerCase();
     if (!term) return [];
-    return SEARCHABLE_ENTITIES.filter(e =>
-      e.title.toLowerCase().includes(term) ||
-      (e.bangla_title && e.bangla_title.includes(term)) ||
-      (e.subtitle && e.subtitle.toLowerCase().includes(term)) ||
-      e.type.toLowerCase().includes(term)
+    return SEARCHABLE_ENTITIES.filter(
+      (e) =>
+        e.title.toLowerCase().includes(term) ||
+        (e.bangla_title && e.bangla_title.includes(term)) ||
+        (e.subtitle && e.subtitle.toLowerCase().includes(term)) ||
+        e.type.toLowerCase().includes(term)
     );
   };
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
+  const runSearch = async (searchText: string) => {
+    const trimmed = searchText.trim();
+    if (!trimmed) {
+      setResults([]);
+      setIsSearchOpen(false);
+      return;
+    }
 
-    const localMatches = filterLocal(query);
+    const localMatches = filterLocal(trimmed);
     setResults(localMatches);
-    setIsOpen(localMatches.length > 0);
+    setIsSearchOpen(localMatches.length > 0);
 
     try {
-      const res = await apiClient.get<SearchResult[]>(`/geo/search?q=${encodeURIComponent(query)}`);
+      const res = await apiClient.get<SearchResult[]>(`/geo/search?q=${encodeURIComponent(trimmed)}`);
       if (Array.isArray(res.data) && res.data.length > 0) {
         setResults(res.data);
-        setIsOpen(true);
+        setIsSearchOpen(true);
       }
-    } catch {}
+    } catch {
+      // Keep local fallback matches if API lookup fails
+    }
+  };
+
+  const handleQueryChange = (val: string) => {
+    setQuery(val);
+    if (searchDebounceRef.current) {
+      window.clearTimeout(searchDebounceRef.current);
+    }
+    if (!val.trim()) {
+      setResults([]);
+      setIsSearchOpen(false);
+      return;
+    }
+    const local = filterLocal(val);
+    setResults(local);
+    setIsSearchOpen(local.length > 0);
+
+    searchDebounceRef.current = window.setTimeout(() => {
+      void runSearch(val);
+    }, 200);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void runSearch(query);
   };
 
   const handleSelectResult = (result: SearchResult) => {
-    setIsOpen(false);
+    setIsSearchOpen(false);
+    setMobileMenuOpen(false);
     setQuery('');
-    navigate(`/map?lat=${result.lat}&lon=${result.lon}&zoom=14&title=${encodeURIComponent(result.title)}&type=${result.type}`);
+    navigate(
+      `/map?lat=${result.lat}&lon=${result.lon}&zoom=14&title=${encodeURIComponent(result.title)}&type=${result.type}`
+    );
   };
 
-  const navItems = [
-    { label: 'Overview', path: '/overview', icon: LayoutDashboard },
-    { label: 'Response Map', path: '/map', icon: Map },
-    { label: 'Relief Operations', path: '/operations', icon: Truck },
-    { label: 'About', path: '/about', icon: BookOpen },
-  ];
+  const isNavActive = (path: string) =>
+    location.pathname === path ||
+    (path === '/overview' && (location.pathname === '/' || location.pathname.startsWith('/reports/')));
 
   return (
-    <header className="h-14 bg-white border-b border-slate-200 px-4 md:px-6 flex items-center justify-between z-30 sticky top-0 shadow-sm">
-      {/* Brand & Subtitle */}
-      <div className="flex items-center gap-6">
-        <div 
-          onClick={() => navigate('/overview')}
-          className="cursor-pointer select-none"
-        >
-          <div className="text-base font-bold tracking-tight text-slate-900 leading-tight">
-            RELIEFNET
-          </div>
-          <div className="text-[11px] text-slate-500 font-medium leading-none">
-            Flood Relief Coordination Platform
-          </div>
+    <header className="bg-white border-b border-slate-200 z-40 sticky top-0">
+      <div className="h-16 max-w-7xl mx-auto px-4 md:px-6 flex items-center justify-between gap-3 lg:gap-6">
+        {/* Brand + Desktop Primary Navigation (never clipped on 1280px) */}
+        <div className="flex items-center gap-4 lg:gap-6 flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('/overview')}
+            className="flex items-center gap-2.5 text-left rounded-lg py-1 pr-1 hover:opacity-90 transition-opacity flex-shrink-0"
+          >
+            <span className="w-8 h-8 rounded-lg bg-slate-900 text-white font-semibold text-xs flex items-center justify-center flex-shrink-0 font-mono">
+              RN
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold tracking-tight text-slate-900 leading-none whitespace-nowrap">
+                ReliefNet
+              </span>
+              <span className="block md:hidden xl:block text-xs text-slate-600 mt-1 leading-none whitespace-nowrap">
+                Bangladesh Flood Operations
+              </span>
+            </span>
+          </button>
+
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1 pl-3 lg:pl-6 border-l border-slate-200 flex-shrink-0">
+            {NAV_ITEMS.map((item) => {
+              const active = isNavActive(item.path);
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => navigate(item.path)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`px-2.5 xl:px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 xl:gap-2 transition-colors whitespace-nowrap flex-shrink-0 ${
+                    active
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  <item.icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* Primary Navigation Tabs */}
-        <nav className="hidden md:flex items-center gap-1 pl-4 border-l border-slate-200">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path || (item.path === '/' && location.pathname === '/');
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-                  isActive
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <item.icon className="w-3.5 h-3.5" />
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+        {/* Desktop Search + Operator Controls */}
+        <div className="flex items-center gap-2 lg:gap-3 min-w-0 flex-1 justify-end">
+          {/* Desktop Search */}
+          <div className="relative hidden md:block flex-1 max-w-xs min-w-0">
+            <form onSubmit={handleSearchSubmit}>
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="Search district, upazila, or shelter"
+                  placeholder="Search district, upazila, shelter…"
+                  value={query}
+                  onChange={(e) => handleQueryChange(e.target.value)}
+                  onFocus={() => {
+                    if (query.trim().length > 0 && results.length > 0) {
+                      setIsSearchOpen(true);
+                    }
+                  }}
+                  className="w-full h-10 bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 text-xs text-slate-900 placeholder-slate-500 focus:bg-white focus:border-slate-400 transition-colors"
+                />
+              </div>
+            </form>
 
-      {/* Global Location & Institution Search */}
-      <div className="relative flex-1 max-w-sm mx-4">
-        <form onSubmit={handleSearch}>
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search district, upazila, school, college, NGO..."
-              value={query}
-              onChange={(e) => {
-                const val = e.target.value;
-                setQuery(val);
-                if (val.trim().length > 0) {
-                  const local = filterLocal(val);
-                  setResults(local);
-                  setIsOpen(local.length > 0);
-
-                  apiClient.get<SearchResult[]>(`/geo/search?q=${encodeURIComponent(val)}`)
-                    .then((res) => {
-                      if (Array.isArray(res.data) && res.data.length > 0) {
-                        setResults(res.data);
-                        setIsOpen(true);
-                      }
-                    })
-                    .catch(() => {});
-                } else {
-                  setResults([]);
-                  setIsOpen(false);
-                }
-              }}
-              onFocus={() => {
-                if (query.trim().length > 0) {
-                  const local = filterLocal(query);
-                  setResults(local);
-                  setIsOpen(local.length > 0);
-                }
-              }}
-              className="w-full bg-slate-50 border border-slate-200 rounded-md pl-8 pr-3 py-1 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all font-sans"
-            />
-          </div>
-        </form>
-
-        {/* Live Search Results Dropdown */}
-        {isOpen && Array.isArray(results) && results.length > 0 && (
-          <>
-            <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-md shadow-lg overflow-hidden z-50 max-h-72 overflow-y-auto">
-              {results.map((r) => (
+            {isSearchOpen && results.length > 0 && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setIsSearchOpen(false)} aria-hidden="true" />
                 <div
-                  key={`${r.type}-${r.id}`}
-                  onClick={() => handleSelectResult(r)}
-                  className="p-2 hover:bg-slate-50 cursor-pointer border-b border-slate-100 last:border-0 flex items-center justify-between text-xs transition-colors"
+                  role="listbox"
+                  aria-label="Location search results"
+                  className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden z-50 max-h-72 overflow-y-auto divide-y divide-slate-100"
                 >
-                  <div>
-                    <div className="font-medium text-slate-900 flex items-center gap-1.5">
-                      <span>{r.title}</span>
-                      <span className="text-[10px] px-1 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200 uppercase font-mono">
-                        {r.type}
-                      </span>
-                    </div>
-                    {r.subtitle && (
-                      <div className="text-[11px] text-slate-500">{r.subtitle}</div>
-                    )}
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                  {results.map((r) => (
+                    <button
+                      key={`${r.type}-${r.id}`}
+                      type="button"
+                      onClick={() => handleSelectResult(r)}
+                      className="w-full text-left p-3 hover:bg-slate-50 flex items-center justify-between gap-2 text-xs transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-slate-900 flex items-center gap-2 flex-wrap">
+                          <span className="truncate">{r.title}</span>
+                          <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 uppercase font-mono">
+                            {r.type}
+                          </span>
+                        </div>
+                        {r.subtitle && <div className="text-xs text-slate-600 mt-0.5 truncate">{r.subtitle}</div>}
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 flex-shrink-0" aria-hidden="true" />
+                    </button>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </>
-        )}
+              </>
+            )}
+          </div>
+
+          {/* User Controls (Desktop) */}
+          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
+            {user ? (
+              <>
+                <div className="hidden lg:block text-right leading-tight max-w-[150px]">
+                  <div className="text-xs font-semibold text-slate-900 truncate">{user.full_name}</div>
+                  <div className="text-xs text-slate-600 font-mono uppercase">{user.role}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    navigate('/login');
+                  }}
+                  aria-label="Sign Out"
+                  title="Sign Out"
+                  className="h-10 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap flex-shrink-0"
+                >
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden lg:inline">Sign Out</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
+                className="h-10 inline-flex items-center gap-1.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+              >
+                <User className="w-4 h-4" aria-hidden="true" />
+                <span>Sign In</span>
+              </button>
+            )}
+          </div>
+
+          {/* Mobile Menu Toggle Button (< md) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden w-10 h-10 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center transition-colors"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+          </button>
+        </div>
       </div>
 
-      {/* User Controls */}
-      <div className="flex items-center gap-2">
-        {user ? (
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex flex-col items-end">
-              <span className="text-xs font-semibold text-slate-800">{user.full_name}</span>
-              <span className="text-[10px] text-slate-500 font-mono capitalize">{user.role.toLowerCase()}</span>
-            </div>
-            <button
-              onClick={() => {
-                logout();
-                navigate('/login');
-              }}
-              title="Sign Out"
-              className="p-1.5 rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
+      {/* Mobile Collapsible Menu Drawer */}
+      {mobileMenuOpen && (
+        <div
+          id="mobile-nav-drawer"
+          className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4 shadow-lg"
+        >
+          {/* Full-width Mobile Search */}
+          <div className="relative">
+            <form onSubmit={handleSearchSubmit}>
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="Search district, upazila, or shelter"
+                  placeholder="Search district, upazila, shelter…"
+                  value={query}
+                  onChange={(e) => handleQueryChange(e.target.value)}
+                  className="w-full h-11 bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:border-slate-400"
+                />
+              </div>
+            </form>
+
+            {isSearchOpen && results.length > 0 && (
+              <div className="mt-2 bg-white border border-slate-200 rounded-lg shadow-sm divide-y divide-slate-100 max-h-56 overflow-y-auto">
+                {results.map((r) => (
+                  <button
+                    key={`mobile-${r.type}-${r.id}`}
+                    type="button"
+                    onClick={() => handleSelectResult(r)}
+                    className="w-full text-left p-3 hover:bg-slate-50 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900 truncate">{r.title}</div>
+                      {r.subtitle && <div className="text-xs text-slate-600 truncate">{r.subtitle}</div>}
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-400 flex-shrink-0" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        ) : (
-          <button
-            onClick={() => navigate('/login')}
-            className="flex items-center gap-1 px-3 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors"
-          >
-            <User className="w-3 h-3" />
-            Sign In
-          </button>
-        )}
-      </div>
+
+          {/* Mobile Primary Navigation Links */}
+          <nav aria-label="Mobile Navigation" className="grid grid-cols-1 gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = isNavActive(item.path);
+              return (
+                <button
+                  key={`mobile-nav-${item.path}`}
+                  type="button"
+                  onClick={() => {
+                    navigate(item.path);
+                    setMobileMenuOpen(false);
+                  }}
+                  aria-current={active ? 'page' : undefined}
+                  className={`w-full min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-3 transition-colors text-left ${
+                    active
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <item.icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Mobile Account Footer */}
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
+            {user ? (
+              <>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-900 truncate">{user.full_name}</div>
+                  <div className="text-xs text-slate-600 font-mono uppercase">{user.role}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    logout();
+                    navigate('/login');
+                  }}
+                  className="min-h-[44px] px-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-2 flex-shrink-0"
+                >
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  navigate('/login');
+                }}
+                className="w-full min-h-[44px] rounded-lg bg-slate-900 text-white text-sm font-semibold flex items-center justify-center gap-2"
+              >
+                <User className="w-4 h-4" aria-hidden="true" />
+                <span>Sign In</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 };

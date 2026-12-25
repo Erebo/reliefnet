@@ -5,6 +5,48 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * Returns true when running in local Vite dev mode, explicitly enabled demo
+ * mode (`VITE_DEMO_MODE=true`), or signed in with a local dev demo token.
+ */
+export function isDevOrDemoMode(): boolean {
+  const token = typeof window !== "undefined" ? localStorage.getItem("reliefnet_token") : null;
+  return (
+    import.meta.env.DEV ||
+    import.meta.env.VITE_DEMO_MODE === "true" ||
+    Boolean(token && token.startsWith("demo-"))
+  );
+}
+
+export function isLocalhostHost(): boolean {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+}
+
+/**
+ * Checks whether local demo features (Demo Admin login / SMS test simulator)
+ * should be offered on built local bundles served by a development backend.
+ * Production backends (`environment === "production"`) and non-local hosts
+ * always return false.
+ */
+export async function checkLocalDemoBackend(): Promise<boolean> {
+  if (isDevOrDemoMode()) return true;
+  if (!isLocalhostHost()) return false;
+  try {
+    const base = import.meta.env.VITE_API_BASE_URL || "";
+    const healthUrl = base.startsWith("http")
+      ? `${base.replace(/\/api\/v1\/?$/, "")}/health`
+      : "/health";
+    const res = await fetch(healthUrl);
+    if (!res.ok) return false;
+    const data = (await res.json()) as { environment?: string };
+    return String(data?.environment || "").toLowerCase() !== "production";
+  } catch {
+    return false;
+  }
+}
+
 export function formatDate(dateString?: string | null): string {
   if (!dateString) return "—";
   try {

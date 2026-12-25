@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../api/client';
+import { checkLocalDemoBackend, isDevOrDemoMode } from '../lib/utils';
 import { TokenResponse, UserRole, User } from '../types';
 import { ShieldCheck, Lock, Mail } from 'lucide-react';
 
@@ -12,7 +13,19 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const isDemoEnabled = import.meta.env.DEV;
+  const [isDemoEnabled, setIsDemoEnabled] = useState<boolean>(() => isDevOrDemoMode());
+
+  useEffect(() => {
+    let active = true;
+    if (!isDemoEnabled) {
+      void checkLocalDemoBackend().then((allowed) => {
+        if (active && allowed) setIsDemoEnabled(true);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [isDemoEnabled]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +54,7 @@ export const LoginPage: React.FC = () => {
       login(res.data.access_token, res.data.user);
       navigate('/overview');
     } catch (loginErr: any) {
-      if (!loginErr?.response) {
+      if (import.meta.env.DEV && !loginErr?.response) {
         // Dev-only offline fallback when local backend is not running
         const fallbackUser: User = {
           id: 1,

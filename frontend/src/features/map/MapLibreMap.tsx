@@ -204,6 +204,8 @@ export const MapLibreMap: React.FC<MapProps> = ({
   const map = useRef<MapLibreInstance | null>(null);
   const markersRef = useRef<Marker[]>([]);
   const areaMarkerRef = useRef<Marker | null>(null);
+  const targetMarkerRef = useRef<Marker | null>(null);
+  const styleInitializedRef = useRef(false);
 
   const [showScenarioPicker, setShowScenarioPicker] = useState(false);
 
@@ -265,9 +267,19 @@ export const MapLibreMap: React.FC<MapProps> = ({
       const scenario = FLOOD_SCENARIOS.find(s => s.id === initialScenario);
       if (scenario) {
         setActiveScenarioId(initialScenario);
+        if (map.current && isMapLoaded) {
+          renderScenarioPolygon(scenario, map.current);
+        }
       }
     }
-  }, [initialScenario]);
+  }, [initialScenario, isMapLoaded]);
+
+  useEffect(() => {
+    if (map.current && isMapLoaded) {
+      const scenario = FLOOD_SCENARIOS.find(s => s.id === activeScenarioId) || FLOOD_SCENARIOS[0];
+      renderScenarioPolygon(scenario, map.current);
+    }
+  }, [activeScenarioId, isMapLoaded]);
 
   const loadInstitutions = async (districtName: string) => {
     setInstitutionsError(null);
@@ -286,12 +298,32 @@ export const MapLibreMap: React.FC<MapProps> = ({
   };
 
   useEffect(() => {
-    const scenario = FLOOD_SCENARIOS.find(s => s.id === activeScenarioId) || FLOOD_SCENARIOS[0];
+    const targetScenarioId = initialScenario || activeScenarioId;
+    const scenario = FLOOD_SCENARIOS.find(s => s.id === targetScenarioId) || FLOOD_SCENARIOS[0];
     void loadInstitutions(scenario.district);
-  }, [activeScenarioId]);
+  }, [activeScenarioId, initialScenario]);
 
   useEffect(() => {
+    const targetScenarioId = initialScenario || activeScenarioId;
+    const targetScenario = FLOOD_SCENARIOS.find(s => s.id === targetScenarioId) || FLOOD_SCENARIOS[0];
+
+    if (initialLat !== undefined && initialLon !== undefined && !initialInstId) {
+      setSelectedInst(null);
+      if (initialArea) setTargetedPlaceName(initialArea);
+      if (map.current && isMapLoaded) {
+        map.current.flyTo({
+          center: [initialLon, initialLat],
+          zoom: initialZoom || 14.5,
+          duration: 1200,
+          essential: true,
+        });
+      }
+      return;
+    }
+
     if (!initialInstId || institutions.length === 0) return;
+    if (institutions[0].district.toLowerCase() !== targetScenario.district.toLowerCase()) return;
+
     const byId = institutions.find(i => i.id === initialInstId);
     const byArea = initialArea
       ? institutions.find(i =>
@@ -306,11 +338,16 @@ export const MapLibreMap: React.FC<MapProps> = ({
       setPanelMode('INSTITUTION_DETAILS');
       setIsOverlayOpen(true);
       if (initialArea) setTargetedPlaceName(initialArea);
-      if (map.current) {
-        map.current.flyTo({ center: [target.longitude, target.latitude], zoom: 14.5, essential: true });
+      if (map.current && isMapLoaded) {
+        map.current.flyTo({
+          center: [target.longitude, target.latitude],
+          zoom: initialZoom || 14.5,
+          duration: 1200,
+          essential: true,
+        });
       }
     }
-  }, [initialInstId, initialArea, institutions, isMapLoaded]);
+  }, [initialInstId, initialArea, initialLat, initialLon, initialZoom, initialScenario, activeScenarioId, institutions, isMapLoaded]);
 
   // Load providers from API
   const loadProviders = async () => {
@@ -404,9 +441,27 @@ export const MapLibreMap: React.FC<MapProps> = ({
   useEffect(() => {
     if (!mapContainer.current) return;
 
-    const startLat = initialLat ?? (mapViewState ? mapViewState.lat : activeScenario.center.lat);
-    const startLon = initialLon ?? (mapViewState ? mapViewState.lon : activeScenario.center.lon);
-    const startZoom = initialZoom ?? (mapViewState ? mapViewState.zoom : activeScenario.center.zoom);
+    const initialScenarioObj =
+      FLOOD_SCENARIOS.find(s => s.id === (initialScenario || activeScenarioId)) || activeScenario;
+    const hasUrlTarget = initialLat !== undefined && initialLon !== undefined;
+    // Start slightly wider when arriving via an Overview/search transition so flyTo visibly animates in
+    const startLat = hasUrlTarget
+      ? initialScenarioObj.center.lat
+      : mapViewState
+      ? mapViewState.lat
+      : initialScenarioObj.center.lat;
+    const startLon = hasUrlTarget
+      ? initialScenarioObj.center.lon
+      : mapViewState
+      ? mapViewState.lon
+      : initialScenarioObj.center.lon;
+    const startZoom = hasUrlTarget
+      ? Math.min(initialScenarioObj.center.zoom + 0.5, 11.2)
+      : mapViewState
+      ? mapViewState.zoom
+      : initialScenarioObj.center.zoom;
+
+    styleInitializedRef.current = false;
 
     const mapInstance = new maplibregl.Map({
       container: mapContainer.current,
@@ -436,29 +491,37 @@ export const MapLibreMap: React.FC<MapProps> = ({
 
     mapInstance.addControl(new NavigationControl({ showCompass: false }), 'bottom-left');
 
-    mapInstance.on('load', () => {
+    const initializeStyleAndLayers = () => {
+      if (styleInitializedRef.current) return;
+      styleInitializedRef.current = true;
       map.current = mapInstance;
+
+      if (!mapInstance.getSource('flood-zones')) {
+        mapInstance.addSource('flood-zones', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [initialScenarioObj.polygon] },
+        });
+      }
+
+      if (!mapInstance.getLayer('flood-zones-fill')) {
+        mapInstance.addLayer({
+          id: 'flood-zones-fill',
+          type: 'fill',
+          source: 'flood-zones',
+          paint: { 'fill-color': '#ef4444', 'fill-opacity': 0.32 },
+        });
+      }
+
+      if (!mapInstance.getLayer('flood-zones-line')) {
+        mapInstance.addLayer({
+          id: 'flood-zones-line',
+          type: 'line',
+          source: 'flood-zones',
+          paint: { 'line-color': '#dc2626', 'line-width': 3 },
+        });
+      }
+
       setIsMapLoaded(true);
-
-      // Add flood polygon source + layers once
-      mapInstance.addSource('flood-zones', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [activeScenario.polygon] },
-      });
-
-      mapInstance.addLayer({
-        id: 'flood-zones-fill',
-        type: 'fill',
-        source: 'flood-zones',
-        paint: { 'fill-color': '#ef4444', 'fill-opacity': 0.32 },
-      });
-
-      mapInstance.addLayer({
-        id: 'flood-zones-line',
-        type: 'line',
-        source: 'flood-zones',
-        paint: { 'line-color': '#dc2626', 'line-width': 3 },
-      });
 
       mapInstance.on('moveend', () => {
         const center = mapInstance.getCenter();
@@ -469,8 +532,13 @@ export const MapLibreMap: React.FC<MapProps> = ({
         });
       });
 
-      if (initialLat && initialLon) {
-        mapInstance.flyTo({ center: [initialLon, initialLat], zoom: initialZoom || 14.2, essential: true });
+      if (initialLat !== undefined && initialLon !== undefined) {
+        mapInstance.flyTo({
+          center: [initialLon, initialLat],
+          zoom: initialZoom || 14.5,
+          duration: 1200,
+          essential: true,
+        });
       }
 
       mapInstance.on('click', 'flood-zones-fill', () => {
@@ -485,9 +553,21 @@ export const MapLibreMap: React.FC<MapProps> = ({
       mapInstance.on('mouseleave', 'flood-zones-fill', () => {
         mapInstance.getCanvas().style.cursor = '';
       });
-    });
+    };
 
-    return () => { mapInstance.remove(); };
+    // style.load fires immediately once style JSON parses (without waiting for all external OSM PNG tiles)
+    mapInstance.on('style.load', initializeStyleAndLayers);
+    mapInstance.on('load', initializeStyleAndLayers);
+    if (mapInstance.isStyleLoaded()) {
+      initializeStyleAndLayers();
+    }
+
+    return () => {
+      styleInitializedRef.current = false;
+      setIsMapLoaded(false);
+      map.current = null;
+      mapInstance.remove();
+    };
   }, []);
 
   // ─── Render markers when scenario or selection changes ──────────────────────
@@ -498,16 +578,17 @@ export const MapLibreMap: React.FC<MapProps> = ({
     markersRef.current.forEach(m => m.remove());
     markersRef.current = [];
     if (areaMarkerRef.current) { areaMarkerRef.current.remove(); areaMarkerRef.current = null; }
+    if (targetMarkerRef.current) { targetMarkerRef.current.remove(); targetMarkerRef.current = null; }
 
     const scenario = FLOOD_SCENARIOS.find(s => s.id === activeScenarioId) || FLOOD_SCENARIOS[0];
 
     // 🔴 Red area badge pin at center (absolute positioning so it stays fixed to coordinates)
     const redPin = document.createElement('div');
-    redPin.className = 'absolute top-0 left-0 cursor-pointer flex flex-col items-center select-none z-20 group';
+    redPin.className = 'absolute top-0 left-0 cursor-pointer flex flex-col items-center select-none z-10 group';
     redPin.innerHTML = `
       <div class="px-3 py-1.5 bg-red-600 border-2 border-white text-white rounded-lg text-xs font-black tracking-wide shadow-2xl flex items-center gap-2 group-hover:scale-110 group-hover:bg-red-700 transition-all">
         <span class="relative flex h-3 w-3">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+          <span class="radar-ping-wave animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
           <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
         </span>
         <span>AFFECTED AREA — ${scenario.district}</span>
@@ -528,27 +609,27 @@ export const MapLibreMap: React.FC<MapProps> = ({
     institutions.forEach(inst => {
       const el = document.createElement('div');
       const isSelected = selectedInst?.id === inst.id;
-      el.className = 'absolute top-0 left-0 cursor-pointer group flex items-center justify-center p-3 z-30';
+      el.className = 'absolute top-0 left-0 cursor-pointer group flex items-center justify-center p-3 z-10';
       
       if (isSelected) {
         el.innerHTML = `
           <div class="relative flex items-center justify-center">
             <!-- Blinking Red Pulse Waves (Radar Range) -->
-            <div class="absolute w-28 h-28 rounded-full bg-red-600/30 animate-ping pointer-events-none"></div>
-            <div class="absolute w-16 h-16 rounded-full bg-red-600/60 animate-pulse pointer-events-none"></div>
+            <div class="radar-ping-wave absolute w-28 h-28 rounded-full bg-red-600/35 pointer-events-none"></div>
+            <div class="marker-urgent absolute w-16 h-16 rounded-full bg-red-600/55 pointer-events-none"></div>
             
             <!-- Floating Pointing Beacon Banner -->
-            <div class="absolute -top-14 left-1/2 -translate-x-1/2 bg-red-600 border-2 border-white text-white text-[11px] font-black px-3.5 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap animate-bounce z-40">
+            <div class="absolute -top-14 left-1/2 -translate-x-1/2 bg-red-600 border-2 border-white text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap animate-bounce z-20">
               <span class="relative flex h-2.5 w-2.5">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+                <span class="radar-ping-wave animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
                 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
               </span>
-              <span>🚨 ${targetedPlaceName || inst.union || inst.upazila || inst.name}</span>
+              <span>${targetedPlaceName || inst.union || inst.upazila || inst.name}</span>
             </div>
 
             <!-- Blinking Red Light Strobe Core -->
-            <div class="relative w-8 h-8 rounded-full bg-red-600 border-2 border-white shadow-2xl flex items-center justify-center ring-4 ring-red-500 animate-pulse z-30">
-              <div class="w-3 h-3 rounded-full bg-white animate-ping"></div>
+            <div class="marker-urgent relative w-8 h-8 rounded-full bg-red-600 border-2 border-white shadow-2xl flex items-center justify-center ring-4 ring-red-500 animate-pulse z-10">
+              <div class="radar-ping-wave w-3 h-3 rounded-full bg-white animate-ping"></div>
             </div>
           </div>
         `;
@@ -557,7 +638,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
           <div class="relative w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-xl group-hover:scale-150 group-hover:bg-emerald-600 transition-all flex items-center justify-center">
             <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
           </div>
-          <div class="absolute bottom-full mb-2 hidden group-hover:block bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded shadow-2xl whitespace-nowrap z-30 pointer-events-none">
+          <div class="absolute bottom-full mb-2 hidden group-hover:block bg-slate-900 text-white text-xs font-semibold px-2.5 py-1 rounded shadow-2xl whitespace-nowrap z-20 pointer-events-none">
             ${inst.name}
           </div>
         `;
@@ -577,7 +658,32 @@ export const MapLibreMap: React.FC<MapProps> = ({
         .addTo(map.current!);
       markersRef.current.push(marker);
     });
-  }, [isMapLoaded, institutions, selectedInst, activeScenarioId, targetedPlaceName]);
+
+    // Fallback animated red beacon if navigated directly to coordinates with no selected institution
+    if (!selectedInst && initialLat !== undefined && initialLon !== undefined) {
+      const targetEl = document.createElement('div');
+      targetEl.className = 'absolute top-0 left-0 flex items-center justify-center p-3 z-10';
+      targetEl.innerHTML = `
+        <div class="relative flex items-center justify-center">
+          <div class="radar-ping-wave absolute w-28 h-28 rounded-full bg-red-600/35 pointer-events-none"></div>
+          <div class="marker-urgent absolute w-16 h-16 rounded-full bg-red-600/55 pointer-events-none"></div>
+          <div class="absolute -top-14 left-1/2 -translate-x-1/2 bg-red-600 border-2 border-white text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap animate-bounce z-20">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="radar-ping-wave animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+            </span>
+            <span>${targetedPlaceName || initialArea || scenario.district}</span>
+          </div>
+          <div class="marker-urgent relative w-8 h-8 rounded-full bg-red-600 border-2 border-white shadow-2xl flex items-center justify-center ring-4 ring-red-500 animate-pulse z-10">
+            <div class="radar-ping-wave w-3 h-3 rounded-full bg-white animate-ping"></div>
+          </div>
+        </div>
+      `;
+      targetMarkerRef.current = new maplibregl.Marker({ element: targetEl, anchor: 'center', subpixelPositioning: true })
+        .setLngLat([initialLon, initialLat])
+        .addTo(map.current!);
+    }
+  }, [isMapLoaded, institutions, selectedInst, activeScenarioId, targetedPlaceName, initialLat, initialLon, initialArea]);
 
   // Submit Verification
   const submitVerification = async () => {
@@ -722,14 +828,17 @@ export const MapLibreMap: React.FC<MapProps> = ({
   };
 
   return (
-    <div className="relative w-full h-[calc(100vh-3.5rem)] min-h-[500px] overflow-hidden">
+    <div className="relative w-full h-[calc(100vh-4rem)] min-h-[500px] overflow-hidden">
       {/* Map Canvas */}
       <div ref={mapContainer} className="w-full h-full bg-slate-100" style={{ width: '100%', height: '100%' }} />
 
-      {/* ─── TOP-LEFT: Flood Scenario Selector Panel ─── */}
-      <div className="absolute top-4 left-4 z-20 flex flex-col gap-2" style={{ minWidth: 260 }}>
-        {/* Scenario Selector Panel (Exactly 3 options, no duplicate header) */}
-        <div className="bg-white/97 backdrop-blur border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+      {/* ─── TOP HUD WRAPPER (Prevents overlaps across Scenario, SMS Banner, and Command Panel) ─── */}
+      <div className="pointer-events-none absolute inset-x-3 sm:inset-x-4 top-3 sm:top-4 z-20 flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-3">
+        {/* LEFT COLUMN: Flood Scenario Selector Panel + Controls */}
+        <div className="w-full md:w-72 flex-shrink-0 flex flex-col gap-2">
+          <div className="flex items-start gap-2 md:block">
+            {/* Scenario Selector Panel (Exactly 3 options, no duplicate header) */}
+            <div className="pointer-events-auto flex-1 min-w-0 bg-white/95 backdrop-blur border border-slate-200 rounded-xl shadow-lg overflow-hidden">
           {showScenarioPicker ? (
             <div>
               <div className="px-3.5 py-2.5 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between">
@@ -792,8 +901,19 @@ export const MapLibreMap: React.FC<MapProps> = ({
           )}
         </div>
 
+            {/* Mobile-only Command Panel Toggle (prevents button overlapping scenario or banner on <768px) */}
+            <button
+              type="button"
+              onClick={() => setIsOverlayOpen(!isOverlayOpen)}
+              className="pointer-events-auto md:hidden min-h-[44px] px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-1.5 flex-shrink-0 transition-colors"
+            >
+              <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
+              <span>{isOverlayOpen ? 'Hide Panel' : 'Panel'}</span>
+            </button>
+          </div>
+
         {/* Go to Affected Area + Legend */}
-        <div className="bg-white/97 backdrop-blur border border-slate-200 rounded-xl shadow-md p-3 space-y-2.5">
+        <div className="pointer-events-auto bg-white/95 backdrop-blur border border-slate-200 rounded-xl shadow-md p-3 space-y-2.5">
           <button
             onClick={() => {
               map.current?.flyTo({
@@ -845,37 +965,42 @@ export const MapLibreMap: React.FC<MapProps> = ({
         </div>
       </div>
 
-      {/* ─── TOP-CENTER: Active Targeted Verification Point Banner ─── */}
-      {selectedInst && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 bg-slate-900/95 backdrop-blur-md text-white border-2 border-red-500/80 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3.5 animate-in fade-in slide-in-from-top-2">
-          <span className="relative flex h-3 w-3 flex-shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-          </span>
-          <div className="text-xs text-left">
-            <span className="text-[9px] text-red-400 font-bold uppercase tracking-wider block">📍 Pointed From SMS Distress Signal</span>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="font-black text-sm text-white">{targetedPlaceName || selectedInst.union || selectedInst.upazila}</span>
-              <span className="text-slate-400 text-xs font-medium">({selectedInst.district})</span>
+      {/* ─── CENTER COLUMN: Active Targeted Verification Point Banner ─── */}
+      <div className="w-full md:flex-1 md:min-w-0 md:flex md:justify-center pointer-events-none">
+        {selectedInst && (
+          <div className="pointer-events-auto w-full md:max-w-md bg-slate-900/95 backdrop-blur-md text-white border-2 border-red-500/80 px-3.5 py-2.5 rounded-2xl shadow-2xl flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="relative flex h-3 w-3 flex-shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+              </span>
+              <div className="text-xs text-left min-w-0">
+                <span className="text-[10px] text-red-400 font-bold uppercase tracking-wider block truncate">Pointed From SMS Distress Signal</span>
+                <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <span className="font-black text-sm text-white truncate">{targetedPlaceName || selectedInst.union || selectedInst.upazila}</span>
+                  <span className="text-slate-400 text-xs font-medium">({selectedInst.district})</span>
+                </div>
+                <span className="text-[11px] text-emerald-400 block mt-0.5 font-medium truncate">
+                  Centre: <strong className="text-emerald-300 font-bold">{selectedInst.name}</strong>
+                </span>
+              </div>
             </div>
-            <span className="text-[10px] text-emerald-400 block mt-0.5 font-medium">
-              Verification Centre: <strong className="text-emerald-300 font-bold">{selectedInst.name}</strong>
-            </span>
+            <button
+              onClick={() => {
+                map.current?.flyTo({ center: [selectedInst.longitude, selectedInst.latitude], zoom: 15, essential: true });
+              }}
+              className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer flex-shrink-0 shadow-sm"
+            >
+              <Crosshair className="w-3.5 h-3.5" /> Focus Pin
+            </button>
           </div>
-          <button
-            onClick={() => {
-              map.current?.flyTo({ center: [selectedInst.longitude, selectedInst.latitude], zoom: 15, essential: true });
-            }}
-            className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[10px] font-bold flex items-center gap-1 transition-colors ml-1 cursor-pointer flex-shrink-0 shadow-sm"
-          >
-            <Crosshair className="w-3.5 h-3.5" /> Focus Pin
-          </button>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* ─── TOP-RIGHT: Floating Verification & Command Tab ─── */}
+      {/* ─── RIGHT COLUMN: Floating Verification & Command Tab ─── */}
+      <div className={`w-full flex-shrink-0 flex justify-end pointer-events-none ${isOverlayOpen ? 'md:w-[22rem]' : 'md:w-auto'}`}>
       {isOverlayOpen && (
-        <div className="absolute top-4 right-4 z-30 w-[22rem] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-5.5rem)] bg-white border border-slate-200 shadow-2xl rounded-xl overflow-hidden flex flex-col">
+        <div className="pointer-events-auto w-full md:w-[22rem] max-h-[38vh] md:max-h-[calc(100vh-5.5rem)] bg-white border border-slate-200 shadow-2xl rounded-xl overflow-hidden flex flex-col">
           {/* Header */}
           <div className="px-4 py-3 bg-slate-900 text-white flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-2 min-w-0">
@@ -925,7 +1050,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                     <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono font-bold">
-                      HISTORICAL · SIMULATED ({activeScenario.sar_metadata.acquisition.slice(0, 10)})
+                      Historical reference · {activeScenario.id === 'sylhet' ? 'Jun 2024' : 'Aug 2024'}
                     </span>
                     <span className="text-amber-800">Not live flood telemetry</span>
                   </div>
@@ -1282,16 +1407,18 @@ export const MapLibreMap: React.FC<MapProps> = ({
         </div>
       )}
 
-      {/* Reopen button when tab is closed */}
+      {/* Reopen button when tab is closed (Desktop) */}
       {!isOverlayOpen && (
         <button
           onClick={() => setIsOverlayOpen(true)}
-          className="absolute top-4 right-4 z-30 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-lg flex items-center gap-1.5 transition-colors"
+          className="pointer-events-auto hidden md:flex px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-lg items-center gap-1.5 transition-colors"
         >
           <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
           <span>Open Command Panel</span>
         </button>
       )}
+      </div>
+      </div>
     </div>
   );
 };
