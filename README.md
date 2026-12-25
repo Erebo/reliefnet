@@ -1020,14 +1020,33 @@ Interactive documentation: `http://localhost:8000/api/v1/docs` (Swagger UI) and 
 
 ## Deployment & Setup Guide
 
-### System Prerequisites
-* **Python**: `3.11` or higher
-* **Node.js**: `18.x` or `20.x` LTS
-* **Package Managers**: `pip` and `npm`
+### Run it with one command
 
-### 1. Environment Configuration
+You only need Git and an internet connection.
 
-Create a `.env` file in the root workspace directory:
+```bash
+git clone https://github.com/Erebo/reliefnet.git
+cd reliefnet
+./start.sh        # Linux or macOS
+start.bat         # Windows (in PowerShell: .\start.bat)
+```
+
+Then open the address it prints (normally `http://localhost:8000`) and sign in with `operator@reliefnet.bd` / `operator123`. Run the same command again after `git pull`.
+
+It uses what the computer already has: Python 3.12 or newer, Node 20 or newer, uv, and this project's `.venv` and `node_modules`. Whatever is missing is downloaded into the project folder, so it needs no administrator rights and changes nothing else on the computer. With nothing installed, that is about 700 MB to download and 3 GB of disk space. Git LFS is not needed; the SMS model is fetched either way.
+
+| | |
+| :--- | :--- |
+| `--dev` | Reload when code changes, with the page on Vite (also `start_dev.sh` / `start_dev.bat`) |
+| `--port 9000` | Start looking for a free port there instead of at 8000 |
+| `--setup-only` | Prepare everything without starting |
+| `--check` | Start, test that the app works, and stop |
+
+Works on 64-bit Windows 10/11, macOS 14 or newer, and common Linux distributions. PyTorch no longer supports Intel Macs, so there the keyword rules read messages instead of the model. On a very small Linux install, first install `curl`.
+
+### Settings (optional)
+
+The app runs without a `.env` file. To change something, copy `.env.example` to `.env`:
 
 ```env
 ENVIRONMENT=development
@@ -1046,42 +1065,7 @@ GEMINI_API_KEY=
 
 With a Gemini key, the Intelligence panel ranks reports and reads messages with an LLM; without one, or when the service is busy, it uses the scoring formula and the local BanglishBERT model. Report messages are sent to Google with phone numbers removed, and on the free tier Google may use them to improve its products. Use a paid plan for real victims' messages.
 
-### 2. Backend Initialization
-
-```bash
-# 1. Create and activate a Python virtual environment
-python -m venv .venv
-
-# Windows:
-.venv\Scripts\activate
-# Linux/macOS:
-source .venv/bin/activate
-
-# 2. Install dependencies
-pip install -r backend/requirements.txt
-
-# 3. (Optional) Install the NLU extras — needed only for the ML model
-pip install transformers torch
-
-# 4. Start the FastAPI development server with hot-reload
-uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-*API Swagger documentation:* `http://localhost:8000/api/v1/docs`
-
-> **The ML extras are optional.** `transformers` and `torch` are **not** declared in `backend/requirements.txt` — they are only needed for the learned SMS model. Without them the platform still runs, and the SMS parser falls back to the deterministic regex NLU. Install them when you want the model, and place a checkpoint at `backend/app/nlp/artifacts/model_state.pt`.
-
-### 3. Frontend Initialization
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-*Web Application:* `http://localhost:5173`
-
-### 4. Production Frontend Build
+### Production Frontend Build
 
 ```bash
 cd frontend
@@ -1107,7 +1091,9 @@ VITE_API_BASE_URL=https://your-backend-host/api/v1
 
 > **On a static host**, the relative `/api/v1` fallback resolves to the frontend's own domain, so every API call returns `404` and the intelligence dashboard reports "Intelligence unavailable". Set an absolute `VITE_API_BASE_URL` and rebuild.
 
-### 5. Docker Compose (Full Stack)
+### Docker Compose (Full Stack)
+
+For a server, with Postgres. It runs in production mode, without demo accounts, so it needs three secrets in `.env`: `POSTGRES_PASSWORD`, `JWT_SECRET` (at least 32 characters) and `SMS_WEBHOOK_SECRET` (at least 16).
 
 ```bash
 docker compose up --build

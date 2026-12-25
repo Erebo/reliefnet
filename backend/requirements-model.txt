@@ -1,0 +1,6 @@
+# What the SMS model needs on top of requirements-app.txt. Without it, keyword
+# rules read the messages. On Linux and Windows install it with
+# `uv pip install --torch-backend cpu`, or PyTorch brings gigabytes of GPU files.
+torch==2.16.0
+transformers==5.27.1
+numpy==2.5.5

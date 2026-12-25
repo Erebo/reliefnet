@@ -7,7 +7,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# Stage 2: FastAPI backend + BanglaBERT NLU + built SPA
+# Stage 2: FastAPI backend + SMS model + built SPA
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -22,13 +22,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir --default-timeout=1000 --retries=10 -r requirements.txt
 
-# Pre-cache BanglaBERT base model and tokenizer so container cold starts do not wait on HF Hub
-ENV HF_HOME=/app/.cache/huggingface
-RUN python -c "from transformers import AutoModel, AutoTokenizer; AutoTokenizer.from_pretrained('csebuetnlp/banglabert'); AutoModel.from_pretrained('csebuetnlp/banglabert')"
-
 COPY backend/ ./backend/
 COPY data/ ./data/
 COPY scripts/ ./scripts/
+
+# A clone made without Git LFS has no model file; fetch it, or go on without
+RUN python -m scripts.model_weights || true
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
 ENV PYTHONPATH=/app

@@ -1,0 +1,44 @@
+# Runs the README's one command on clean Windows, macOS and Linux machines and
+# checks that the app works: page, sign-in, reports, dashboard and SMS model.
+name: Fresh start
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - start.sh
+      - start.bat
+      - scripts/start.py
+      - scripts/model_weights.py
+      - backend/requirements*
+      - backend/app/nlp/artifacts/**
+      - frontend/package*.json
+      - .github/workflows/fresh-start.yml
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4 # without Git LFS, as most people clone
+      - name: Start on Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call start.bat --check
+      - name: Start on Linux or macOS
+        if: runner.os != 'Windows'
+        run: ./start.sh --check
+      - name: Start again, with everything already there
+        if: runner.os != 'Windows'
+        run: ./start.sh --check
+      - name: Nothing in the project was changed
+        shell: bash
+        run: test -z "$(git status --porcelain)" || { git status; exit 1; }

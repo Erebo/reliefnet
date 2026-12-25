@@ -24,6 +24,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from backend.app.core.severity import decide_severity
 from backend.app.nlp.places import find_place
+from scripts.model_weights import resolve
 from backend.app.sms.parser import PEOPLE_PER_HOUSEHOLD, normalize_bangla_digits
 
 logger = logging.getLogger(__name__)
@@ -152,6 +153,9 @@ class SmsNluEngine:
         for name in ("model_state.pt", "model_meta.json"):
             if not (folder / name).exists():
                 raise NLUUnavailableError(f"{name} missing in {folder}")
+        weights = resolve(folder / "model_state.pt")
+        if not weights.is_file():
+            raise NLUUnavailableError("the weights were not downloaded; run python -m scripts.model_weights")
         meta = json.loads((folder / "model_meta.json").read_text(encoding="utf-8"))
         if meta.get("architecture") != ARCHITECTURE:
             raise NLUUnavailableError(f"weights are for {meta.get('architecture', 'an older model')}, not {ARCHITECTURE}")
@@ -161,7 +165,7 @@ class SmsNluEngine:
 
         from scripts.nlp.sms_model import SmsModel
 
-        state = torch.load(folder / "model_state.pt", map_location="cpu", weights_only=True)
+        state = torch.load(weights, map_location="cpu", weights_only=True)
         model = SmsModel(str(folder / "encoder"), pretrained=False)
         # Stored in half precision, run in full.
         model.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in state.items()})

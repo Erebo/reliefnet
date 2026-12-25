@@ -72,3 +72,7 @@ bin/
 *.backup-*
 *.backup-*/
 frontend.new-ui-*.tar.gz
+
+# Made by start.sh / start.bat
+.tools/
+.models/

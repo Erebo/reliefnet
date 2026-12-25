@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 // https://vitejs.dev/config/
+const api = `http://127.0.0.1:${process.env.RELIEFNET_API_PORT || 8000}`;
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -15,11 +17,11 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: api,
         changeOrigin: true,
       },
       '/health': {
-        target: 'http://127.0.0.1:8000',
+        target: api,
         changeOrigin: true,
       },
     },
