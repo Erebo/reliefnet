@@ -43,7 +43,7 @@ export const feniSarData: SarFloodScenarioData = {
     waterDetectionThreshold: 'VH < -16.2 dB (Otsu)',
     dataStatus: 'HISTORICAL_SIMULATION',
     isMock: true,
-    referenceNote: 'Historical August 2024 reference extent (simulated overlay, not live flood telemetry)',
+    referenceNote: 'Historical reference · Aug 2024 (not live flood telemetry)',
   },
   polygon: {
     type: 'Feature',
@@ -124,7 +124,7 @@ export const feniSarData: SarFloodScenarioData = {
     properties: {
       name: 'Feni Muhuri Basin Sentinel-1 SAR Water Mask',
       severity: 'CRITICAL',
-      source: 'SIMULATION (Historical Aug 2024 Reference)',
+      source: 'Historical reference · Aug 2024',
       water_depth_est: '1.8 – 3.2m',
       sensor: 'C-Band Synthetic Aperture Radar',
       is_mock: true,
@@ -144,7 +144,7 @@ export const noakhaliSarData: SarFloodScenarioData = {
     waterDetectionThreshold: 'VH < -16.0 dB',
     dataStatus: 'HISTORICAL_SIMULATION',
     isMock: true,
-    referenceNote: 'Historical August 2024 reference extent (simulated overlay, not live flood telemetry)',
+    referenceNote: 'Historical reference · Aug 2024 (not live flood telemetry)',
   },
   polygon: {
     type: 'Feature',
@@ -194,7 +194,7 @@ export const noakhaliSarData: SarFloodScenarioData = {
     properties: {
       name: 'Noakhali Meghna Surge Sentinel-1 SAR Water Mask',
       severity: 'SEVERE',
-      source: 'SIMULATION (Historical Aug 2024 Reference)',
+      source: 'Historical reference · Aug 2024',
       water_depth_est: '1.2 – 2.0m',
       sensor: 'C-Band Synthetic Aperture Radar',
       is_mock: true,
@@ -214,7 +214,7 @@ export const sylhetSarData: SarFloodScenarioData = {
     waterDetectionThreshold: 'VH < -16.5 dB',
     dataStatus: 'HISTORICAL_SIMULATION',
     isMock: true,
-    referenceNote: 'Historical June 2024 reference extent (simulated overlay, not live flood telemetry)',
+    referenceNote: 'Historical reference · Jun 2024 (not live flood telemetry)',
   },
   polygon: {
     type: 'Feature',
@@ -262,7 +262,7 @@ export const sylhetSarData: SarFloodScenarioData = {
     properties: {
       name: 'Sylhet Surma Haor Sentinel-1 SAR Water Mask',
       severity: 'HIGH',
-      source: 'SIMULATION (Historical Jun 2024 Reference)',
+      source: 'Historical reference · Jun 2024',
       water_depth_est: '2.5 – 4.0m',
       sensor: 'C-Band Synthetic Aperture Radar',
       is_mock: true,

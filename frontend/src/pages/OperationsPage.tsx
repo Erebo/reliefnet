@@ -381,7 +381,7 @@ export const OperationsPage: React.FC = () => {
                           ? 'bg-amber-50 text-amber-800 border-amber-200'
                           : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       }`}>
-                        {p.is_demo_data ? 'DEMO LEDGER' : 'LIVE'}
+                        {p.is_demo_data ? 'SAMPLE DATA' : 'LIVE'}
                       </span>
                     </div>
                   </div>

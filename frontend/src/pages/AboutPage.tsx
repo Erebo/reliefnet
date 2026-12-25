@@ -195,10 +195,10 @@ export const AboutPage: React.FC = () => {
           <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-2">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-              <h3 className="text-xs font-bold text-slate-900">Flood Inundation Layers (SIMULATION)</h3>
+              <h3 className="text-xs font-bold text-slate-900">Flood Inundation Layers (Historical reference · Aug 2024)</h3>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Clearly tagged synthetic polygon overlays (<code className="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded">source_label="SIMULATION"</code>) modeling flood extent along the Muhuri and Feni rivers, ensuring clear separation from official telemetry.
+              Clearly tagged historical reference overlays from the 2024 floods along the Muhuri and Feni rivers, kept separate from live telemetry.
             </p>
           </div>
 

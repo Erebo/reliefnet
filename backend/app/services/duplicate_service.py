@@ -195,27 +195,35 @@ def location_name_similarity(
     meaningful evidence they describe one incident, so it contributes on its
     own rather than only as a tiebreaker.
     """
-    def names(report: CommunityReport) -> Set[str]:
-        collected: Set[str] = set()
-        for field_name in ("locality_details", "union", "upazila"):
-            value = getattr(report, field_name, None)
-            if value:
-                collected.add(value.strip().lower())
-        return collected
+    def _norm(value: Optional[str]) -> Optional[str]:
+        if not value:
+            return None
+        cleaned = value.strip().lower()
+        return cleaned or None
 
-    names_a = names(a)
-    names_b = names(b)
-    if not names_a or not names_b:
-        return 0.0, []
+    loc_a, loc_b = _norm(a.locality_details), _norm(b.locality_details)
+    union_a, union_b = _norm(a.union), _norm(b.union)
+    upazila_a, upazila_b = _norm(a.upazila), _norm(b.upazila)
 
-    shared = sorted(names_a & names_b)
+    shared: List[str] = []
+    specific_match = False
+
+    if loc_a and loc_b and loc_a == loc_b:
+        specific_match = True
+        shared.append(loc_a)
+    if union_a and union_b and union_a == union_b:
+        specific_match = True
+        if union_a not in shared:
+            shared.append(union_a)
+    if upazila_a and upazila_b and upazila_a == upazila_b:
+        if upazila_a not in shared:
+            shared.append(upazila_a)
+
     if not shared:
         return 0.0, []
     # A shared union or locality is a strong signal; a shared upazila is
     # weaker because an upazila can hold many separate incidents.
-    if "locality_details" in shared or "union" in shared:
-        return 1.0, shared
-    return 0.4, shared
+    return (1.0 if specific_match else 0.4), sorted(shared)
 
 
 def temporal_similarity(
@@ -259,20 +267,28 @@ def compare_reports(
     place, place_terms = location_name_similarity(a, b)
 
     # Spatial evidence is the strongest, but when coordinates are missing
-    # the named place takes over that role rather than being ignored.
+    # evaluate over the observable text, temporal and named-place signals.
     if spatial > 0:
-        place_weight = WEIGHT_PLACE_WHEN_SPATIAL
-        place_factor = place
+        score = (
+            WEIGHT_SPATIAL * spatial
+            + WEIGHT_TEXT * textual
+            + WEIGHT_TEMPORAL * temporal
+            + WEIGHT_PLACE_WHEN_SPATIAL * place
+        )
+    elif distance is None and place > 0 and temporal > 0 and textual > 0:
+        observed_weight = WEIGHT_TEXT + WEIGHT_TEMPORAL + WEIGHT_PLACE
+        score = (
+            WEIGHT_TEXT * textual
+            + WEIGHT_TEMPORAL * temporal
+            + WEIGHT_PLACE * place
+        ) / observed_weight
     else:
-        place_weight = WEIGHT_PLACE
-        place_factor = place
-
-    score = (
-        WEIGHT_SPATIAL * spatial
-        + WEIGHT_TEXT * textual
-        + WEIGHT_TEMPORAL * temporal
-        + place_weight * place_factor
-    )
+        score = (
+            WEIGHT_SPATIAL * spatial
+            + WEIGHT_TEXT * textual
+            + WEIGHT_TEMPORAL * temporal
+            + WEIGHT_PLACE * place
+        )
 
     # Time acts as a gate, not just a discount.  A report that arrived well
     # outside the duplicate window is an escalation of the same place, not a
@@ -345,7 +361,15 @@ def find_duplicates(
     for i in range(len(reports)):
         for j in range(i + 1, len(reports)):
             pair = compare_reports(reports[i], reports[j])
-            if pair.score >= threshold:
+            is_match = (
+                pair.is_duplicate
+                if threshold >= DUPLICATE_THRESHOLD
+                else (
+                    pair.score >= threshold
+                    and "outside the duplicate window" not in pair.reason
+                )
+            )
+            if is_match:
                 pairs.append(pair)
 
     pairs.sort(key=lambda p: p.score, reverse=True)

@@ -18,7 +18,9 @@ from backend.app.models.enums import (
 from backend.app.models.report import CommunityReport
 from backend.app.services.duplicate_service import (
     DUPLICATE_THRESHOLD,
+    cluster_duplicates,
     compare_reports,
+    find_duplicates,
     haversine_meters,
     jaccard,
     tokenize,
@@ -293,6 +295,96 @@ def test_distant_reports_are_not_duplicates(db_session):
 
     pair = compare_reports(a, b)
     assert not pair.is_duplicate
+    assert all(p.report_a_id not in (a.id, b.id) or p.report_b_id not in (a.id, b.id) for p in find_duplicates(db_session))
+
+
+def test_cluster_identical_sonagazi_messages_without_deleting(db_session):
+    """Three identical Sonagazi reports group into one cluster without deleting or merging rows."""
+    base = datetime(2026, 12, 25, 11, 0, 0, tzinfo=timezone.utc)
+    msg = "Sonagazi Sadar e pani 4 feet uthse. 12 poribar panibondi, boat rescue o dry food dorkar."
+    r1 = _make_report(
+        db_session,
+        report_id=90017,
+        upazila="Sonagazi",
+        message=msg,
+        severity=SeverityLevel.CRITICAL,
+        people=48,
+        households=12,
+        needs="Boat Rescue, Food",
+        status=ReportStatus.VERIFIED,
+        lat=22.8500,
+        lon=91.3900,
+        created_at=base,
+    )
+    r2 = _make_report(
+        db_session,
+        report_id=90018,
+        upazila="Sonagazi",
+        message=msg,
+        severity=SeverityLevel.CRITICAL,
+        people=48,
+        households=12,
+        needs="Boat Rescue, Food",
+        status=ReportStatus.UNVERIFIED,
+        lat=22.8500,
+        lon=91.3900,
+        created_at=base + timedelta(hours=3),
+    )
+    r3 = _make_report(
+        db_session,
+        report_id=90019,
+        upazila="Sonagazi",
+        message=msg,
+        severity=SeverityLevel.CRITICAL,
+        people=48,
+        households=12,
+        needs="Boat Rescue, Food",
+        status=ReportStatus.UNVERIFIED,
+        lat=22.8500,
+        lon=91.3900,
+        created_at=base + timedelta(hours=3, minutes=5),
+    )
+    db_session.flush()
+
+    clusters = cluster_duplicates(db_session, upazila="Sonagazi")
+    target = next((c for c in clusters if {r1.id, r2.id, r3.id}.issubset(set(c.report_ids))), None)
+    assert target is not None, f"Expected all 3 identical reports to cluster, got {clusters}"
+    assert set(target.report_ids) == {r1.id, r2.id, r3.id}
+
+    # Reports must never be deleted or merged automatically.
+    remaining = (
+        db_session.query(CommunityReport)
+        .filter(CommunityReport.id.in_([r1.id, r2.id, r3.id]))
+        .count()
+    )
+    assert remaining == 3
+
+
+def test_cluster_identical_sms_without_coordinates(db_session):
+    """Three identical SMS messages from the same upazila group even without GPS coordinates."""
+    base = datetime(2026, 12, 25, 14, 0, 0, tzinfo=timezone.utc)
+    msg = "Sonagazi Sadar e pani 4 feet uthse. 12 poribar panibondi, boat rescue o dry food dorkar."
+    ids = [90111, 90112, 90113]
+    for idx, rid in enumerate(ids):
+        _make_report(
+            db_session,
+            report_id=rid,
+            upazila="Sonagazi",
+            message=msg,
+            severity=SeverityLevel.CRITICAL,
+            lat=None,
+            lon=None,
+            created_at=base + timedelta(minutes=idx * 5),
+        )
+    db_session.flush()
+
+    clusters = cluster_duplicates(db_session, upazila="Sonagazi")
+    target = next((c for c in clusters if set(ids).issubset(set(c.report_ids))), None)
+    assert target is not None, f"Expected coordinate-less duplicates to cluster, got {clusters}"
+    assert (
+        db_session.query(CommunityReport).filter(CommunityReport.id.in_(ids)).count()
+        == 3
+    )
     assert pair.score < DUPLICATE_THRESHOLD
 
 
@@ -320,6 +412,96 @@ def test_stale_report_is_not_a_duplicate(db_session):
 
     pair = compare_reports(a, b)
     assert not pair.is_duplicate
+    assert all(p.report_a_id not in (a.id, b.id) or p.report_b_id not in (a.id, b.id) for p in find_duplicates(db_session))
+
+
+def test_cluster_identical_sonagazi_messages_without_deleting(db_session):
+    """Three identical Sonagazi reports group into one cluster without deleting or merging rows."""
+    base = datetime(2026, 12, 25, 11, 0, 0, tzinfo=timezone.utc)
+    msg = "Sonagazi Sadar e pani 4 feet uthse. 12 poribar panibondi, boat rescue o dry food dorkar."
+    r1 = _make_report(
+        db_session,
+        report_id=90017,
+        upazila="Sonagazi",
+        message=msg,
+        severity=SeverityLevel.CRITICAL,
+        people=48,
+        households=12,
+        needs="Boat Rescue, Food",
+        status=ReportStatus.VERIFIED,
+        lat=22.8500,
+        lon=91.3900,
+        created_at=base,
+    )
+    r2 = _make_report(
+        db_session,
+        report_id=90018,
+        upazila="Sonagazi",
+        message=msg,
+        severity=SeverityLevel.CRITICAL,
+        people=48,
+        households=12,
+        needs="Boat Rescue, Food",
+        status=ReportStatus.UNVERIFIED,
+        lat=22.8500,
+        lon=91.3900,
+        created_at=base + timedelta(hours=3),
+    )
+    r3 = _make_report(
+        db_session,
+        report_id=90019,
+        upazila="Sonagazi",
+        message=msg,
+        severity=SeverityLevel.CRITICAL,
+        people=48,
+        households=12,
+        needs="Boat Rescue, Food",
+        status=ReportStatus.UNVERIFIED,
+        lat=22.8500,
+        lon=91.3900,
+        created_at=base + timedelta(hours=3, minutes=5),
+    )
+    db_session.flush()
+
+    clusters = cluster_duplicates(db_session, upazila="Sonagazi")
+    target = next((c for c in clusters if {r1.id, r2.id, r3.id}.issubset(set(c.report_ids))), None)
+    assert target is not None, f"Expected all 3 identical reports to cluster, got {clusters}"
+    assert set(target.report_ids) == {r1.id, r2.id, r3.id}
+
+    # Reports must never be deleted or merged automatically.
+    remaining = (
+        db_session.query(CommunityReport)
+        .filter(CommunityReport.id.in_([r1.id, r2.id, r3.id]))
+        .count()
+    )
+    assert remaining == 3
+
+
+def test_cluster_identical_sms_without_coordinates(db_session):
+    """Three identical SMS messages from the same upazila group even without GPS coordinates."""
+    base = datetime(2026, 12, 25, 14, 0, 0, tzinfo=timezone.utc)
+    msg = "Sonagazi Sadar e pani 4 feet uthse. 12 poribar panibondi, boat rescue o dry food dorkar."
+    ids = [90111, 90112, 90113]
+    for idx, rid in enumerate(ids):
+        _make_report(
+            db_session,
+            report_id=rid,
+            upazila="Sonagazi",
+            message=msg,
+            severity=SeverityLevel.CRITICAL,
+            lat=None,
+            lon=None,
+            created_at=base + timedelta(minutes=idx * 5),
+        )
+    db_session.flush()
+
+    clusters = cluster_duplicates(db_session, upazila="Sonagazi")
+    target = next((c for c in clusters if set(ids).issubset(set(c.report_ids))), None)
+    assert target is not None, f"Expected coordinate-less duplicates to cluster, got {clusters}"
+    assert (
+        db_session.query(CommunityReport).filter(CommunityReport.id.in_(ids)).count()
+        == 3
+    )
 
 
 # ── Recommendations ────────────────────────────────────────────────────────
@@ -577,6 +759,117 @@ def test_forecast_reports_need_categories(db_session):
     categories = {b["category"] for b in row.category_breakdown}
     assert "FOOD" in categories
     assert "MEDICINE" in categories
+
+
+def test_forecast_scopes_capacity_to_operating_upazila_and_sums_delivered_units(db_session):
+    """
+    Stock held by a provider that does not operate in Fulgazi must not mark
+    Fulgazi as 100% covered, people-only counts convert cleanly to households,
+    and delivered_quantity sums delivered item units rather than convoy count.
+    """
+    from datetime import datetime, timezone
+    from backend.app.models.assignment import ReliefAssignment
+    from backend.app.models.delivery import DeliveryItem, ReliefDelivery
+    from backend.app.models.enums import AssignmentStatus, ProviderType
+    from backend.app.models.provider import ReliefProvider, ReliefResource
+
+    local_provider = ReliefProvider(
+        id=90411,
+        name="Fulgazi Food Provider",
+        type=ProviderType.LOCAL_NGO,
+        contact_person="Lead A",
+        phone="+8801700000011",
+        operating_upazilas='["Fulgazi"]',
+        is_verified=True,
+        is_available=True,
+    )
+    remote_provider = ReliefProvider(
+        id=90412,
+        name="Remote Water Provider",
+        type=ProviderType.LOCAL_NGO,
+        contact_person="Lead B",
+        phone="+8801700000012",
+        operating_upazilas='["Sonagazi"]',
+        is_verified=True,
+        is_available=True,
+    )
+    db_session.add_all([local_provider, remote_provider])
+    db_session.add_all(
+        [
+            ReliefResource(
+                id=90413,
+                provider_id=90411,
+                category=ResourceCategory.FOOD,
+                item_name="Food Packs",
+                available_qty=100,
+                reserved_qty=0,
+                delivered_qty=0,
+                unit="packages",
+            ),
+            ReliefResource(
+                id=90414,
+                provider_id=90412,
+                category=ResourceCategory.WATER,
+                item_name="Water",
+                available_qty=4000,
+                reserved_qty=0,
+                delivered_qty=0,
+                unit="liters",
+            ),
+        ]
+    )
+    # People-only report (60 people -> 15 households -> 15 Food + 45 Water = 60 units)
+    _make_report(
+        db_session,
+        report_id=90033,
+        upazila="Fulgazi",
+        households=0,
+        people=60,
+        needs="Food, Drinking Water",
+    )
+
+    asg = ReliefAssignment(
+        id=90415,
+        provider_id=90411,
+        destination_division="Chittagong",
+        destination_district="Feni",
+        destination_upazila="Fulgazi",
+        allocated_resources='[{"category": "FOOD", "quantity": 10}]',
+        status=AssignmentStatus.DELIVERED,
+        delivered_at=datetime.now(timezone.utc),
+    )
+    db_session.add(asg)
+    db_session.flush()
+    delivery = ReliefDelivery(
+        id=90416,
+        assignment_id=90415,
+        status=AssignmentStatus.DELIVERED,
+        people_served=40,
+        households_served=10,
+    )
+    db_session.add(delivery)
+    db_session.flush()
+    db_session.add(
+        DeliveryItem(
+            id=90417,
+            delivery_id=90416,
+            resource_category=ResourceCategory.FOOD,
+            item_name="Food Packs",
+            quantity_delivered=10,
+            unit="packages",
+        )
+    )
+    db_session.flush()
+
+    rows = forecast_by_upazila(db_session, upazila="Fulgazi")
+    row = next(r for r in rows if r.upazila == "Fulgazi")
+    assert row.required_quantity == 60
+    assert row.available_capacity == 15
+    assert row.projected_shortfall == 45
+    assert row.outstanding_quantity == 60
+    assert row.delivered_quantity == 10
+    assert row.coverage_ratio == 0.25
+    assert row.trend == "SHORTFALL"
 
 
 # ── HTTP surface ───────────────────────────────────────────────────────────

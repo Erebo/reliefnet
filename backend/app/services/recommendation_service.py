@@ -22,6 +22,7 @@ see why one provider was picked over another.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set
 
@@ -193,7 +194,12 @@ def sector_requirements(db: Session, upazila: str) -> List[CategoryNeed]:
     reports_by_category: Dict[ResourceCategory, int] = {}
 
     for report in reports:
-        hh = report.households_affected or 0
+        if report.households_affected and report.households_affected > 0:
+            hh = report.households_affected
+        elif report.people_affected and report.people_affected > 0:
+            hh = max(1, math.ceil(report.people_affected / PEOPLE_PER_HOUSEHOLD))
+        else:
+            hh = 0
         seen_categories: Set[ResourceCategory] = set()
         for need in _parse_needs(report.need_type):
             category = resolve_need_category(need)

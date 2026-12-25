@@ -96,6 +96,7 @@ export interface ForecastRow {
   open_reports: number;
   delivered_quantity: number;
   required_quantity: number;
+  outstanding_quantity?: number;
   available_capacity: number;
   coverage_ratio: number;
   projected_shortfall: number;
