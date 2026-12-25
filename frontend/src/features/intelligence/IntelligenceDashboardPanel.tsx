@@ -34,6 +34,7 @@ import { intelligenceApi } from '../../api/intelligenceApi';
 import { normaliseDashboard } from './dashboardShape';
 import { SideDrawer } from '../../components/ui/SideDrawer';
 import { ErrorBoundary } from '../../components/ui/ErrorBoundary';
+import { formatDate } from '../../lib/utils';
 import type {
   DuplicateReport,
   ForecastSummary,
@@ -69,7 +70,13 @@ const GAP_SEVERITY_STYLE: Record<string, string> = {
 
 type SectionStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-export const IntelligenceDashboardContent: React.FC = () => {
+interface IntelligenceDashboardContentProps {
+  onOpenReport?: (reportId: number) => void;
+}
+
+export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContentProps> = ({
+  onOpenReport,
+}) => {
   const navigate = useNavigate();
 
   const [status, setStatus] = useState<SectionStatus>('loading');
@@ -77,6 +84,7 @@ export const IntelligenceDashboardContent: React.FC = () => {
   const [data, setData] = useState<IntelligenceDashboard | null>(null);
 
   const [selectedUpazila, setSelectedUpazila] = useState<string>('');
+  const [availableSectors, setAvailableSectors] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -86,7 +94,12 @@ export const IntelligenceDashboardContent: React.FC = () => {
         selectedUpazila || undefined,
         10,
       );
-      setData(normaliseDashboard(response.data));
+      const normalised = normaliseDashboard(response.data);
+      setData(normalised);
+      const rowSectors = (normalised.forecast?.rows ?? []).map((r) => r.upazila).filter(Boolean);
+      if (rowSectors.length > 0) {
+        setAvailableSectors((prev) => Array.from(new Set([...prev, ...rowSectors])).sort());
+      }
       setStatus('ready');
     } catch (err: any) {
       // Prefer the interceptor's message (which explains a misrouted or 404
@@ -120,9 +133,9 @@ export const IntelligenceDashboardContent: React.FC = () => {
             className="px-2.5 py-1.5 text-[11px] font-semibold bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           >
             <option value="">All sectors</option>
-            {(forecast?.rows ?? []).map((r) => (
-              <option key={r.upazila} value={r.upazila}>
-                {r.upazila}
+            {availableSectors.map((sector) => (
+              <option key={sector} value={sector}>
+                {sector}
               </option>
             ))}
           </select>
@@ -137,8 +150,9 @@ export const IntelligenceDashboardContent: React.FC = () => {
         </div>
 
         {data && (
-          <div className="text-[10px] font-mono text-slate-400">
-            {data.gap_count} gap{data.gap_count === 1 ? '' : 's'} · {data.triage.queue_length} queued
+          <div className="text-[10px] font-mono text-slate-500">
+            LIVE DB · {data.gap_count} gap{data.gap_count === 1 ? '' : 's'} · {data.triage.queue_length} queued
+            {(data as any).generated_at ? ` · ${formatDate((data as any).generated_at)}` : ''}
           </div>
         )}
       </div>
@@ -354,7 +368,13 @@ export const IntelligenceDashboardContent: React.FC = () => {
                       </div>
 
                       <button
-                        onClick={() => navigate(`/reports/${item.report_id}`)}
+                        onClick={() => {
+                          if (onOpenReport) {
+                            onOpenReport(item.report_id);
+                          } else {
+                            navigate(`/reports/${item.report_id}`);
+                          }
+                        }}
                         className="mt-2 flex items-center gap-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-700"
                       >
                         Open report <ArrowRight className="w-3 h-3" />
@@ -399,7 +419,13 @@ export const IntelligenceDashboardContent: React.FC = () => {
                       {cluster.report_ids.map((rid) => (
                         <button
                           key={rid}
-                          onClick={() => navigate(`/reports/${rid}`)}
+                          onClick={() => {
+                            if (onOpenReport) {
+                              onOpenReport(rid);
+                            } else {
+                              navigate(`/reports/${rid}`);
+                            }
+                          }}
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
                             rid === cluster.representative_report_id
                               ? 'bg-slate-900 text-white border-slate-900'
@@ -569,8 +595,19 @@ export const IntelligenceDashboardContent: React.FC = () => {
  * The dashboard is a dense, live surface. Keeping it behind a button leaves
  * the overview page uncrowded while the data stays one click away.
  */
-export const IntelligenceDrawer: React.FC = () => {
+interface IntelligenceDrawerProps {
+  onSelectReport?: (reportId: number) => void;
+}
+
+export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({ onSelectReport }) => {
   const [isOpen, setIsOpen] = useState(false);
+
+  const handleOpenReport = (reportId: number) => {
+    setIsOpen(false);
+    if (onSelectReport) {
+      onSelectReport(reportId);
+    }
+  };
 
   return (
     <>
@@ -594,7 +631,7 @@ export const IntelligenceDrawer: React.FC = () => {
         width="xl"
       >
         <ErrorBoundary label="Intelligence dashboard">
-          <IntelligenceDashboardContent />
+          <IntelligenceDashboardContent onOpenReport={onSelectReport ? handleOpenReport : undefined} />
         </ErrorBoundary>
       </SideDrawer>
     </>

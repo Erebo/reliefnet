@@ -19,7 +19,7 @@ import { Institution, FloodSimulation, ReliefAssignment, ReliefProvider } from '
 import { apiClient } from '../../api/client';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { InlineErrorAlert } from '../../components/ui/InlineErrorAlert';
-import { getApiErrorMessage } from '../../lib/utils';
+import { formatDate, getApiErrorMessage } from '../../lib/utils';
 import { useScenario } from '../../context/ScenarioContext';
 import { useMapState } from '../../context/MapStateContext';
 import { feniSarData, noakhaliSarData, sylhetSarData } from './sarFloodData';
@@ -893,14 +893,14 @@ export const MapLibreMap: React.FC<MapProps> = ({
               )}
               <div className="min-w-0">
                 <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                  {panelMode === 'AREA_OVERVIEW' && <><span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" /><span>Flood Area Overview</span></>}
+                  {panelMode === 'AREA_OVERVIEW' && <><span className="w-2 h-2 rounded-full bg-amber-400" /><span>Flood Scenario Overview</span></>}
                   {panelMode === 'INSTITUTION_DETAILS' && <><span className="w-2 h-2 rounded-full bg-emerald-400" /><span>Contact & Verify</span></>}
                   {panelMode === 'VERIFY_FORM' && <><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /><span>Record Verification</span></>}
                   {panelMode === 'ASSIGN_RELIEF' && <><Send className="w-3.5 h-3.5 text-sky-400" /><span>Notify Relief Provider</span></>}
                   {panelMode === 'TRACK_OPERATION' && <><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /><span>Provider Notified</span></>}
                 </div>
                 <div className="text-[10px] text-slate-400 truncate">
-                  {selectedInst?.name || `${activeScenario.district} — ${activeScenario.severity}`}
+                  {selectedInst?.name || `${activeScenario.district} — Historical Reference (${activeScenario.sar_metadata.acquisition.slice(0, 7)})`}
                 </div>
               </div>
             </div>
@@ -915,43 +915,49 @@ export const MapLibreMap: React.FC<MapProps> = ({
             {/* AREA OVERVIEW */}
             {panelMode === 'AREA_OVERVIEW' && (
               <div className="space-y-3.5">
-                {/* Scenario Stats */}
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3.5 space-y-2.5">
-                  <div className="flex items-center justify-between">
+                {/* Scenario Stats (Historical / Simulated Reference) */}
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-black text-sm text-slate-900">{activeScenario.name}</span>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${severityBadge[activeScenario.severity] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                       {activeScenario.severity}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-red-200">
-                    <div className="text-center p-2 bg-white rounded-lg border border-red-100">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono font-bold">
+                      HISTORICAL · SIMULATED ({activeScenario.sar_metadata.acquisition.slice(0, 10)})
+                    </span>
+                    <span className="text-amber-800">Not live flood telemetry</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200">
+                    <div className="text-center p-2 bg-white rounded-lg border border-amber-100">
                       <div className="text-lg font-black text-red-600 font-mono">{(activeScenario.affected_population / 1000).toFixed(0)}K</div>
-                      <div className="text-[10px] text-slate-500 font-semibold">People Affected</div>
+                      <div className="text-[10px] text-slate-500 font-semibold">2024 Event Est.</div>
                     </div>
-                    <div className="text-center p-2 bg-white rounded-lg border border-red-100">
+                    <div className="text-center p-2 bg-white rounded-lg border border-amber-100">
                       <div className="text-lg font-black text-orange-600 font-mono">{activeScenario.water_depth.split(' ')[0]}</div>
-                      <div className="text-[10px] text-slate-500 font-semibold">Water Depth (m)</div>
+                      <div className="text-[10px] text-slate-500 font-semibold">Modeled Depth (m)</div>
                     </div>
                   </div>
                   <div className="text-[11px] text-slate-600">
-                    <span className="font-bold text-slate-800">Affected: </span>
+                    <span className="font-bold text-slate-800">Scenario Upazilas: </span>
                     {activeScenario.affected_upazilas.join(', ')}
                   </div>
                 </div>
 
-                {/* Satellite SAR Sensor Telemetry */}
+                {/* Satellite SAR Sensor Reference Metadata */}
                 {activeScenario.sar_metadata && (
                   <div className="bg-slate-900 text-slate-200 rounded-lg p-3 space-y-2 border border-slate-800 shadow-md">
                     <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
                       <div className="flex items-center gap-1.5 font-bold text-sky-400 text-xs">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
-                        </span>
-                        <span>Copernicus Sentinel-1 SAR</span>
+                        <span className="inline-flex rounded-full h-2 w-2 bg-amber-400" />
+                        <span>Sentinel-1 SAR Reference</span>
                       </div>
-                      <span className="text-[9px] bg-sky-950 text-sky-300 border border-sky-800 px-1.5 py-0.5 rounded font-mono font-bold">10m C-Band</span>
+                      <span className="text-[9px] bg-amber-950 text-amber-300 border border-amber-700 px-1.5 py-0.5 rounded font-mono font-bold">HISTORICAL 2024</span>
                     </div>
+                    <p className="text-[10px] text-amber-200/90 leading-snug">
+                      {activeScenario.sar_metadata.referenceNote}
+                    </p>
                     <div className="grid grid-cols-2 gap-2 text-[10px]">
                       <div>
                         <span className="text-slate-400 block">Acquisition:</span>
@@ -977,7 +983,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="font-black text-slate-900 text-[11px] uppercase tracking-wider">
-                      Verification Points ({institutions.length})
+                      Live DB Verification Points ({institutions.length})
                     </div>
                     <span className="text-[10px] text-slate-500">Click dot or row to contact</span>
                   </div>
@@ -988,6 +994,11 @@ export const MapLibreMap: React.FC<MapProps> = ({
                     />
                   )}
                   <div className="space-y-1.5 max-h-52 overflow-y-auto">
+                    {institutions.length === 0 && !institutionsError && (
+                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-500 text-center">
+                        No verification institutions recorded for {activeScenario.district}.
+                      </div>
+                    )}
                     {nearbyPoints.map(inst => (
                       <div
                         key={inst.id}
@@ -1039,6 +1050,20 @@ export const MapLibreMap: React.FC<MapProps> = ({
                       <span>Distance:</span>
                       <strong className="text-emerald-700">{calculateDistance(activeScenario.center.lat, activeScenario.center.lon, selectedInst.latitude, selectedInst.longitude)} km</strong>
                     </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>DB Status:</span>
+                      <strong className="text-slate-900">{selectedInst.verification_status}</strong>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Source:</span>
+                      <strong className="text-slate-700 text-right">{selectedInst.source || 'BANBEIS / OSM'}</strong>
+                    </div>
+                    {selectedInst.last_verified_at && (
+                      <div className="flex justify-between text-slate-600">
+                        <span>Last Verified:</span>
+                        <strong className="text-slate-700">{formatDate(selectedInst.last_verified_at)}</strong>
+                      </div>
+                    )}
                   </div>
                 </div>
 

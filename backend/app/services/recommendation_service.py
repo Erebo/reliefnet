@@ -32,14 +32,57 @@ from backend.app.models.provider import ReliefProvider
 from backend.app.models.report import CommunityReport
 
 # How the platform's need vocabulary maps onto ledger resource categories.
+# Keys are normalised to lowercase so variants across SMS, seed data, and UI
+# ("Drinking Water", "Clean Water", "Rescue Boat", "Boat Evacuation") never get dropped.
 NEED_TO_CATEGORY = {
-    "Food": ResourceCategory.FOOD,
-    "Water": ResourceCategory.WATER,
-    "Medicine": ResourceCategory.MEDICINE,
-    "Hygiene": ResourceCategory.HYGIENE,
-    "Shelter": ResourceCategory.SHELTER,
-    "Boat Rescue": ResourceCategory.BOAT,
+    "food": ResourceCategory.FOOD,
+    "dry food": ResourceCategory.FOOD,
+    "emergency food": ResourceCategory.FOOD,
+    "ration": ResourceCategory.FOOD,
+    "rice": ResourceCategory.FOOD,
+    "water": ResourceCategory.WATER,
+    "clean water": ResourceCategory.WATER,
+    "drinking water": ResourceCategory.WATER,
+    "purified water": ResourceCategory.WATER,
+    "medicine": ResourceCategory.MEDICINE,
+    "medical": ResourceCategory.MEDICINE,
+    "first aid": ResourceCategory.MEDICINE,
+    "saline": ResourceCategory.MEDICINE,
+    "hygiene": ResourceCategory.HYGIENE,
+    "hygiene kit": ResourceCategory.HYGIENE,
+    "hygiene kits": ResourceCategory.HYGIENE,
+    "shelter": ResourceCategory.SHELTER,
+    "tent": ResourceCategory.SHELTER,
+    "tarp": ResourceCategory.SHELTER,
+    "tarpaulin": ResourceCategory.SHELTER,
+    "boat": ResourceCategory.BOAT,
+    "boat rescue": ResourceCategory.BOAT,
+    "rescue boat": ResourceCategory.BOAT,
+    "boat evacuation": ResourceCategory.BOAT,
 }
+
+
+def resolve_need_category(raw_need: str) -> Optional[ResourceCategory]:
+    """Map a free-form need label onto a canonical ResourceCategory."""
+    key = " ".join(raw_need.strip().lower().split())
+    if not key:
+        return None
+    direct = NEED_TO_CATEGORY.get(key)
+    if direct is not None:
+        return direct
+    if "water" in key:
+        return ResourceCategory.WATER
+    if "boat" in key or "rescue" in key or "evacuat" in key:
+        return ResourceCategory.BOAT
+    if "food" in key or "ration" in key or "rice" in key:
+        return ResourceCategory.FOOD
+    if "med" in key or "saline" in key or "doctor" in key:
+        return ResourceCategory.MEDICINE
+    if "hygiene" in key or "sanit" in key:
+        return ResourceCategory.HYGIENE
+    if "shelter" in key or "tent" in key or "tarp" in key:
+        return ResourceCategory.SHELTER
+    return None
 
 # People per household, used to turn a household count into a supply target.
 PEOPLE_PER_HOUSEHOLD = 4
@@ -151,10 +194,12 @@ def sector_requirements(db: Session, upazila: str) -> List[CategoryNeed]:
 
     for report in reports:
         hh = report.households_affected or 0
+        seen_categories: Set[ResourceCategory] = set()
         for need in _parse_needs(report.need_type):
-            category = NEED_TO_CATEGORY.get(need)
-            if category is None:
+            category = resolve_need_category(need)
+            if category is None or category in seen_categories:
                 continue
+            seen_categories.add(category)
             households_by_category[category] = (
                 households_by_category.get(category, 0) + hh
             )

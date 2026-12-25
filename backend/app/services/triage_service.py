@@ -37,7 +37,7 @@ WEIGHT_CONFIDENCE = 10.0
 # Need categories that imply a life-safety dependency rather than a
 # material shortfall.  A family without a boat cannot be reached; a family
 # without a second bag of rice can wait.
-URGENT_NEEDS = {"Boat Rescue", "Medicine", "Shelter"}
+URGENT_NEEDS = {"boat rescue", "rescue boat", "boat evacuation", "boat", "medicine", "medical", "shelter"}
 
 # People affected at which the population term saturates.
 PEOPLE_SATURATION = 200.0
@@ -160,7 +160,7 @@ def score_report(report: CommunityReport) -> TriageScore:
 
     # 4. Life-safety needs
     needs = _parse_needs(report.need_type)
-    urgent_hits = [n for n in needs if n in URGENT_NEEDS]
+    urgent_hits = [n for n in needs if n.lower() in URGENT_NEEDS]
     if urgent_hits:
         need_factor = min(1.0, len(urgent_hits) / 2.0)
         need_points = WEIGHT_NEEDS * need_factor
@@ -219,7 +219,7 @@ def score_report(report: CommunityReport) -> TriageScore:
 
 
 def triage_pending_reports(
-    db: Session, limit: int = 50
+    db: Session, limit: int = 50, upazila: Optional[str] = None
 ) -> List[TriageScore]:
     """
     Score the reports that are still awaiting a dispatch decision.
@@ -227,7 +227,7 @@ def triage_pending_reports(
     Reports already assigned or resolved are excluded: they are out of the
     queue, not low priority.
     """
-    reports = (
+    query = (
         db.query(CommunityReport)
         .filter(
             CommunityReport.status.in_(
@@ -240,10 +240,10 @@ def triage_pending_reports(
             ),
             CommunityReport.assignment_id.is_(None),
         )
-        .order_by(CommunityReport.created_at.desc())
-        .limit(limit)
-        .all()
     )
+    if upazila and upazila.strip():
+        query = query.filter(CommunityReport.upazila.ilike(upazila.strip()))
+    reports = query.order_by(CommunityReport.created_at.desc()).limit(limit).all()
     return [score_report(r) for r in reports]
 
 

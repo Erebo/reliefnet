@@ -215,3 +215,126 @@ def test_assignment_missing_division_422_and_missing_delivery_404(client, auth_h
         ],
     }, headers=headers)
     assert bad_delivery.status_code == 404
+
+
+def test_flood_simulations_marked_as_mock_simulations():
+    """flood_simulations.json must match About/docs: SIMULATION and is_mock=True."""
+    with open("data/flood/flood_simulations.json", "r", encoding="utf-8") as fh:
+        scenarios = json.load(fh)
+    assert len(scenarios) >= 3
+    for s in scenarios:
+        assert s["source_label"] == "SIMULATION"
+        props = s["geojson_polygon"]["properties"]
+        assert props["is_mock"] is True
+        assert props["data_classification"] == "HISTORICAL_SIMULATION"
+
+
+def test_need_variants_not_dropped_in_recommendations_and_forecast(db_session):
+    """Variants like Clean Water, Drinking Water, and Rescue Boat must map cleanly."""
+    from backend.app.models.enums import ReportSource, ReportStatus, ResourceCategory, SeverityLevel
+    from backend.app.models.report import CommunityReport
+    from backend.app.services.forecast_service import forecast_by_upazila
+    from backend.app.services.recommendation_service import sector_requirements
+
+    db_session.add(
+        CommunityReport(
+            id=95001,
+            source=ReportSource.SMS,
+            raw_message="Need clean water, drinking water, rescue boat, and dry food",
+            district="Feni",
+            upazila="VariantSector",
+            need_type="Clean Water, Drinking Water, Rescue Boat, Food",
+            severity=SeverityLevel.CRITICAL,
+            households_affected=20,
+            people_affected=80,
+            is_trapped=True,
+            status=ReportStatus.UNVERIFIED,
+            location_confidence="HIGH",
+        )
+    )
+    db_session.flush()
+
+    reqs = sector_requirements(db_session, "VariantSector")
+    cats = {r.category for r in reqs}
+    assert cats == {ResourceCategory.WATER, ResourceCategory.BOAT, ResourceCategory.FOOD}
+    water_req = next(r for r in reqs if r.category == ResourceCategory.WATER)
+    # Two water aliases in one report must not double-count households
+    assert water_req.households == 20
+
+    rows = forecast_by_upazila(db_session, upazila="VariantSector")
+    assert len(rows) == 1
+    assert {b["category"] for b in rows[0].category_breakdown} == {"WATER", "BOAT", "FOOD"}
+
+
+def test_intelligence_dashboard_filters_all_sections_by_upazila(client, db_session, auth_headers_factory):
+    """Passing ?upazila=... must filter triage, forecast, and gaps, not only duplicates."""
+    from backend.app.models.enums import ReportSource, ReportStatus, SeverityLevel
+    from backend.app.models.report import CommunityReport
+
+    headers = auth_headers_factory("OPERATOR")
+    db_session.add_all([
+        CommunityReport(
+            id=95101,
+            source=ReportSource.SMS,
+            raw_message="Sonagazi urgent water",
+            district="Feni",
+            upazila="AlphaSector",
+            need_type="Food",
+            severity=SeverityLevel.CRITICAL,
+            households_affected=30,
+            people_affected=120,
+            is_trapped=True,
+            status=ReportStatus.VERIFIED,
+            location_confidence="HIGH",
+        ),
+        CommunityReport(
+            id=95102,
+            source=ReportSource.SMS,
+            raw_message="Parshuram urgent rescue boat",
+            district="Feni",
+            upazila="BetaSector",
+            need_type="Rescue Boat",
+            severity=SeverityLevel.CRITICAL,
+            households_affected=15,
+            people_affected=60,
+            is_trapped=True,
+            status=ReportStatus.VERIFIED,
+            location_confidence="HIGH",
+        ),
+    ])
+    db_session.flush()
+
+    res = client.get("/api/v1/intelligence/dashboard?upazila=BetaSector", headers=headers)
+    assert res.status_code == 200, res.text
+    body = res.json()
+
+    assert body["generated_at"] is not None
+    assert [row["upazila"] for row in body["forecast"]["rows"]] == ["BetaSector"]
+    assert all(item["report_id"] == 95102 for item in body["triage"]["items"])
+    assert all((g["upazila"] or "") == "BetaSector" for g in body["gaps"])
+
+
+def test_overview_metrics_and_report_verify_persistence(client, auth_headers_factory):
+    """Overview metrics and quick report verification must persist in DB."""
+    headers = auth_headers_factory("OPERATOR")
+    before = client.get("/api/v1/overview/metrics", headers=headers).json()
+    assert "last_updated" in before
+
+    sms = client.post(
+        "/api/v1/sms/simulate",
+        json={"sender": "+8801711112222", "message": "Fulgazi e pani barse, 15 poribar khabar dorkar"},
+        headers=headers,
+    )
+    assert sms.status_code == 200
+    report_id = sms.json()["report_id"]
+
+    mid = client.get("/api/v1/overview/metrics", headers=headers).json()
+    assert mid["total_reports"] == before["total_reports"] + 1
+    assert mid["pending_verifications"] == before["pending_verifications"] + 1
+
+    patch_res = client.patch(f"/api/v1/reports/{report_id}", json={"status": "VERIFIED"}, headers=headers)
+    assert patch_res.status_code == 200
+    assert patch_res.json()["status"] == "VERIFIED"
+
+    after = client.get("/api/v1/overview/metrics", headers=headers).json()
+    assert after["pending_verifications"] == before["pending_verifications"]

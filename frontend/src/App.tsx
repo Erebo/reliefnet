@@ -62,6 +62,7 @@ export const App: React.FC = () => {
                   <Route path="/" element={<AppLayout />}>
                     <Route index element={<RootRedirect />} />
                     <Route path="overview" element={<ProtectedRoute><OverviewPage /></ProtectedRoute>} />
+                    <Route path="reports/:reportId" element={<ProtectedRoute><OverviewPage /></ProtectedRoute>} />
                     <Route path="map" element={<ProtectedRoute><MapPage /></ProtectedRoute>} />
                     <Route path="operations" element={<ProtectedRoute><OperationsPage /></ProtectedRoute>} />
                     <Route path="about" element={<ProtectedRoute><AboutPage /></ProtectedRoute>} />

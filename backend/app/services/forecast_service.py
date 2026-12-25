@@ -88,7 +88,7 @@ def _fleet_capacity(db: Session) -> Dict[ResourceCategory, int]:
 
 
 def forecast_by_upazila(
-    db: Session, window_days: int = DEFAULT_WINDOW_DAYS
+    db: Session, window_days: int = DEFAULT_WINDOW_DAYS, upazila: Optional[str] = None
 ) -> List[ForecastRow]:
     """
     Build a demand-vs-capacity forecast for every sector with open need.
@@ -98,14 +98,12 @@ def forecast_by_upazila(
     Feni is fine, not just that it is missing from the list.
     """
     from backend.app.services.recommendation_service import (
-        NEED_TO_CATEGORY,
-        REQUIREMENT_PER_HOUSEHOLD,
         sector_requirements,
     )
 
     capacity = _fleet_capacity(db)
 
-    open_reports = (
+    query = (
         db.query(CommunityReport)
         .filter(
             CommunityReport.assignment_id.is_(None),
@@ -118,8 +116,10 @@ def forecast_by_upazila(
                 ]
             ),
         )
-        .all()
     )
+    if upazila and upazila.strip():
+        query = query.filter(CommunityReport.upazila.ilike(upazila.strip()))
+    open_reports = query.all()
 
     by_upazila: Dict[str, List[CommunityReport]] = {}
     for report in open_reports:
@@ -204,9 +204,11 @@ def forecast_by_upazila(
     return rows
 
 
-def forecast_summary(db: Session, window_days: int = DEFAULT_WINDOW_DAYS) -> Dict[str, object]:
+def forecast_summary(
+    db: Session, window_days: int = DEFAULT_WINDOW_DAYS, upazila: Optional[str] = None
+) -> Dict[str, object]:
     """Top-line totals for the forecast, suitable for a KPI tile."""
-    rows = forecast_by_upazila(db, window_days=window_days)
+    rows = forecast_by_upazila(db, window_days=window_days, upazila=upazila)
     return {
         "window_days": window_days,
         "sectors_analysed": len(rows),

@@ -5,7 +5,7 @@
     "affected_district": "Feni",
     "affected_upazilas": ["Sonagazi", "Feni Sadar", "Parshuram", "Fulgazi", "Chhagalnaiya"],
     "water_level_m_est": 2.4,
-    "source_label": "COPERNICUS_SENTINEL_1_SAR",
+    "source_label": "SIMULATION",
     "is_active": true,
     "center_lat": 22.95,
     "center_lon": 91.41,
@@ -60,7 +60,9 @@
         "severity": "CRITICAL",
         "inundation_depth": "1.8 - 3.2 meters",
         "affected_population_est": 185000,
-        "is_mock": false
+        "data_classification": "HISTORICAL_SIMULATION",
+        "reference_note": "Simulated polygon modeled after August 2024 flood extent (not live telemetry)",
+        "is_mock": true
       }
     }
   },
@@ -70,7 +72,7 @@
     "affected_district": "Noakhali",
     "affected_upazilas": ["Companiganj", "Senbagh", "Subarnachar"],
     "water_level_m_est": 1.6,
-    "source_label": "COPERNICUS_SENTINEL_1_SAR",
+    "source_label": "SIMULATION",
     "is_active": true,
     "center_lat": 22.76,
     "center_lon": 91.22,
@@ -109,7 +111,9 @@
         "severity": "SEVERE",
         "inundation_depth": "1.2 - 2.0 meters",
         "affected_population_est": 94000,
-        "is_mock": false
+        "data_classification": "HISTORICAL_SIMULATION",
+        "reference_note": "Simulated polygon modeled after August 2024 coastal surge extent (not live telemetry)",
+        "is_mock": true
       }
     }
   },
@@ -119,7 +123,7 @@
     "affected_district": "Sylhet",
     "affected_upazilas": ["Gowainghat", "Companiganj", "Jaintapur"],
     "water_level_m_est": 3.1,
-    "source_label": "COPERNICUS_SENTINEL_1_SAR",
+    "source_label": "SIMULATION",
     "is_active": true,
     "center_lat": 25.07,
     "center_lon": 91.93,
@@ -157,7 +161,9 @@
         "severity": "HIGH",
         "inundation_depth": "2.5 - 4.0 meters",
         "affected_population_est": 210000,
-        "is_mock": false
+        "data_classification": "HISTORICAL_SIMULATION",
+        "reference_note": "Simulated polygon modeled after June 2024 flash flood extent (not live telemetry)",
+        "is_mock": true
       }
     }
   }

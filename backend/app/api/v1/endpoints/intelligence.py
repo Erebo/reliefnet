@@ -11,6 +11,7 @@ the dashboard can render them together:
   * `/intelligence/dashboard`     — all of the above, for one request
 """
 
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Query
@@ -138,13 +139,16 @@ def get_intelligence_dashboard(
     Backs the Operations & Command dashboard so it renders from a single
     request rather than five.
     """
-    triage = triage_pending_reports(db, limit=limit)
+    triage = triage_pending_reports(db, limit=limit, upazila=upazila)
     triage.sort(key=lambda s: s.score, reverse=True)
 
     duplicates = find_duplicates(db, upazila=upazila)
     clusters = cluster_duplicates(db, upazila=upazila)
-    forecast = forecast_summary(db)
+    forecast = forecast_summary(db, upazila=upazila)
     gaps = detect_operational_gaps(db)
+    if upazila and upazila.strip():
+        target = upazila.strip().lower()
+        gaps = [g for g in gaps if (g.upazila or "").strip().lower() == target]
 
     recommendations = []
     coverage = None
@@ -165,7 +169,7 @@ def get_intelligence_dashboard(
         ]
 
     return {
-        "generated_at": None,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "upazila": upazila,
         "triage": {
             "queue_length": len(triage),

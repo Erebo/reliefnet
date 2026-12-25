@@ -22,7 +22,7 @@ import { apiClient } from '../api/client';
 import { ReliefAssignment, AssignmentStatus, ReliefProvider, Institution } from '../types';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { InlineErrorAlert } from '../components/ui/InlineErrorAlert';
-import { getApiErrorMessage } from '../lib/utils';
+import { formatDate, getApiErrorMessage } from '../lib/utils';
 import { Modal } from '../components/ui/Modal';
 
 export const OperationsPage: React.FC = () => {
@@ -172,6 +172,7 @@ export const OperationsPage: React.FC = () => {
       setAssignments(prev => [res.data, ...prev]);
       setDispatchModalOpen(false);
       setActionSuccess(`Operation #${res.data.id} created and provider notified for ${res.data.destination_upazila}, ${res.data.destination_district}.`);
+      await fetchData();
     } catch (err) {
       setDispatchError(getApiErrorMessage(err, 'Failed to notify provider and create assignment.'));
     } finally {
@@ -234,6 +235,7 @@ export const OperationsPage: React.FC = () => {
       );
       setDeliveryModalOpen(false);
       setActionSuccess(`Delivery confirmed for Operation #${selectedAssignment.id} (${householdsServed} households served).`);
+      await fetchData();
     } catch (err) {
       setDeliveryError(getApiErrorMessage(err, 'Failed to confirm ground delivery.'));
     } finally {
@@ -332,14 +334,30 @@ export const OperationsPage: React.FC = () => {
               Humanitarian Relief Providers ({providers.length})
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Verified partner organizations with active stock ledgers and emergency deployment units.
+              Partner organizations with live double-entry stock ledgers (available, reserved, delivered).
             </p>
           </div>
+          <span className="text-[10px] font-mono text-slate-500">LIVE DB LEDGER</span>
         </div>
 
+        {loading && providers.length === 0 ? (
+          <div className="p-8 bg-white border border-slate-200 rounded-xl text-center text-xs text-slate-500">
+            Loading relief providers and stock ledgers…
+          </div>
+        ) : providers.length === 0 ? (
+          <div className="p-8 bg-white border border-slate-200 rounded-xl text-center text-xs text-slate-500">
+            No relief providers registered in the database yet.
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {providers.map((p) => {
-            const activeCount = safeAssignments.filter(a => a.provider_id === p.id && a.status !== 'DELIVERED').length;
+            const activeCount = safeAssignments.filter(a => a.provider_id === p.id && a.status !== 'DELIVERED' && a.status !== 'CANCELLED').length;
+            const resources = Array.isArray(p.resources) ? p.resources : [];
+            const latestStockUpdate = resources.reduce<string | null>((latest, r) => {
+              if (!r.last_updated) return latest;
+              return !latest || r.last_updated > latest ? r.last_updated : latest;
+            }, p.updated_at || null);
+
             return (
               <div 
                 key={p.id}
@@ -351,47 +369,73 @@ export const OperationsPage: React.FC = () => {
                       <h3 className="text-sm font-bold text-slate-900 leading-snug">{p.name}</h3>
                       <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                         <Users className="w-3 h-3 text-slate-400" />
-                        <span>Lead: {p.contact_person || 'Disaster Desk'}</span>
+                        <span>Lead: {p.contact_person || 'Not specified'}</span>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[10px] font-bold flex-shrink-0">
-                      CERTIFIED
-                    </span>
+                    <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                      <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[10px] font-bold">
+                        {p.is_verified ? 'CERTIFIED' : 'UNVERIFIED'}
+                      </span>
+                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold border ${
+                        p.is_demo_data
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      }`}>
+                        {p.is_demo_data ? 'DEMO LEDGER' : 'LIVE'}
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Stock Progress Level Visuals */}
+                  {/* Real Double-Entry Stock Ledger */}
                   <div className="space-y-2 bg-slate-50 border border-slate-100 p-2.5 rounded-lg text-xs">
-                    <div className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Available Stock Inventory</div>
-                    
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-[11px] text-slate-600">
-                        <span>Emergency Food Packs:</span>
-                        <strong className="text-slate-900 font-mono">500+ packs</strong>
-                      </div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-amber-500 h-full rounded-full" style={{ width: '85%' }} />
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Stock Inventory</span>
+                      {latestStockUpdate && (
+                        <span className="text-[9px] font-mono text-slate-500">
+                          {formatDate(latestStockUpdate)}
+                        </span>
+                      )}
                     </div>
 
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-[11px] text-slate-600">
-                        <span>Purified Drinking Water:</span>
-                        <strong className="text-slate-900 font-mono">1,200 Liters</strong>
+                    {resources.length === 0 ? (
+                      <div className="text-[11px] text-slate-500 py-2 text-center">
+                        No inventory items recorded for this provider.
                       </div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-sky-500 h-full rounded-full" style={{ width: '70%' }} />
-                      </div>
-                    </div>
+                    ) : (
+                      resources.map((res) => {
+                        const freeQty = Math.max(0, res.available_qty - res.reserved_qty);
+                        const totalPool = Math.max(1, res.available_qty + res.delivered_qty);
+                        const pct = Math.min(100, Math.round((freeQty / totalPool) * 100));
+                        const barColor =
+                          res.category === 'FOOD'
+                            ? 'bg-amber-500'
+                            : res.category === 'WATER'
+                            ? 'bg-sky-500'
+                            : res.category === 'MEDICINE'
+                            ? 'bg-emerald-500'
+                            : 'bg-indigo-500';
 
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-[11px] text-slate-600">
-                        <span>Medical / First Aid Kits:</span>
-                        <strong className="text-slate-900 font-mono">150 Kits</strong>
-                      </div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-emerald-500 h-full rounded-full" style={{ width: '90%' }} />
-                      </div>
-                    </div>
+                        return (
+                          <div key={res.id} className="space-y-1">
+                            <div className="flex justify-between text-[11px] text-slate-600 gap-2">
+                              <span className="truncate" title={res.item_name}>{res.item_name}:</span>
+                              <strong className="text-slate-900 font-mono flex-shrink-0">
+                                {freeQty.toLocaleString()} {res.unit} free
+                              </strong>
+                            </div>
+                            <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                              <div className={`${barColor} h-full rounded-full transition-all`} style={{ width: `${pct}%` }} />
+                            </div>
+                            {(res.reserved_qty > 0 || res.delivered_qty > 0) && (
+                              <div className="text-[9px] font-mono text-slate-500 flex justify-between">
+                                <span>Reserved: {res.reserved_qty.toLocaleString()}</span>
+                                <span>Delivered: {res.delivered_qty.toLocaleString()}</span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
                 </div>
 
@@ -400,18 +444,23 @@ export const OperationsPage: React.FC = () => {
                     {activeCount} Active Convoy{activeCount !== 1 ? 's' : ''}
                   </span>
 
-                  <a
-                    href={`tel:${p.phone || '+8801819876543'}`}
-                    className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors"
-                  >
-                    <Phone className="w-3 h-3" />
-                    <span>Contact</span>
-                  </a>
+                  {p.phone ? (
+                    <a
+                      href={`tel:${p.phone}`}
+                      className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors"
+                    >
+                      <Phone className="w-3 h-3" />
+                      <span>Contact</span>
+                    </a>
+                  ) : (
+                    <span className="text-[10px] text-slate-400 font-mono">Phone protected</span>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
+        )}
       </section>
 
       {/* 🚚 SECTION 2: Active Operations & Convoy Tracker */}
@@ -479,11 +528,13 @@ export const OperationsPage: React.FC = () => {
                         <StatusBadge status={asg.status} size="sm" />
                       </div>
                       <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-3">
-                        <span>Provider: <strong className="text-slate-800">{asg.provider_name || 'BDRCS Relief Team'}</strong></span>
+                        <span>Provider: <strong className="text-slate-800">{asg.provider_name || `Provider #${asg.provider_id}`}</strong></span>
                         <span>•</span>
-                        <span>Beneficiary Target: <strong className="text-slate-800">{asg.target_households || 142} Households</strong></span>
+                        <span>Beneficiary Target: <strong className="text-slate-800">{asg.target_households ? `${asg.target_households} Households` : 'Not specified'}</strong></span>
                         <span>•</span>
-                        <span className="text-red-600 font-semibold">Priority: {asg.priority || 'HIGH'}</span>
+                        <span className="text-red-600 font-semibold">Priority: {asg.priority}</span>
+                        <span>•</span>
+                        <span className="font-mono text-[11px]">{formatDate(asg.created_at)}</span>
                       </div>
                     </div>
 
@@ -515,8 +566,8 @@ export const OperationsPage: React.FC = () => {
                       </span>
                     ))}
                     {items.length === 0 && (
-                      <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-md font-mono text-slate-800">
-                        300 Food Packs • 500L Water • 50 Med Kits
+                      <span className="text-[11px] text-slate-400">
+                        No cargo items recorded.
                       </span>
                     )}
                   </div>

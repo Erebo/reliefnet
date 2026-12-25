@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -70,7 +71,8 @@ def get_overview_metrics(
         "critical_gaps": critical_gaps_count,
         "total_reports": total_reports,
         "total_providers": total_providers,
-        "active_gap_alerts": gaps[:5]
+        "active_gap_alerts": gaps[:5],
+        "last_updated": datetime.now(timezone.utc).isoformat(),
     }
 
 
