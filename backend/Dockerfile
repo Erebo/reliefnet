@@ -18,12 +18,12 @@ COPY scripts/ ./scripts/
 COPY .env.example .env
 
 ENV PYTHONPATH=/app
-ENV PORT=8000
+ENV PORT=7860
 ENV HOST=0.0.0.0
 
-EXPOSE 8000
+EXPOSE 7860
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD sh -c "curl -f http://localhost:${PORT:-7860}/health || exit 1"
 
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn backend.app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-7860}"]
