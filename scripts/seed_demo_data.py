@@ -1,6 +1,7 @@
 import sys
 import os
 import json
+import sqlite3
 from datetime import datetime, timezone, timedelta
 
 # Add root directory to sys.path
@@ -13,12 +14,139 @@ from backend.app.models import (
     User, UserRole, AdministrativeArea, Institution,
     ReliefProvider, ReliefResource, CommunityReport,
     VerificationRecord, ReliefAssignment, ReliefDelivery,
-    DeliveryItem, SMSMessage, AuditLog, FloodSimulation,
+    DeliveryItem, SMSMessage, Communication, AuditLog, FloodSimulation,
     ReportSource, ReportStatus, SeverityLevel,
     VerificationCondition, VerificationStatus,
     ProviderType, ResourceCategory, AssignmentStatus, AssignmentPriority
 )
+from scripts import demo_scenario
 from backend.app.geo.boundary_loader import seed_geographic_data_if_empty
+
+def seed_scenario(db):
+    """Providers, reports, convoys and deliveries from scripts/demo_scenario.py, in one transaction."""
+    now = datetime.now(timezone.utc)
+
+    def ago(hours):
+        return now - timedelta(hours=hours)
+
+    staff = {u.role: u for u in db.query(User).order_by(User.id.desc()).all()}
+    operator, verifier = staff[UserRole.OPERATOR], staff[UserRole.VERIFIER]
+
+    providers = []
+    for name, bangla, kind, contact, phone, address, upazilas, stock in demo_scenario.PROVIDERS:
+        provider = ReliefProvider(
+            name=name, bangla_name=bangla, type=ProviderType(kind), contact_person=contact, phone=phone,
+            address=address, operating_upazilas=json.dumps(upazilas),
+            is_available=True, is_verified=True, is_demo_data=True, created_at=ago(240), updated_at=ago(240),
+        )
+        provider.resources = [
+            ReliefResource(category=ResourceCategory(category), item_name=item, available_qty=total,
+                           reserved_qty=0, delivered_qty=0, unit=unit, last_updated=ago(240))
+            for category, item, total, unit in stock
+        ]
+        providers.append(provider)
+    db.add_all(providers)
+    db.flush()
+
+    # Convoys take their stock from the provider's lines, so every total adds up.
+    convoys = {}
+    for key, (who, place, priority, state, created, sent, delivered, load, families, note) in demo_scenario.CONVOYS.items():
+        provider = next(p for p in providers if who in p.name)
+        upazila, district, locality, lat, lon = place
+        lines = {r.category.value: r for r in provider.resources}
+        moved_at = ago(delivered if delivered is not None else created)
+        manifest = []
+        for category, quantity in load.items():
+            line = lines[category]
+            if quantity > line.available_qty:
+                raise ValueError(f"Convoy {key} takes more {category} than {provider.name} has.")
+            line.available_qty -= quantity
+            if delivered is not None:
+                line.delivered_qty += quantity
+            else:
+                line.reserved_qty += quantity
+            line.last_updated = moved_at
+            manifest.append({"category": category, "item_name": line.item_name, "quantity": quantity,
+                             "unit": line.unit, "resource_id": line.id})
+        convoy = ReliefAssignment(
+            provider_id=provider.id, created_by_user_id=operator.id,
+            destination_division="Chittagong", destination_district=district, destination_upazila=upazila,
+            destination_locality=locality, destination_lat=lat, destination_lon=lon,
+            priority=AssignmentPriority(priority), status=AssignmentStatus(state),
+            allocated_resources=json.dumps(manifest), target_households=families, target_people=families * 4,
+            expected_delivery_time=ago(delivered - 1) if delivered is not None else now + timedelta(hours=5),
+            dispatched_at=ago(sent) if sent is not None else None,
+            delivered_at=ago(delivered) if delivered is not None else None,
+            notes=note, created_at=ago(created), updated_at=moved_at,
+        )
+        if delivered is not None:
+            convoy.deliveries = [ReliefDelivery(
+                delivered_by_user_id=verifier.id, status=AssignmentStatus.DELIVERED, delivered_at=ago(delivered),
+                people_served=families * 4, households_served=families, proof_notes=note,
+                distribution_point=locality, created_at=ago(delivered),
+                items=[DeliveryItem(resource_category=ResourceCategory(m["category"]), item_name=m["item_name"],
+                                    quantity_delivered=m["quantity"], unit=m["unit"]) for m in manifest],
+            )]
+        db.add(convoy)
+        db.flush()
+        convoys[key] = convoy
+
+    for i, row in enumerate(demo_scenario.REPORTS):
+        hours, upazila, union, lat, lon, name, message, needs, severity, families, trapped, state = row[:12]
+        people = row[12] if len(row) > 12 else families and families * 4
+        convoy = convoys.get(state)
+        if convoy:
+            status = ReportStatus.RESOLVED if convoy.delivered_at else ReportStatus.IN_PROGRESS
+        else:
+            status = ReportStatus(state)
+        checked = status not in (ReportStatus.UNVERIFIED, ReportStatus.PENDING_VERIFICATION, ReportStatus.REJECTED)
+        report = CommunityReport(
+            source=ReportSource.SMS, sender_phone=f"+88011{99100000 + i * 73127 % 900000:08d}", reporter_name=name,
+            raw_message=message, division="Chittagong",
+            district="Noakhali" if upazila in ("Companiganj", "Subarnachar") else "Feni",
+            upazila=upazila, union=union, latitude=lat, longitude=lon,
+            location_confidence="HIGH" if union else "MEDIUM", need_type=", ".join(needs) or None,
+            severity=SeverityLevel(severity), households_affected=families, people_affected=people,
+            is_trapped=trapped, is_medical_needed="Medicine" in needs, status=status,
+            is_water_available="Water" not in needs, is_food_available="Food" not in needs,
+            assignment_id=convoy.id if convoy else None, is_demo_data=True,
+            created_at=ago(hours), updated_at=convoy.updated_at if convoy else ago(hours),
+        )
+        db.add(report)
+        if checked:
+            db.flush()
+            place = db.query(Institution).filter(Institution.upazila == upazila).order_by(Institution.id).first()
+            db.add(VerificationRecord(
+                report_id=report.id, institution_id=place.id if place else None, verifier_id=verifier.id,
+                reported_condition=VerificationCondition.SEVERELY_FLOODED if severity in ("CRITICAL", "SEVERE")
+                else VerificationCondition.PARTIALLY_FLOODED,
+                status=VerificationStatus.VERIFIED, notes="Confirmed by phone with the local contact.",
+                verified_at=ago(max(hours - 0.7, 0.1)), is_demo_data=True,
+            ))
+    db.commit()
+    print(f"Demo scenario seeded: {len(providers)} providers, {len(demo_scenario.REPORTS)} reports, {len(convoys)} convoys.")
+
+
+def reset_scenario():
+    """Replace all reports, providers, stock and convoys with a fresh demo scenario. Users, places and the audit log stay."""
+    if settings.ENVIRONMENT.lower() == "production":
+        sys.exit("Refusing to reset: this is a production environment.")
+    if not settings.DATABASE_URL.startswith("sqlite"):
+        sys.exit("Refusing to reset: only the local SQLite database is backed up automatically.")
+    upgrade_schema()
+    db = SessionLocal()
+    path = db.get_bind().url.database
+    backup = f"{os.path.splitext(path)[0]}.backup-{datetime.now():%Y%m%d-%H%M%S}.db"
+    with sqlite3.connect(path) as source, sqlite3.connect(backup) as copy:
+        source.backup(copy)
+    print(f"Old data saved to {backup}")
+    for model in (DeliveryItem, ReliefDelivery, VerificationRecord, Communication, CommunityReport, SMSMessage,
+                  ReliefAssignment, ReliefResource, ReliefProvider):
+        db.query(model).delete(synchronize_session=False)
+    db.flush()
+    seed_scenario(db)
+    db.close()
+
 
 def seed_demo_scenario():
     print("=== [ReliefNet] Initializing Database & Demonstration Scenario ===")
@@ -56,181 +184,11 @@ def seed_demo_scenario():
     db.commit()
     print("System users verified.")
 
-    # 3. Relief Providers & Inventories
-    providers_seed = [
-        {
-            "name": "Bangladesh Red Crescent Society (BDRCS) - Feni Unit",
-            "bangla_name": "বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি ফেনী ইউনিট",
-            "type": ProviderType.LOCAL_NGO,
-            "contact_person": "Kamal Hossain",
-            "phone": "+8801819876543",
-            "email": "feni@bdrcs.org",
-            "address": "Red Crescent Bhaban, Jail Road, Feni",
-            "operating_upazilas": json.dumps(["Sonagazi", "Feni Sadar", "Parshuram", "Fulgazi", "Chhagalnaiya"]),
-            "resources": [
-                {"category": ResourceCategory.FOOD, "item_name": "Emergency Food Pack (10kg)", "avail": 1500, "res": 500, "del": 0, "unit": "packages"},
-                {"category": ResourceCategory.WATER, "item_name": "Purified Drinking Water", "avail": 2000, "res": 300, "del": 0, "unit": "liters"},
-                {"category": ResourceCategory.MEDICINE, "item_name": "First Aid & Saline Kit", "avail": 400, "res": 100, "del": 0, "unit": "kits"},
-                {"category": ResourceCategory.BOAT, "item_name": "Rescue Inflatable Boat", "avail": 6, "res": 2, "del": 0, "unit": "boats"},
-                {"category": ResourceCategory.VOLUNTEER, "item_name": "Trained Youth Red Crescent Volunteers", "avail": 45, "res": 15, "del": 0, "unit": "persons"}
-            ]
-        },
-        {
-            "name": "As-Sunnah Foundation Flood Relief Unit",
-            "bangla_name": "আস-সুন্নাহ ফাউন্ডেশন ত্রাণ টিম",
-            "type": ProviderType.LOCAL_NGO,
-            "contact_person": "Shaykh Ahmadullah Relief Desk",
-            "phone": "+8801977112233",
-            "email": "relief@assunnahfoundation.org",
-            "address": "Feni Relief Transit Hub",
-            "operating_upazilas": json.dumps(["Sonagazi", "Feni Sadar", "Companiganj"]),
-            "resources": [
-                {"category": ResourceCategory.FOOD, "item_name": "Heavy Ration Family Bag", "avail": 3000, "res": 0, "del": 0, "unit": "packages"},
-                {"category": ResourceCategory.WATER, "item_name": "5L Water Containers", "avail": 4000, "res": 0, "del": 0, "unit": "containers"},
-                {"category": ResourceCategory.SHELTER, "item_name": "Waterproof Tarpaulins", "avail": 800, "res": 0, "del": 0, "unit": "tarpaulins"}
-            ]
-        },
-        {
-            "name": "BRAC Humanitarian Response Team",
-            "bangla_name": "ব্র্যাক হিউম্যানিটারিয়ান রেসপন্স",
-            "type": ProviderType.INGO,
-            "contact_person": "Nasrin Sultana",
-            "phone": "+8801713009988",
-            "email": "emergency@brac.net",
-            "address": "BRAC Feni Office",
-            "operating_upazilas": json.dumps(["Sonagazi", "Fulgazi", "Parshuram", "Noakhali Sadar"]),
-            "resources": [
-                {"category": ResourceCategory.HYGIENE, "item_name": "Women & Child Hygiene Kits", "avail": 1200, "res": 0, "del": 0, "unit": "kits"},
-                {"category": ResourceCategory.MEDICINE, "item_name": "Waterborne Disease Medical Pack", "avail": 500, "res": 0, "del": 0, "unit": "kits"}
-            ]
-        }
-    ]
+    # 3. Demonstration scenario, only into a database without one
+    if db.query(ReliefProvider).count() == 0 and db.query(CommunityReport).count() == 0:
+        seed_scenario(db)
 
-    for p_data in providers_seed:
-        prov = db.query(ReliefProvider).filter(ReliefProvider.name == p_data["name"]).first()
-        if not prov:
-            prov = ReliefProvider(
-                name=p_data["name"],
-                bangla_name=p_data.get("bangla_name"),
-                type=p_data["type"],
-                contact_person=p_data["contact_person"],
-                phone=p_data["phone"],
-                email=p_data.get("email"),
-                address=p_data.get("address"),
-                operating_upazilas=p_data.get("operating_upazilas"),
-                is_available=True,
-                is_demo_data=True,
-                is_verified=True
-            )
-            db.add(prov)
-            db.flush()
-
-            for r_data in p_data.get("resources", []):
-                res = ReliefResource(
-                    provider_id=prov.id,
-                    category=r_data["category"],
-                    item_name=r_data["item_name"],
-                    available_qty=r_data["avail"],
-                    reserved_qty=r_data["res"],
-                    delivered_qty=r_data["del"],
-                    unit=r_data["unit"]
-                )
-                db.add(res)
-    db.commit()
-    print("Relief providers and resource inventories seeded.")
-
-    # 4. Sonagazi / Feni Disaster Community Reports (18 reports, 12 verified, 142 households affected)
-    if db.query(CommunityReport).count() == 0:
-        reports_data = [
-            # 12 Verified reports in Sonagazi
-            {"msg": "সোনাগাজী সদর ইউনিয়নের ৮নং ওয়ার্ডে পানি ৪ ফুট উঠেছে। খাবার ও বিশুদ্ধ পানির তীব্র সংকট।", "lat": 22.852, "lon": 91.392, "upz": "Sonagazi", "status": ReportStatus.VERIFIED, "sev": SeverityLevel.CRITICAL, "hh": 15, "need": "Food, Clean Water"},
-            {"msg": "চর চান্দিয়া এলাকার ৫০ পরিবার পানিবন্দী। দ্রুত শুকনো খাবার ও স্যালাইন পাঠান।", "lat": 22.821, "lon": 91.378, "upz": "Sonagazi", "status": ReportStatus.VERIFIED, "sev": SeverityLevel.CRITICAL, "hh": 50, "need": "Food, Medicine, Clean Water"},
-            {"msg": "চর মজলিশপুর আহমদপুর বাজারে রাস্তা ডুবে যোগাযোগ বিচ্ছিন্ন। ২০ পরিবার আটকা।", "lat": 22.885, "lon": 91.398, "upz": "Sonagazi", "status": ReportStatus.VERIFIED, "sev": SeverityLevel.SEVERE, "hh": 20, "need": "Food, Boat Rescue"},
-            {"msg": "সোনাগাজী সরকারি কলেজের আশেপাশের বাড়িঘরে পানি প্রবেশ করেছে। আশ্রয় ও পানি প্রয়োজন।", "lat": 22.846, "lon": 91.393, "upz": "Sonagazi", "status": ReportStatus.VERIFIED, "sev": SeverityLevel.SEVERE, "hh": 12, "need": "Drinking Water, Food"},
-            {"msg": "মঙ্গলকান্দি ইউনিয়নের নিচু এলাকার ২৫টি পরিবার পানিবন্দী হয়ে পড়েছে।", "lat": 22.894, "lon": 91.374, "upz": "Sonagazi", "status": ReportStatus.VERIFIED, "sev": SeverityLevel.SEVERE, "hh": 25, "need": "Food, Medicine"},
-            {"msg": "সোনাগাজী চর দরবেশ এলাকায় শিশুরা খাবার পানির অভাবে ডায়রিয়া আক্রান্ত। জরুরি স্যালাইন চাই।", "lat": 22.833, "lon": 91.412, "upz": "Sonagazi", "status": ReportStatus.VERIFIED, "sev": SeverityLevel.CRITICAL, "hh": 20, "need": "Medicine, Drinking Water"},
-            # 6 Unverified / Pending reports
-            {"msg": "পরশুরাম মির্জানগর এলাকায় পানি দ্রুত বাড়ছে, নৌকা প্রয়োজন।", "lat": 23.214, "lon": 91.439, "upz": "Parshuram", "status": ReportStatus.UNVERIFIED, "sev": SeverityLevel.CRITICAL, "hh": 18, "need": "Rescue Boat, Food"},
-            {"msg": "ফুলগাজী মুন্সীরহাট বাজারে পানি ঢুকেছে, শুকনো খাবার দরকার।", "lat": 23.128, "lon": 91.442, "upz": "Fulgazi", "status": ReportStatus.UNVERIFIED, "sev": SeverityLevel.SEVERE, "hh": 15, "need": "Food, Drinking Water"},
-            {"msg": "ছাগলনাইয়া মহামায়া ইউনিয়নে পানি বাড়ছে।", "lat": 23.036, "lon": 91.518, "upz": "Chhagalnaiya", "status": ReportStatus.UNVERIFIED, "sev": SeverityLevel.MODERATE, "hh": 10, "need": "Food"},
-            {"msg": "ফেনী সদর কাজিরবাগ এলাকায় জলাবদ্ধতা।", "lat": 23.018, "lon": 91.396, "upz": "Feni Sadar", "status": ReportStatus.UNVERIFIED, "sev": SeverityLevel.MODERATE, "hh": 14, "need": "Drinking Water"}
-        ]
-
-        for r_item in reports_data:
-            rep = CommunityReport(
-                source=ReportSource.SMS,
-                sender_phone="+8801819" + str(100000 + int(r_item["lat"] * 1000)),
-                reporter_name="Local Resident",
-                raw_message=r_item["msg"],
-                division="Chittagong",
-                district="Feni",
-                upazila=r_item["upz"],
-                latitude=r_item["lat"],
-                longitude=r_item["lon"],
-                location_confidence="HIGH",
-                need_type=r_item["need"],
-                severity=r_item["sev"],
-                households_affected=r_item["hh"],
-                people_affected=r_item["hh"] * 4,
-                is_trapped=r_item["sev"] == SeverityLevel.CRITICAL,
-                status=r_item["status"],
-                is_demo_data=True
-            )
-            db.add(rep)
-        db.commit()
-        print("Community reports seeded (18 reports, 142 affected households in Feni/Sonagazi).")
-
-    # 5. Local Institutional Verifications
-    inst_sonagazi = db.query(Institution).filter(Institution.name.ilike("%Sonagazi Government College%")).first()
-    verifier_user = db.query(User).filter(User.role == UserRole.VERIFIER).first()
-    if inst_sonagazi and verifier_user and db.query(VerificationRecord).count() == 0:
-        v_rec = VerificationRecord(
-            institution_id=inst_sonagazi.id,
-            verifier_id=verifier_user.id,
-            reported_condition=VerificationCondition.SEVERELY_FLOODED,
-            status=VerificationStatus.VERIFIED,
-            water_level_estimate="3.5 - 4.5 feet",
-            access_road_status="Cut off - Boat required",
-            shelter_occupancy=140,
-            is_demo_data=True,
-            notes="Ground floor submerged. 142 affected households in union verified needing urgent food and clean water."
-        )
-        db.add(v_rec)
-        inst_sonagazi.verification_status = VerificationStatus.VERIFIED
-        db.commit()
-        print("Ground-truth verification record seeded for Sonagazi Government College.")
-
-    # 6. Active Relief Assignment (BDRCS Feni -> Sonagazi)
-    bdrcs = db.query(ReliefProvider).filter(ReliefProvider.name.ilike("%Red Crescent%")).first()
-    operator_user = db.query(User).filter(User.role == UserRole.OPERATOR).first()
-    if bdrcs and db.query(ReliefAssignment).count() == 0:
-        asg = ReliefAssignment(
-            provider_id=bdrcs.id,
-            created_by_user_id=operator_user.id if operator_user else None,
-            destination_division="Chittagong",
-            destination_district="Feni",
-            destination_upazila="Sonagazi",
-            destination_locality="Sonagazi Sadar & Char Chandia",
-            destination_lat=22.8500,
-            destination_lon=91.3900,
-            priority=AssignmentPriority.CRITICAL,
-            status=AssignmentStatus.DISPATCHED,
-            allocated_resources=json.dumps([
-                {"category": "FOOD", "item_name": "Emergency Food Pack (10kg)", "quantity": 500, "unit": "packages"},
-                {"category": "WATER", "item_name": "Purified Drinking Water", "quantity": 300, "unit": "liters"},
-                {"category": "MEDICINE", "item_name": "First Aid & Saline Kit", "quantity": 100, "unit": "kits"}
-            ]),
-            target_households=142,
-            target_people=568,
-            dispatched_at=datetime.now(timezone.utc) - timedelta(hours=2),
-            expected_delivery_time=datetime.now(timezone.utc) + timedelta(hours=3),
-            notes="Priority Convoy 1 dispatched via speedboats from Feni hub to Sonagazi Sadar Shelter."
-        )
-        db.add(asg)
-        db.commit()
-        print("Active Relief Assignment #1 seeded (BDRCS -> Sonagazi).")
-
-    # 7. Initial Audit Log
+    # 4. Initial Audit Log
     db.add(AuditLog(
         action="SYSTEM_INITIALIZED",
         entity_type="System",
@@ -242,4 +200,7 @@ def seed_demo_scenario():
     print("=== [ReliefNet] Scenario Seed Completed Successfully! ===")
 
 if __name__ == "__main__":
-    seed_demo_scenario()
+    if "--reset" in sys.argv[1:]:
+        reset_scenario()
+    else:
+        seed_demo_scenario()

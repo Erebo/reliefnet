@@ -150,7 +150,7 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
         </div>
 
         {data && (
-          <div className="text-[10px] font-mono text-slate-500">
+          <div className="text-[11px] tabular-nums text-slate-500">
             LIVE DB · {data.gap_count} gap{data.gap_count === 1 ? '' : 's'} · {data.triage.queue_length} queued
             {(data as any).generated_at ? ` · ${formatDate((data as any).generated_at)}` : ''}
           </div>
@@ -168,10 +168,10 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
           <div className="min-w-0">
-            <div className="text-xs font-black text-red-800">Intelligence unavailable</div>
+            <div className="text-xs font-bold text-red-800">Intelligence unavailable</div>
             <div className="text-[11px] text-red-700 mt-0.5 break-words">{error}</div>
             {/404|No API route/i.test(error ?? '') && (
-              <div className="text-[10px] text-red-600 mt-1.5 font-mono leading-relaxed bg-red-100/60 border border-red-200 rounded-lg p-2">
+              <div className="text-[11px] text-red-600 mt-1.5 tabular-nums leading-relaxed bg-red-100/60 border border-red-200 rounded-lg p-2">
                 The frontend is deployed but no backend serves the API. Point
                 VITE_API_BASE_URL at the deployed backend (e.g.
                 https://&lt;backend&gt;/api/v1) and rebuild.
@@ -179,7 +179,7 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
             )}
             <button
               onClick={load}
-              className="mt-2 px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold rounded-lg"
+              className="mt-2 px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold rounded-lg"
             >
               Retry
             </button>
@@ -226,17 +226,17 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                 bg: 'bg-amber-50',
               },
             ].map((k) => (
-              <div key={k.label} className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
+              <div key={k.label} className="bg-white border border-slate-200 rounded-xl p-3 ">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-500 ">
                     {k.label}
                   </span>
                   <span className={`${k.bg} ${k.color} p-1.5 rounded-lg`}>
                     <k.icon className="w-3.5 h-3.5" />
                   </span>
                 </div>
-                <div className="text-lg font-black text-slate-900 font-mono">{k.value}</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">{k.sub}</div>
+                <div className="text-lg font-bold text-slate-900 tabular-nums">{k.value}</div>
+                <div className="text-[11px] text-slate-400 mt-0.5">{k.sub}</div>
               </div>
             ))}
           </div>
@@ -244,15 +244,15 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
 
             {/* ── Gap alerts ──────────────────────────────────────── */}
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-xl ">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="w-4 h-4 text-red-600" />
-                  <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-wider">
+                  <h3 className="text-[11px] font-bold text-slate-900 ">
                     Operational Gaps
                   </h3>
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono">{data.gap_count} open</span>
+                <span className="text-[11px] text-slate-400 tabular-nums">{data.gap_count} open</span>
               </div>
               <div className="p-3 space-y-2 max-h-72 overflow-y-auto">
                 {data.gaps.length === 0 && (
@@ -264,11 +264,11 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                 {data.gaps.map((gap, i) => (
                   <div key={gap.id ?? i} className="border border-slate-200 rounded-lg p-3 hover:border-slate-300 transition-colors">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="text-[11px] font-black text-slate-900 leading-snug">
+                      <div className="text-[11px] font-bold text-slate-900 leading-snug">
                         {gap.title}
                       </div>
                       <span
-                        className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded border flex-shrink-0 ${
+                        className={`text-[11px] font-bold uppercase px-1.5 py-0.5 rounded border flex-shrink-0 ${
                           GAP_SEVERITY_STYLE[gap.severity] ?? GAP_SEVERITY_STYLE.LOW
                         }`}
                       >
@@ -276,21 +276,21 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                      <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                      <span className="text-[11px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                         {gap.gap_type}
                       </span>
                       {gap.upazila && (
-                        <span className="text-[10px] text-slate-500 flex items-center gap-0.5">
+                        <span className="text-[11px] text-slate-500 flex items-center gap-0.5">
                           <MapPin className="w-2.5 h-2.5" />
                           {gap.upazila}
                         </span>
                       )}
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[11px] text-slate-400 tabular-nums">
                         {gap.report_count} reports · {gap.verified_households_affected} households
                       </span>
                     </div>
                     {gap.recommended_action && (
-                      <div className="mt-2 text-[10px] text-slate-600 bg-slate-50 border border-slate-100 rounded-md px-2 py-1.5 leading-relaxed">
+                      <div className="mt-2 text-[11px] text-slate-600 bg-slate-50 border border-slate-100 rounded-md px-2 py-1.5 leading-relaxed">
                         <span className="font-bold text-slate-700">Action:</span>{' '}
                         {gap.recommended_action}
                       </div>
@@ -301,15 +301,15 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
             </div>
 
             {/* ── Auto-triage queue ────────────────────────────────── */}
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-xl ">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <BrainCircuit className="w-4 h-4 text-indigo-600" />
-                  <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-wider">
+                  <h3 className="text-[11px] font-bold text-slate-900 ">
                     Auto-Triage Priority
                   </h3>
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[11px] text-slate-400 tabular-nums">
                   {triage?.queue_length ?? 0} queued
                 </span>
               </div>
@@ -327,28 +327,28 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className={`w-2 h-2 rounded-full flex-shrink-0 ${style.dot}`} />
-                          <span className="text-[11px] font-black text-slate-900">
+                          <span className="text-[11px] font-bold text-slate-900">
                             Report #{item.report_id}
                           </span>
-                          <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded border ${style.chip}`}>
+                          <span className={`text-[11px] font-bold uppercase px-1.5 py-0.5 rounded border ${style.chip}`}>
                             {item.priority}
                           </span>
                         </div>
-                        <span className="text-xs font-black font-mono text-slate-900 flex-shrink-0">
+                        <span className="text-xs font-bold tabular-nums text-slate-900 flex-shrink-0">
                           {Math.round(item.score)}
-                          <span className="text-[9px] text-slate-400 font-medium">/100</span>
+                          <span className="text-[11px] text-slate-400 font-medium">/100</span>
                         </span>
                       </div>
 
                       {/* Score bar */}
-                      <div className="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="mt-2 h-1.5 bg-slate-100 overflow-hidden">
                         <div
-                          className={`h-full ${style.bar} rounded-full transition-all`}
+                          className={`h-full ${style.bar} transition-all`}
                           style={{ width: `${Math.min(100, Math.max(2, item.score))}%` }}
                         />
                       </div>
 
-                      <div className="mt-2 text-[10px] text-slate-600 leading-relaxed">
+                      <div className="mt-2 text-[11px] text-slate-600 leading-relaxed">
                         {item.rationale}
                       </div>
 
@@ -360,7 +360,7 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                             <span
                               key={s.label}
                               title={s.detail}
-                              className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200"
+                              className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200"
                             >
                               {s.label} +{Math.round(s.points)}
                             </span>
@@ -375,7 +375,7 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                             navigate(`/reports/${item.report_id}`);
                           }
                         }}
-                        className="mt-2 flex items-center gap-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-700"
+                        className="mt-2 flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700"
                       >
                         Open report <ArrowRight className="w-3 h-3" />
                       </button>
@@ -386,15 +386,15 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
             </div>
 
             {/* ── Duplicate detection ──────────────────────────────── */}
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-xl ">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Copy className="w-4 h-4 text-purple-600" />
-                  <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-wider">
+                  <h3 className="text-[11px] font-bold text-slate-900 ">
                     Duplicate Detection
                   </h3>
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[11px] text-slate-400 tabular-nums">
                   {duplicates?.cluster_count ?? 0} clusters
                 </span>
               </div>
@@ -408,10 +408,10 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                 {duplicates?.clusters.map((cluster) => (
                   <div key={cluster.cluster_id} className="border border-purple-200 bg-purple-50/40 rounded-lg p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-black text-slate-900">
+                      <span className="text-[11px] font-bold text-slate-900">
                         Cluster #{cluster.cluster_id}
                       </span>
-                      <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">
+                      <span className="text-[11px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">
                         {Math.round(cluster.max_score * 100)}% match
                       </span>
                     </div>
@@ -426,9 +426,9 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                               navigate(`/reports/${rid}`);
                             }
                           }}
-                          className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+                          className={`text-[11px] tabular-nums font-bold px-1.5 py-0.5 rounded border ${
                             rid === cluster.representative_report_id
-                              ? 'bg-slate-900 text-white border-slate-900'
+                              ? 'bg-navy text-white border-navy'
                               : 'bg-white text-slate-600 border-slate-300 hover:border-slate-400'
                           }`}
                         >
@@ -436,11 +436,11 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                         </button>
                       ))}
                     </div>
-                    <div className="mt-2 text-[10px] text-slate-600 leading-relaxed">
+                    <div className="mt-2 text-[11px] text-slate-600 leading-relaxed">
                       {cluster.reason}
                     </div>
                     {cluster.report_ids.length > 1 && (
-                      <div className="mt-1.5 text-[9px] font-bold uppercase text-purple-700">
+                      <div className="mt-1.5 text-[11px] font-bold uppercase text-purple-700">
                         {cluster.report_ids.length - 1} report(s) may be double-counted
                       </div>
                     )}
@@ -448,17 +448,17 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                 ))}
 
                 {duplicates?.pairs.length ? (
-                  <details className="text-[10px] text-slate-500">
+                  <details className="text-[11px] text-slate-500">
                     <summary className="cursor-pointer font-semibold hover:text-slate-700">
                       View {duplicates.pairs.length} scored pair(s)
                     </summary>
                     <div className="mt-1.5 space-y-1.5">
                       {duplicates.pairs.map((p, i) => (
-                        <div key={`${p.report_a_id}-${p.report_b_id}-${i}`} className="text-[10px] text-slate-600 border border-slate-200 rounded-md px-2 py-1.5">
-                          <span className="font-mono font-bold">
+                        <div key={`${p.report_a_id}-${p.report_b_id}-${i}`} className="text-[11px] text-slate-600 border border-slate-200 rounded-md px-2 py-1.5">
+                          <span className="tabular-nums font-bold">
                             #{p.report_a_id} ↔ #{p.report_b_id}
                           </span>
-                          <span className="text-slate-400 font-mono ml-1">
+                          <span className="text-slate-400 tabular-nums ml-1">
                             {Math.round(p.score * 100)}%
                           </span>
                           <div className="text-slate-500 mt-0.5">{p.reason}</div>
@@ -471,15 +471,15 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
             </div>
 
             {/* ── Forecast + recommendations ───────────────────────── */}
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-xl ">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Truck className="w-4 h-4 text-emerald-600" />
-                  <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-wider">
+                  <h3 className="text-[11px] font-bold text-slate-900 ">
                     Demand vs Capacity
                   </h3>
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[11px] text-slate-400 tabular-nums">
                   {forecast?.sectors_analysed ?? 0} sectors
                 </span>
               </div>
@@ -495,22 +495,22 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                   return (
                     <div key={row.upazila} className="border border-slate-200 rounded-lg p-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-black text-slate-900">{row.upazila}</span>
-                        <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded border ${style.chip}`}>
+                        <span className="text-[11px] font-bold text-slate-900">{row.upazila}</span>
+                        <span className={`text-[11px] font-bold uppercase px-1.5 py-0.5 rounded border ${style.chip}`}>
                           {style.label}
                         </span>
                       </div>
 
-                      <div className="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="mt-2 h-1.5 bg-slate-100 overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all ${
+                          className={`h-full transition-all ${
                             row.trend === 'SHORTFALL' ? 'bg-red-500' : 'bg-emerald-500'
                           }`}
                           style={{ width: `${Math.max(2, pct)}%` }}
                         />
                       </div>
 
-                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-mono text-slate-500">
+                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] tabular-nums text-slate-500">
                         <span>need {row.required_quantity}</span>
                         <span>have {row.available_capacity}</span>
                         {row.projected_shortfall > 0 && (
@@ -521,7 +521,7 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                         </span>
                       </div>
 
-                      <div className="mt-1.5 text-[10px] text-slate-600 leading-relaxed">{row.detail}</div>
+                      <div className="mt-1.5 text-[11px] text-slate-600 leading-relaxed">{row.detail}</div>
                     </div>
                   );
                 })}
@@ -531,16 +531,16 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
 
           {/* ── Recommended providers for the selected sector ─────── */}
           {selectedUpazila && data.coverage && (
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-xl ">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Truck className="w-4 h-4 text-emerald-600" />
-                  <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-wider">
+                  <h3 className="text-[11px] font-bold text-slate-900 ">
                     Recommended Providers · {selectedUpazila}
                   </h3>
                 </div>
                 <span
-                  className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded border ${
+                  className={`text-[11px] font-bold uppercase px-1.5 py-0.5 rounded border ${
                     data.coverage.fully_covered
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : 'bg-red-50 text-red-700 border-red-200'
@@ -558,24 +558,24 @@ export const IntelligenceDashboardContent: React.FC<IntelligenceDashboardContent
                 {data.recommendations[0]?.providers.map((p) => (
                   <div key={p.provider_id} className="border border-slate-200 rounded-lg p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-black text-slate-900">
+                      <span className="text-[11px] font-bold text-slate-900">
                         #{p.rank} {p.provider_name}
                       </span>
                       {p.in_operating_area && (
-                        <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="text-[11px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                           In area
                         </span>
                       )}
                     </div>
-                    <div className="mt-1 text-[10px] text-slate-500 font-mono">{p.provider_type} · {p.phone}</div>
+                    <div className="mt-1 text-[11px] text-slate-500 tabular-nums">{p.provider_type} · {p.phone}</div>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {p.matched_categories.map((c) => (
-                        <span key={c} className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                        <span key={c} className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                           {c}
                         </span>
                       ))}
                     </div>
-                    <div className="mt-2 text-[10px] text-slate-600 leading-relaxed">{p.reasoning}</div>
+                    <div className="mt-2 text-[11px] text-slate-600 leading-relaxed">{p.reasoning}</div>
                   </div>
                 ))}
               </div>
@@ -626,7 +626,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
         <span>Intelligence Drawer</span>
         {typeof criticalGapsCount === 'number' && (
           <span
-            className={`px-1.5 py-0.5 rounded font-mono text-xs font-semibold ${
+            className={`px-1.5 py-0.5 rounded tabular-nums text-xs font-semibold ${
               criticalGapsCount > 0
                 ? 'bg-red-50 text-red-800 border border-red-200'
                 : 'bg-slate-100 text-slate-700 border border-slate-200'

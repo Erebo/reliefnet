@@ -61,7 +61,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
     <div className="fixed inset-0 z-[90]">
       {/* Scrim */}
       <div
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] animate-fade-in"
+        className="absolute inset-0 bg-slate-900/40  animate-fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -73,7 +73,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
         aria-label={title}
         className={cn(
           'absolute right-0 top-0 h-full w-full bg-slate-50 border-l border-slate-200',
-          'shadow-2xl flex flex-col animate-slide-in-right',
+          'shadow-lg flex flex-col animate-slide-in-right',
           widthClasses,
         )}
       >
@@ -81,7 +81,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
         <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200 bg-white flex-shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {Icon && (
-              <span className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center flex-shrink-0">
+              <span className="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center flex-shrink-0">
                 <Icon className="w-4 h-4" />
               </span>
             )}

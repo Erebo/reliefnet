@@ -65,7 +65,7 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       className={cn(
         'fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in',
-        dashboard ? 'p-2 sm:p-4 bg-slate-900/40 backdrop-blur-md' : 'bg-slate-900/50 backdrop-blur-[2px]'
+        dashboard ? 'p-2 sm:p-4 bg-slate-900/40 ' : 'bg-slate-900/50 '
       )}
     >
       <div
@@ -81,7 +81,7 @@ export const Modal: React.FC<ModalProps> = ({
         aria-labelledby={titleId}
         aria-describedby={subtitle ? subtitleId : undefined}
         className={cn(
-          'relative w-full outline-none bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden z-10 flex flex-col max-h-[90vh]',
+          'relative w-full outline-none bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden z-10 flex flex-col max-h-[90vh]',
           maxWidthClasses
         )}
       >

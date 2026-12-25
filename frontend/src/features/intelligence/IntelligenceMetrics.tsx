@@ -172,7 +172,7 @@ const Received: React.FC<{ data: OperationalMetrics['received'] }> = ({ data }) 
               </ul>
               {shown && at !== null && (
                 <div
-                  className="absolute bottom-full mb-1 px-2 py-1 rounded-md bg-white border border-slate-200 shadow-md whitespace-nowrap pointer-events-none z-10"
+                  className="absolute bottom-full mb-1 px-2 py-1 rounded-md bg-white border border-slate-200  whitespace-nowrap pointer-events-none z-10"
                   style={at < buckets.length / 2 ? { left: `${(at / buckets.length) * 100}%` } : { right: `${(1 - (at + 1) / buckets.length) * 100}%` }}
                 >
                   <span className="font-semibold text-slate-900">{plural(shown.count, 'report')}</span>
@@ -213,9 +213,9 @@ const Stock: React.FC<{ m: OperationalMetrics }> = ({ m }) => (
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className={`flex-1 h-2 rounded-full overflow-hidden ${short ? 'bg-red-100' : 'bg-slate-100'}`} aria-hidden="true">
+                <span className={`flex-1 h-2 overflow-hidden ${short ? 'bg-red-100' : 'bg-slate-100'}`} aria-hidden="true">
                   <span
-                    className={`block h-full rounded-full ${short ? 'bg-red-600' : BLUE}`}
+                    className={`block h-full ${short ? 'bg-red-600' : BLUE}`}
                     style={{ width: `${used}%`, minWidth: 4 }}
                   />
                 </span>

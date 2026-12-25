@@ -26,7 +26,7 @@ const NEEDS = [
 ];
 
 const FACTS = [
-  { label: 'Base model', value: 'BanglishBERT', note: 'by BUET CSE NLP, fine-tuned here' },
+  { label: 'Base model', value: 'BanglishBERT', note: 'fine-tuned for flood messages' },
   { label: 'Trained on', value: '801', note: 'written messages, plus thousands assembled from phrases' },
   { label: 'Tested on', value: '210', note: 'messages kept out of training' },
   { label: 'Places it knows', value: '5,102', note: 'districts, upazilas and unions' },

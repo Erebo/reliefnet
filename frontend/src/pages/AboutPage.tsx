@@ -45,7 +45,7 @@ export const AboutPage: React.FC = () => {
       {/* Hero Header */}
       <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-sky-950 text-white rounded-2xl p-6 md:p-8 shadow-xl border border-slate-800">
         <div className="flex flex-wrap items-center gap-3 mb-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
             <Radio className="w-3.5 h-3.5 text-sky-400 animate-pulse" />
             Humanitarian GIS Platform
           </span>

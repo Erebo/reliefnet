@@ -43,7 +43,7 @@ export const Sidebar: React.FC = () => {
     <aside className="w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col justify-between p-3 select-none flex-shrink-0 h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto">
       {/* Navigation Links */}
       <div className="space-y-1">
-        <div className="px-3 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">
+        <div className="px-3 py-2 text-[11px] font-bold text-slate-500 tabular-nums">
           Command Modules
         </div>
         {navItems.map((item) => {
@@ -56,7 +56,7 @@ export const Sidebar: React.FC = () => {
                 cn(
                   'flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all group',
                   isActive
-                    ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30 shadow-sm font-semibold'
+                    ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30  font-semibold'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
                 )
               }
@@ -65,13 +65,13 @@ export const Sidebar: React.FC = () => {
                 <Icon className="w-4 h-4 text-slate-400 group-hover:text-slate-200 transition-colors" />
                 <div className="flex flex-col">
                   <span>{item.name}</span>
-                  <span className="text-[10px] text-slate-500 font-bangla leading-none mt-0.5">
+                  <span className="text-[11px] text-slate-500 font-bangla leading-none mt-0.5">
                     {item.bangla}
                   </span>
                 </div>
               </div>
               {item.badge && (
-                <span className={cn('text-[9px] px-1.5 py-0.5 rounded border font-mono font-bold', item.badgeColor)}>
+                <span className={cn('text-[11px] px-1.5 py-0.5 rounded border tabular-nums font-bold', item.badgeColor)}>
                   {item.badge}
                 </span>
               )}
@@ -81,15 +81,15 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* System Status Footer */}
-      <div className="mt-4 pt-3 border-t border-slate-900 px-3 py-2 bg-slate-900/40 rounded-lg border border-slate-800/40">
+      <div className="mt-4 pt-3 border-t border-navy px-3 py-2 bg-slate-900/40 rounded-lg border border-slate-800/40">
         <div className="flex items-center justify-between text-[11px] text-slate-400">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             GIS Engine Active
           </span>
-          <span className="font-mono text-[10px] text-slate-500">v1.0.0</span>
+          <span className="tabular-nums text-[11px] text-slate-500">v1.0.0</span>
         </div>
-        <div className="text-[10px] text-slate-500 mt-1 font-mono">
+        <div className="text-[11px] text-slate-500 mt-1 tabular-nums">
           PostGIS + MapLibre GL
         </div>
       </div>

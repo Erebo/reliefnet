@@ -37,7 +37,7 @@ type Section = 'action' | 'duplicates' | 'analysis' | 'relief';
 
 const LINK = 'text-sky-700 hover:text-sky-900 font-medium disabled:opacity-50';
 const PRIMARY =
-  'px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold disabled:opacity-50';
+  'px-2.5 py-1 rounded-md bg-navy hover:bg-navy-dark text-white font-semibold disabled:opacity-50';
 const PAGE_SIZE = 5;
 
 interface IntelligencePanelProps {
@@ -248,7 +248,7 @@ export const IntelligencePanel: React.FC<IntelligencePanelProps> = ({
               onClick={() => setSection(t.id)}
               className={`px-2.5 py-3 -mb-px border-b-2 text-xs font-semibold whitespace-nowrap transition-colors ${
                 section === t.id
-                  ? 'border-slate-900 text-slate-900'
+                  ? 'border-navy text-slate-900'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -297,7 +297,7 @@ export const IntelligencePanel: React.FC<IntelligencePanelProps> = ({
                           {item.signals.map((s) => (
                             <li key={s.label} className="flex justify-between gap-3">
                               <span>{s.detail}</span>
-                              <span className="font-mono tabular-nums">+{s.points}</span>
+                              <span className="tabular-nums">+{s.points}</span>
                             </li>
                           ))}
                         </ul>

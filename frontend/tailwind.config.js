@@ -5,8 +5,12 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    // Square corners everywhere; `rounded-full` is only for real circles (dots, pins, spinner).
+    borderRadius: { none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '9999px' },
     extend: {
       colors: {
+        // Primary: main buttons, the current tab, panel headers.
+        navy: { DEFAULT: '#152d54', dark: '#0f2140' },
         charcoal: {
           50: '#f8fafc',
           100: '#f1f5f9',

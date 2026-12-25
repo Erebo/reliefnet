@@ -50,7 +50,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     colorClasses = 'bg-emerald-50 text-emerald-800 border-emerald-200';
     Icon = CheckCircle2;
   } else if (['DEMO_DATA', 'SIMULATION', 'HISTORICAL'].includes(normalized)) {
-    colorClasses = 'bg-amber-50 text-amber-900 border-amber-300 font-mono';
+    colorClasses = 'bg-amber-50 text-amber-900 border-amber-300 tabular-nums';
     Icon = Info;
   }
 

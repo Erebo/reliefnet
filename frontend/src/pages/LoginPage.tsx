@@ -84,19 +84,19 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-sm space-y-6">
         {/* Branding */}
         <div className="text-center space-y-1.5">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-slate-900 rounded-2xl mb-2 shadow-lg">
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-navy rounded-2xl mb-2">
             <ShieldCheck className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">RELIEFNET</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">ReliefNet</h1>
           <p className="text-xs text-slate-500 font-medium">
             Flood Relief Coordination Platform — Bangladesh
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-7 space-y-5">
+        <div className="bg-white border border-slate-200 rounded-2xl  p-7 space-y-5">
           <div>
-            <h2 className="text-sm font-black text-slate-900">Admin Sign In</h2>
+            <h2 className="text-sm font-bold text-slate-900">Admin Sign In</h2>
             <p className="text-xs text-slate-400 mt-0.5">Authorised relief coordinators only</p>
           </div>
 
@@ -144,7 +144,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-slate-900 hover:bg-slate-700 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition-colors shadow-sm"
+              className="w-full bg-navy hover:bg-navy-dark disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition-colors "
             >
               {loading ? 'Signing in…' : 'Sign In'}
             </button>
@@ -155,7 +155,7 @@ export const LoginPage: React.FC = () => {
               {/* Divider */}
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-px bg-slate-100" />
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">or</span>
+                <span className="text-[11px] text-slate-400 font-bold ">or</span>
                 <div className="flex-1 h-px bg-slate-100" />
               </div>
 

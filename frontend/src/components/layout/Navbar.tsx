@@ -177,7 +177,7 @@ export const Navbar: React.FC = () => {
             onClick={() => navigate('/overview')}
             className="flex items-center gap-2.5 text-left rounded-lg py-1 pr-1 hover:opacity-90 transition-opacity flex-shrink-0"
           >
-            <span className="w-8 h-8 rounded-lg bg-slate-900 text-white font-semibold text-xs flex items-center justify-center flex-shrink-0 font-mono">
+            <span className="w-8 h-8 rounded-lg bg-navy text-white font-semibold text-xs flex items-center justify-center flex-shrink-0 tabular-nums">
               RN
             </span>
             <span className="min-w-0">
@@ -199,13 +199,13 @@ export const Navbar: React.FC = () => {
                   type="button"
                   onClick={() => navigate(item.path)}
                   aria-current={active ? 'page' : undefined}
-                  className={`px-2.5 xl:px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 xl:gap-2 transition-colors whitespace-nowrap flex-shrink-0 ${
+                  className={`px-2 lg:px-2.5 xl:px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 xl:gap-2 transition-colors whitespace-nowrap flex-shrink-0 ${
                     active
-                      ? 'bg-slate-900 text-white'
+                      ? 'bg-navy text-white'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >
-                  <item.icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  <item.icon className="hidden xl:block w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -223,7 +223,7 @@ export const Navbar: React.FC = () => {
                 <input
                   type="search"
                   aria-label="Search district, upazila, or shelter"
-                  placeholder="Search district, upazila, shelter…"
+                  placeholder="Search places…"
                   value={query}
                   onChange={(e) => handleQueryChange(e.target.value)}
                   onFocus={() => {
@@ -231,7 +231,7 @@ export const Navbar: React.FC = () => {
                       setIsSearchOpen(true);
                     }
                   }}
-                  className="w-full h-10 bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 text-xs text-slate-900 placeholder-slate-500 focus:bg-white focus:border-slate-400 transition-colors"
+                  className="w-full h-10 bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 text-xs text-ellipsis text-slate-900 placeholder-slate-500 focus:bg-white focus:border-slate-400 transition-colors"
                 />
               </div>
             </form>
@@ -254,7 +254,7 @@ export const Navbar: React.FC = () => {
                       <div className="min-w-0">
                         <div className="font-semibold text-slate-900 flex items-center gap-2 flex-wrap">
                           <span className="truncate">{r.title}</span>
-                          <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 uppercase font-mono">
+                          <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 uppercase tabular-nums">
                             {r.type}
                           </span>
                         </div>
@@ -272,9 +272,9 @@ export const Navbar: React.FC = () => {
           <div className="hidden md:flex items-center gap-3 flex-shrink-0">
             {user ? (
               <>
-                <div className="hidden lg:block text-right leading-tight max-w-[150px]">
+                <div className="hidden xl:block text-right leading-tight max-w-[150px]">
                   <div className="text-xs font-semibold text-slate-900 truncate">{user.full_name}</div>
-                  <div className="text-xs text-slate-600 font-mono uppercase">{user.role}</div>
+                  <div className="text-xs text-slate-600 tabular-nums uppercase">{user.role}</div>
                 </div>
                 <button
                   type="button"
@@ -294,7 +294,7 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="h-10 inline-flex items-center gap-1.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+                className="h-10 inline-flex items-center gap-1.5 px-4 rounded-lg bg-navy hover:bg-navy-dark text-white text-xs font-semibold transition-colors"
               >
                 <User className="w-4 h-4" aria-hidden="true" />
                 <span>Sign In</span>
@@ -339,7 +339,7 @@ export const Navbar: React.FC = () => {
             </form>
 
             {isSearchOpen && results.length > 0 && (
-              <div className="mt-2 bg-white border border-slate-200 rounded-lg shadow-sm divide-y divide-slate-100 max-h-56 overflow-y-auto">
+              <div className="mt-2 bg-white border border-slate-200 rounded-lg  divide-y divide-slate-100 max-h-56 overflow-y-auto">
                 {results.map((r) => (
                   <button
                     key={`mobile-${r.type}-${r.id}`}
@@ -373,7 +373,7 @@ export const Navbar: React.FC = () => {
                   aria-current={active ? 'page' : undefined}
                   className={`w-full min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-3 transition-colors text-left ${
                     active
-                      ? 'bg-slate-900 text-white'
+                      ? 'bg-navy text-white'
                       : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -390,7 +390,7 @@ export const Navbar: React.FC = () => {
               <>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-slate-900 truncate">{user.full_name}</div>
-                  <div className="text-xs text-slate-600 font-mono uppercase">{user.role}</div>
+                  <div className="text-xs text-slate-600 tabular-nums uppercase">{user.role}</div>
                 </div>
                 <button
                   type="button"
@@ -412,7 +412,7 @@ export const Navbar: React.FC = () => {
                   setMobileMenuOpen(false);
                   navigate('/login');
                 }}
-                className="w-full min-h-[44px] rounded-lg bg-slate-900 text-white text-sm font-semibold flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] rounded-lg bg-navy text-white text-sm font-semibold flex items-center justify-center gap-2"
               >
                 <User className="w-4 h-4" aria-hidden="true" />
                 <span>Sign In</span>

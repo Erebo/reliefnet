@@ -159,6 +159,29 @@ const FLOOD_SCENARIOS = [
 
 type PanelMode = 'AREA_OVERVIEW' | 'INSTITUTION_DETAILS' | 'VERIFY_FORM' | 'ASSIGN_RELIEF' | 'TRACK_OPERATION';
 
+const GAUGE_MAX_M = 5;
+
+/** Draws a depth range such as "1.8 – 3.2 m" on a fixed scale, so scenarios can be compared. */
+const DepthGauge: React.FC<{ depth: string }> = ({ depth }) => {
+  const metres = (depth.match(/\d+(\.\d+)?/g) ?? []).map(Number);
+  if (metres.length === 0) return null;
+  const pct = (m: number) => Math.min(100, (m / GAUGE_MAX_M) * 100);
+  const low = metres.length > 1 ? Math.min(...metres) : 0;
+  const high = Math.max(...metres);
+  return (
+    <div className="mt-2" aria-hidden="true">
+      <div className="relative h-2.5 bg-slate-200">
+        <div className="absolute inset-y-0 bg-sky-600" style={{ left: `${pct(low)}%`, width: `${pct(high) - pct(low)}%` }} />
+      </div>
+      <div className="flex justify-between text-[11px] text-slate-500 mt-1">
+        {Array.from({ length: GAUGE_MAX_M + 1 }, (_, m) => (
+          <span key={m}>{m === GAUGE_MAX_M ? `${m} m` : m}</span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const MapLibreMap: React.FC<MapProps> = ({
   initialLat,
   initialLon,
@@ -589,12 +612,12 @@ export const MapLibreMap: React.FC<MapProps> = ({
     const redPin = document.createElement('div');
     redPin.className = 'absolute top-0 left-0 cursor-pointer flex flex-col items-center select-none z-10 group';
     redPin.innerHTML = `
-      <div class="px-3 py-1.5 bg-red-600 border-2 border-white text-white rounded-lg text-xs font-black tracking-wide shadow-2xl flex items-center gap-2 group-hover:scale-110 group-hover:bg-red-700 transition-all">
+      <div class="px-3 py-1.5 bg-red-600 border-2 border-white text-white rounded-lg text-xs font-bold shadow-lg flex items-center gap-2 group-hover:scale-110 group-hover:bg-red-700 transition-all">
         <span class="relative flex h-3 w-3">
-          <span class="radar-ping-wave animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+          <span class="radar-ping-wave absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
           <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
         </span>
-        <span>AFFECTED AREA — ${scenario.district}</span>
+        <span>Affected area: ${scenario.district}</span>
       </div>
       <div class="w-3 h-3 bg-red-600 rotate-45 -mt-1.5 border-r-2 border-b-2 border-white"></div>
     `;
@@ -622,26 +645,26 @@ export const MapLibreMap: React.FC<MapProps> = ({
             <div class="marker-urgent absolute w-16 h-16 rounded-full bg-red-600/55 pointer-events-none"></div>
             
             <!-- Floating Pointing Beacon Banner -->
-            <div class="absolute -top-14 left-1/2 -translate-x-1/2 bg-red-600 border-2 border-white text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap animate-bounce z-20">
+            <div class="absolute -top-14 left-1/2 -translate-x-1/2 bg-red-600 border-2 border-white text-white text-xs font-bold px-3.5 py-1.5 shadow-lg flex items-center gap-2 whitespace-nowrap  z-20">
               <span class="relative flex h-2.5 w-2.5">
-                <span class="radar-ping-wave animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+                <span class="radar-ping-wave absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
                 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
               </span>
               <span>${targetedPlaceName || inst.union || inst.upazila || inst.name}</span>
             </div>
 
             <!-- Blinking Red Light Strobe Core -->
-            <div class="marker-urgent relative w-8 h-8 rounded-full bg-red-600 border-2 border-white shadow-2xl flex items-center justify-center ring-4 ring-red-500 animate-pulse z-10">
+            <div class="marker-urgent relative w-8 h-8 rounded-full bg-red-600 border-2 border-white shadow-lg flex items-center justify-center ring-4 ring-red-500 z-10">
               <div class="radar-ping-wave w-3 h-3 rounded-full bg-white animate-ping"></div>
             </div>
           </div>
         `;
       } else {
         el.innerHTML = `
-          <div class="relative w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-xl group-hover:scale-150 group-hover:bg-emerald-600 transition-all flex items-center justify-center">
+          <div class="relative w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-lg group-hover:scale-150 group-hover:bg-emerald-600 transition-all flex items-center justify-center">
             <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
           </div>
-          <div class="absolute bottom-full mb-2 hidden group-hover:block bg-slate-900 text-white text-xs font-semibold px-2.5 py-1 rounded shadow-2xl whitespace-nowrap z-20 pointer-events-none">
+          <div class="absolute bottom-full mb-2 hidden group-hover:block bg-navy text-white text-xs font-semibold px-2.5 py-1 rounded shadow-lg whitespace-nowrap z-20 pointer-events-none">
             ${inst.name}
           </div>
         `;
@@ -670,14 +693,14 @@ export const MapLibreMap: React.FC<MapProps> = ({
         <div class="relative flex items-center justify-center">
           <div class="radar-ping-wave absolute w-28 h-28 rounded-full bg-red-600/35 pointer-events-none"></div>
           <div class="marker-urgent absolute w-16 h-16 rounded-full bg-red-600/55 pointer-events-none"></div>
-          <div class="absolute -top-14 left-1/2 -translate-x-1/2 bg-red-600 border-2 border-white text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap animate-bounce z-20">
+          <div class="absolute -top-14 left-1/2 -translate-x-1/2 bg-red-600 border-2 border-white text-white text-xs font-bold px-3.5 py-1.5 shadow-lg flex items-center gap-2 whitespace-nowrap  z-20">
             <span class="relative flex h-2.5 w-2.5">
-              <span class="radar-ping-wave animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+              <span class="radar-ping-wave absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
               <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
             </span>
             <span>${targetedPlaceName || initialArea || scenario.district}</span>
           </div>
-          <div class="marker-urgent relative w-8 h-8 rounded-full bg-red-600 border-2 border-white shadow-2xl flex items-center justify-center ring-4 ring-red-500 animate-pulse z-10">
+          <div class="marker-urgent relative w-8 h-8 rounded-full bg-red-600 border-2 border-white shadow-lg flex items-center justify-center ring-4 ring-red-500 z-10">
             <div class="radar-ping-wave w-3 h-3 rounded-full bg-white animate-ping"></div>
           </div>
         </div>
@@ -815,12 +838,6 @@ export const MapLibreMap: React.FC<MapProps> = ({
     }))
     .sort((a, b) => a.distance - b.distance);
 
-  const severityBadge: Record<string, string> = {
-    CRITICAL: 'bg-red-100 text-red-800 border-red-300',
-    SEVERE: 'bg-orange-100 text-orange-800 border-orange-300',
-    HIGH: 'bg-amber-100 text-amber-800 border-amber-300',
-  };
-
   return (
     <div className="relative w-full h-[calc(100vh-4rem)] min-h-[500px] overflow-hidden">
       {/* Map Canvas */}
@@ -832,13 +849,13 @@ export const MapLibreMap: React.FC<MapProps> = ({
         <div className="w-full md:w-72 flex-shrink-0 flex flex-col gap-2">
           <div className="flex items-start gap-2 md:block">
             {/* Scenario Selector Panel (Exactly 3 options, no duplicate header) */}
-            <div className="pointer-events-auto flex-1 min-w-0 bg-white/95 backdrop-blur border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+            <div className="pointer-events-auto flex-1 min-w-0 bg-white  border border-slate-200 rounded-xl shadow-lg overflow-hidden">
           {showScenarioPicker ? (
             <div>
               <div className="px-3.5 py-2.5 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
-                  Select Scenario (3 Options)
+                <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-red-600" />
+                  Select a scenario
                 </span>
                 <button
                   onClick={() => setShowScenarioPicker(false)}
@@ -857,18 +874,18 @@ export const MapLibreMap: React.FC<MapProps> = ({
                       key={scenario.id}
                       onClick={() => handleSelectScenario(scenario.id)}
                       className={`w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left transition-colors ${
-                        isSelected ? 'bg-slate-900 text-white' : 'hover:bg-slate-50 text-slate-800'
+                        isSelected ? 'bg-navy text-white' : 'hover:bg-slate-50 text-slate-800'
                       }`}
                     >
                       <span className={`w-2 h-2 rounded-full ${scenario.severityColor} flex-shrink-0`} />
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold truncate">{scenario.name}</div>
-                        <div className={`text-[10px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
+                        <div className={`text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
                           {scenario.district} • {scenario.severity} • {(scenario.affected_population / 1000).toFixed(0)}K affected
                         </div>
                       </div>
                       {isSelected && (
-                        <span className="ml-2 text-emerald-400 text-[10px] font-bold flex-shrink-0 px-2 py-0.5 bg-emerald-950/70 border border-emerald-600/70 rounded">
+                        <span className="ml-2 text-emerald-400 text-[11px] font-bold flex-shrink-0 px-2 py-0.5 bg-emerald-950/70 border border-emerald-600/70 rounded">
                           ACTIVE
                         </span>
                       )}
@@ -884,10 +901,10 @@ export const MapLibreMap: React.FC<MapProps> = ({
               title="Click to view all 3 scenarios"
             >
               <div className="flex items-center gap-2.5">
-                <span className={`w-2.5 h-2.5 rounded-full ${activeScenario.severityColor} animate-pulse flex-shrink-0`} />
+                <span className={`w-2.5 h-2.5 rounded-full ${activeScenario.severityColor} flex-shrink-0`} />
                 <div className="text-left">
-                  <div className="text-xs font-black text-slate-900 leading-tight">{activeScenario.name}</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">{activeScenario.district} • {activeScenario.water_depth} depth</div>
+                  <div className="text-xs font-bold text-slate-900 leading-tight">{activeScenario.name}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">{activeScenario.district} • {activeScenario.water_depth} depth</div>
                 </div>
               </div>
               <ChevronDown className="w-4 h-4 text-slate-500 flex-shrink-0" />
@@ -899,15 +916,15 @@ export const MapLibreMap: React.FC<MapProps> = ({
             <button
               type="button"
               onClick={() => setIsOverlayOpen(!isOverlayOpen)}
-              className="pointer-events-auto md:hidden min-h-[44px] px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-1.5 flex-shrink-0 transition-colors"
+              className="pointer-events-auto md:hidden min-h-[44px] px-3 py-2 bg-navy hover:bg-navy-dark text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-1.5 flex-shrink-0 transition-colors"
             >
               <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
               <span>{isOverlayOpen ? 'Hide Panel' : 'Panel'}</span>
             </button>
           </div>
 
-        {/* Go to Affected Area + Legend */}
-        <div className="pointer-events-auto bg-white/95 backdrop-blur border border-slate-200 rounded-xl shadow-md p-3 space-y-2.5">
+        {/* Go to affected area + Legend */}
+        <div className="pointer-events-auto bg-white  border border-slate-200 rounded-xl  p-3 space-y-2.5">
           <button
             onClick={() => {
               map.current?.flyTo({
@@ -919,10 +936,10 @@ export const MapLibreMap: React.FC<MapProps> = ({
               setPanelMode('AREA_OVERVIEW');
               setIsOverlayOpen(true);
             }}
-            className="w-full py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+            className="w-full py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5  transition-colors"
           >
             <Crosshair className="w-3.5 h-3.5" />
-            <span>Go to Affected Area</span>
+            <span>Go to affected area</span>
           </button>
 
           <div className="flex items-center gap-4 text-[11px] text-slate-600 font-medium">
@@ -933,7 +950,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
               </span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white shadow-sm inline-block" />
+              <span className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white  inline-block" />
               <span className="text-emerald-700 font-bold">Verify Point</span>
             </span>
           </div>
@@ -942,16 +959,16 @@ export const MapLibreMap: React.FC<MapProps> = ({
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
             <button
               onClick={() => setIsRadarMode(!isRadarMode)}
-              className={`px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1.5 transition-all border ${
+              className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 transition-all border ${
                 isRadarMode
-                  ? 'bg-sky-950 text-sky-300 border-sky-700 shadow-sm ring-1 ring-sky-500/30'
+                  ? 'bg-sky-950 text-sky-300 border-sky-700  ring-1 ring-sky-500/30'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full ${isRadarMode ? 'bg-sky-400 animate-pulse' : 'bg-slate-400'}`} />
+              <span className={`w-2 h-2 rounded-full ${isRadarMode ? 'bg-sky-400' : 'bg-slate-400'}`} />
               <span>{isRadarMode ? 'SAR Radar: ON' : 'View SAR Radar Mask'}</span>
             </button>
-            <span className="text-[10px] text-slate-500 font-mono flex items-center gap-1">
+            <span className="text-[11px] text-slate-500 tabular-nums flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               Sentinel-1 (10m)
             </span>
@@ -962,20 +979,17 @@ export const MapLibreMap: React.FC<MapProps> = ({
       {/* ─── CENTER COLUMN: Active Targeted Verification Point Banner ─── */}
       <div className="w-full md:flex-1 md:min-w-0 md:flex md:justify-center pointer-events-none">
         {selectedInst && (
-          <div className="pointer-events-auto w-full md:max-w-md bg-slate-900/95 backdrop-blur-md text-white border-2 border-red-500/80 px-3.5 py-2.5 rounded-2xl shadow-2xl flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="pointer-events-auto w-full md:max-w-md bg-white text-slate-900 border border-slate-200 border-l-4 border-l-red-600 px-3.5 py-2.5 rounded-2xl shadow-lg flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="relative flex h-3 w-3 flex-shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-              </span>
+              <span className="h-3 w-3 rounded-full bg-red-600 flex-shrink-0" />
               <div className="text-xs text-left min-w-0">
-                <span className="text-[10px] text-red-400 font-bold uppercase tracking-wider block truncate">Pointed From SMS Distress Signal</span>
+                <span className="text-[11px] text-red-700 font-bold block truncate">From an SMS distress report</span>
                 <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                  <span className="font-black text-sm text-white truncate">{targetedPlaceName || selectedInst.union || selectedInst.upazila}</span>
-                  <span className="text-slate-400 text-xs font-medium">({selectedInst.district})</span>
+                  <span className="font-bold text-sm text-slate-900 truncate">{targetedPlaceName || selectedInst.union || selectedInst.upazila}</span>
+                  <span className="text-slate-500 text-xs font-medium">({selectedInst.district})</span>
                 </div>
-                <span className="text-[11px] text-emerald-400 block mt-0.5 font-medium truncate">
-                  Centre: <strong className="text-emerald-300 font-bold">{selectedInst.name}</strong>
+                <span className="text-[11px] text-slate-600 block mt-0.5 font-medium truncate">
+                  Centre: <strong className="text-slate-900 font-bold">{selectedInst.name}</strong>
                 </span>
               </div>
             </div>
@@ -983,7 +997,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
               onClick={() => {
                 map.current?.flyTo({ center: [selectedInst.longitude, selectedInst.latitude], zoom: 15, essential: true });
               }}
-              className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer flex-shrink-0 shadow-sm"
+              className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer flex-shrink-0 "
             >
               <Crosshair className="w-3.5 h-3.5" /> Focus Pin
             </button>
@@ -994,9 +1008,9 @@ export const MapLibreMap: React.FC<MapProps> = ({
       {/* ─── RIGHT COLUMN: Floating Verification & Command Tab ─── */}
       <div className={`w-full flex-shrink-0 flex justify-end pointer-events-none ${isOverlayOpen ? 'md:w-[22rem]' : 'md:w-auto'}`}>
       {isOverlayOpen && (
-        <div className="pointer-events-auto w-full md:w-[22rem] max-h-[38vh] md:max-h-[calc(100vh-5.5rem)] bg-white border border-slate-200 shadow-2xl rounded-xl overflow-hidden flex flex-col">
+        <div className="pointer-events-auto w-full md:w-[22rem] max-h-[38vh] md:max-h-[calc(100vh-5.5rem)] bg-white border border-slate-200 shadow-lg rounded-xl overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="px-4 py-3 bg-slate-900 text-white flex items-center justify-between flex-shrink-0">
+          <div className="px-4 py-3 bg-navy text-white flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               {panelMode !== 'AREA_OVERVIEW' && (
                 <button
@@ -1005,25 +1019,25 @@ export const MapLibreMap: React.FC<MapProps> = ({
                     else if (panelMode === 'INSTITUTION_DETAILS') { setSelectedInst(null); setPanelMode('AREA_OVERVIEW'); }
                     else setPanelMode('AREA_OVERVIEW');
                   }}
-                  className="p-1 hover:bg-slate-800 rounded text-slate-300 flex-shrink-0"
+                  className="p-1 hover:bg-navy-dark rounded text-slate-300 flex-shrink-0"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
               )}
               <div className="min-w-0">
                 <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                  {panelMode === 'AREA_OVERVIEW' && <><span className="w-2 h-2 rounded-full bg-amber-400" /><span>Flood Scenario Overview</span></>}
-                  {panelMode === 'INSTITUTION_DETAILS' && <><span className="w-2 h-2 rounded-full bg-emerald-400" /><span>Contact & Verify</span></>}
-                  {panelMode === 'VERIFY_FORM' && <><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /><span>Record Verification</span></>}
-                  {panelMode === 'ASSIGN_RELIEF' && <><Send className="w-3.5 h-3.5 text-sky-400" /><span>Notify Relief Provider</span></>}
-                  {panelMode === 'TRACK_OPERATION' && <><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /><span>Provider Notified</span></>}
+                  {panelMode === 'AREA_OVERVIEW' && <span>Flood scenario overview</span>}
+                  {panelMode === 'INSTITUTION_DETAILS' && <><span>Contact & Verify</span></>}
+                  {panelMode === 'VERIFY_FORM' && <><ShieldCheck className="w-3.5 h-3.5" /><span>Record Verification</span></>}
+                  {panelMode === 'ASSIGN_RELIEF' && <><Send className="w-3.5 h-3.5" /><span>Notify Relief Provider</span></>}
+                  {panelMode === 'TRACK_OPERATION' && <><ShieldCheck className="w-3.5 h-3.5" /><span>Provider Notified</span></>}
                 </div>
-                <div className="text-[10px] text-slate-400 truncate">
+                <div className="text-[11px] text-slate-300 truncate">
                   {selectedInst?.name || `${activeScenario.district} — Historical Reference (${activeScenario.sar_metadata.acquisition.slice(0, 7)})`}
                 </div>
               </div>
             </div>
-            <button onClick={() => setIsOverlayOpen(false)} className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded flex-shrink-0">
+            <button onClick={() => setIsOverlayOpen(false)} className="p-1 text-slate-300 hover:text-white hover:bg-navy-dark rounded flex-shrink-0">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -1034,77 +1048,69 @@ export const MapLibreMap: React.FC<MapProps> = ({
             {/* AREA OVERVIEW */}
             {panelMode === 'AREA_OVERVIEW' && (
               <div className="space-y-3.5">
-                {/* Scenario Stats (Historical / Simulated Reference) */}
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3.5 space-y-2.5">
+                {/* Scenario facts: a 2024 reference, not live data */}
+                <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-black text-sm text-slate-900">{activeScenario.name}</span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${severityBadge[activeScenario.severity] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
-                      {activeScenario.severity}
+                    <h3 className="font-bold text-base leading-tight text-slate-900">{activeScenario.name}</h3>
+                    <span className={`px-2 py-0.5 text-white font-semibold capitalize flex-shrink-0 ${activeScenario.severity === 'CRITICAL' ? 'bg-red-600' : 'bg-orange-700'}`}>
+                      {activeScenario.severity.toLowerCase()}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                    <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono font-bold">
-                      Historical reference · {activeScenario.id === 'sylhet' ? 'Jun 2024' : 'Aug 2024'}
-                    </span>
-                    <span className="text-amber-800">Not live flood telemetry</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200">
-                    <div className="text-center p-2 bg-white rounded-lg border border-amber-100">
-                      <div className="text-lg font-black text-red-600 font-mono">{(activeScenario.affected_population / 1000).toFixed(0)}K</div>
-                      <div className="text-[10px] text-slate-500 font-semibold">2024 Event Est.</div>
-                    </div>
-                    <div className="text-center p-2 bg-white rounded-lg border border-amber-100">
-                      <div className="text-lg font-black text-orange-600 font-mono">{activeScenario.water_depth.split(' ')[0]}</div>
-                      <div className="text-[10px] text-slate-500 font-semibold">Modeled Depth (m)</div>
+                  <p className="text-slate-500 mt-0.5">
+                    Historical reference from {activeScenario.id === 'sylhet' ? 'Jun 2024' : 'Aug 2024'}, not live flood telemetry.
+                  </p>
+                </div>
+
+                <div className="border border-slate-200 bg-slate-50 divide-y divide-slate-200">
+                  <div className="p-3">
+                    <div className="text-slate-600">People affected (est.)</div>
+                    <div className="text-2xl font-bold text-slate-900 leading-tight">
+                      {activeScenario.affected_population.toLocaleString()}
                     </div>
                   </div>
-                  <div className="text-[11px] text-slate-600">
-                    <span className="font-bold text-slate-800">Scenario Upazilas: </span>
-                    {activeScenario.affected_upazilas.join(', ')}
+                  <div className="p-3">
+                    <div className="text-slate-600">Modelled water depth</div>
+                    <div className="text-2xl font-bold text-slate-900 leading-tight">{activeScenario.water_depth}</div>
+                    <DepthGauge depth={activeScenario.water_depth} />
+                  </div>
+                  <div className="p-3">
+                    <div className="text-slate-600 mb-1.5">Upazilas</div>
+                    <ul className="flex flex-wrap gap-1">
+                      {activeScenario.affected_upazilas.map((name) => (
+                        <li key={name} className="px-1.5 py-0.5 bg-white border border-slate-200 text-slate-800">{name}</li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
 
-                {/* Satellite SAR Sensor Reference Metadata */}
+                {/* Satellite source details, folded away: reference only */}
                 {activeScenario.sar_metadata && (
-                  <div className="bg-slate-900 text-slate-200 rounded-lg p-3 space-y-2 border border-slate-800 shadow-md">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
-                      <div className="flex items-center gap-1.5 font-bold text-sky-400 text-xs">
-                        <span className="inline-flex rounded-full h-2 w-2 bg-amber-400" />
-                        <span>Sentinel-1 SAR Reference</span>
-                      </div>
-                      <span className="text-[9px] bg-amber-950 text-amber-300 border border-amber-700 px-1.5 py-0.5 rounded font-mono font-bold">HISTORICAL 2024</span>
-                    </div>
-                    <p className="text-[10px] text-amber-200/90 leading-snug">
-                      {activeScenario.sar_metadata.referenceNote}
-                    </p>
-                    <div className="grid grid-cols-2 gap-2 text-[10px]">
-                      <div>
-                        <span className="text-slate-400 block">Acquisition:</span>
-                        <span className="font-mono text-white font-semibold">{activeScenario.sar_metadata.acquisition}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-400 block">Polarization:</span>
-                        <span className="font-mono text-white font-semibold">{activeScenario.sar_metadata.polarization}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-400 block">Cloud Penetration:</span>
-                        <span className="text-emerald-400 font-semibold font-mono">{activeScenario.sar_metadata.cloudPenetration}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-400 block">Water Detection:</span>
-                        <span className="text-sky-300 font-mono font-semibold">{activeScenario.sar_metadata.waterDetectionThreshold}</span>
-                      </div>
-                    </div>
-                  </div>
+                  <details className="text-slate-600">
+                    <summary className="cursor-pointer hover:text-slate-900">Satellite source (Sentinel-1 SAR)</summary>
+                    <dl className="mt-2 space-y-1">
+                      {[
+                        ['Acquired', activeScenario.sar_metadata.acquisition],
+                        ['Polarization', activeScenario.sar_metadata.polarization],
+                        ['Cloud penetration', activeScenario.sar_metadata.cloudPenetration],
+                        ['Water detection', activeScenario.sar_metadata.waterDetectionThreshold],
+                      ].map(([label, value]) => (
+                        <div key={label} className="flex justify-between gap-4">
+                          <dt className="text-slate-500">{label}</dt>
+                          <dd className="text-slate-800 text-right">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="text-slate-500 mt-2">{activeScenario.sar_metadata.referenceNote}</p>
+                  </details>
                 )}
 
                 {/* Verification Points List */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <div className="font-black text-slate-900 text-[11px] uppercase tracking-wider">
-                      Live DB Verification Points ({institutions.length})
+                    <div className="font-semibold text-slate-900">
+                      Verification points ({institutions.length})
                     </div>
-                    <span className="text-[10px] text-slate-500">Click dot or row to contact</span>
+                    <span className="text-[11px] text-slate-500">Select one to contact</span>
                   </div>
                   {institutionsError && (
                     <InlineErrorAlert
@@ -1112,7 +1118,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
                       onRetry={() => void loadInstitutions(activeScenario.district)}
                     />
                   )}
-                  <div className="space-y-1.5 max-h-52 overflow-y-auto">
+                  <div className="max-h-72 overflow-y-auto border-t border-slate-200 divide-y divide-slate-100">
                     {institutions.length === 0 && !institutionsError && (
                       <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-500 text-center">
                         No verification institutions recorded for {activeScenario.district}.
@@ -1126,14 +1132,14 @@ export const MapLibreMap: React.FC<MapProps> = ({
                           setPanelMode('INSTITUTION_DETAILS');
                           map.current?.flyTo({ center: [inst.longitude, inst.latitude], zoom: 13.5, essential: true });
                         }}
-                        className="p-2.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg cursor-pointer flex items-center justify-between gap-2 transition-colors"
+                        className="py-2.5 pr-1 hover:bg-slate-50 cursor-pointer flex items-center justify-between gap-2 transition-colors"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0" />
-                          <span className="font-semibold text-slate-900 text-[11px] truncate">{inst.name}</span>
+                          <span className="font-medium text-slate-900 truncate">{inst.name}</span>
                         </div>
                         <div className="flex items-center gap-1.5 flex-shrink-0">
-                          <span className="text-[10px] text-slate-400 font-mono">{inst.distance}km</span>
+                          <span className="text-slate-500 tabular-nums">{inst.distance} km</span>
                           <ChevronRight className="w-3 h-3 text-slate-400" />
                         </div>
                       </div>
@@ -1152,7 +1158,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
                       <h3 className="text-sm font-bold text-slate-900 leading-snug">{selectedInst.name}</h3>
                       {selectedInst.bangla_name && <div className="text-xs text-slate-400 mt-0.5">{selectedInst.bangla_name}</div>}
                     </div>
-                    <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[10px] font-bold flex-shrink-0 border border-emerald-200">
+                    <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[11px] font-bold flex-shrink-0 border border-emerald-200">
                       {selectedInst.type}
                     </span>
                   </div>
@@ -1167,10 +1173,10 @@ export const MapLibreMap: React.FC<MapProps> = ({
                     </div>
                     <div className="flex justify-between text-slate-600">
                       <span>Distance:</span>
-                      <strong className="text-emerald-700">{calculateDistance(activeScenario.center.lat, activeScenario.center.lon, selectedInst.latitude, selectedInst.longitude)} km</strong>
+                      <strong className="text-slate-900">{calculateDistance(activeScenario.center.lat, activeScenario.center.lon, selectedInst.latitude, selectedInst.longitude)} km</strong>
                     </div>
                     <div className="flex justify-between text-slate-600">
-                      <span>DB Status:</span>
+                      <span>Status:</span>
                       <strong className="text-slate-900">{selectedInst.verification_status}</strong>
                     </div>
                     <div className="flex justify-between text-slate-600">
@@ -1186,12 +1192,12 @@ export const MapLibreMap: React.FC<MapProps> = ({
                   </div>
                 </div>
 
-                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 space-y-2">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-emerald-900 flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-slate-900 flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5" /> Contact Authority
                     </span>
-                    <span className="font-mono font-bold text-xs text-emerald-800">{selectedInst.phone}</span>
+                    <span className="tabular-nums font-bold text-xs text-slate-900">{selectedInst.phone}</span>
                   </div>
                   <a
                     href={`tel:${selectedInst.phone}`}
@@ -1203,9 +1209,9 @@ export const MapLibreMap: React.FC<MapProps> = ({
 
                 <button
                   onClick={() => setPanelMode('VERIFY_FORM')}
-                  className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-2.5 bg-navy hover:bg-navy-dark text-white rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors"
                 >
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4" />
                   Verify Flood Situation with Institution →
                 </button>
               </div>
@@ -1244,13 +1250,13 @@ export const MapLibreMap: React.FC<MapProps> = ({
                     <label className="block text-slate-800 font-bold mb-1">People (above 18)</label>
                     <input type="number" min="0" required value={verifyPeople}
                       onChange={e => setVerifyPeople(parseInt(e.target.value) || 0)}
-                      className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-slate-900 text-xs" />
+                      className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums text-slate-900 text-xs" />
                   </div>
                   <div>
                     <label className="block text-slate-800 font-bold mb-1">Children (below 18)</label>
                     <input type="number" min="0" required value={verifyChildren}
                       onChange={e => setVerifyChildren(parseInt(e.target.value) || 0)}
-                      className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-slate-900 text-xs" />
+                      className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums text-slate-900 text-xs" />
                   </div>
                 </div>
 
@@ -1309,7 +1315,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
                 </div>
 
                 <div className="space-y-1.5 bg-slate-50 border border-slate-200 p-3 rounded-lg">
-                  <div className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Cargo Allocation</div>
+                  <div className="font-bold text-slate-800 text-[11px] ">Cargo Allocation</div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[
                       { label: 'Food Packs', val: foodQuantity, set: setFoodQuantity, max: availableStock(selectedProvider, 'FOOD') },
@@ -1317,19 +1323,19 @@ export const MapLibreMap: React.FC<MapProps> = ({
                       { label: 'Med Kits', val: medQuantity, set: setMedQuantity, max: availableStock(selectedProvider, 'MEDICINE') },
                     ].map(f => (
                       <div key={f.label}>
-                        <label className="block text-[10px] text-slate-600 mb-0.5">{f.label}</label>
+                        <label className="block text-[11px] text-slate-600 mb-0.5">{f.label}</label>
                         <input type="number" min="0" max={f.max} value={Math.min(f.val, f.max)}
                           onChange={e => f.set(Math.max(0, parseInt(e.target.value) || 0))}
-                          className="w-full border border-slate-300 rounded px-1.5 py-1 font-mono text-slate-900 text-xs" />
-                        <div className="text-[10px] text-slate-500 mt-0.5">{f.max.toLocaleString()} available</div>
+                          className="w-full border border-slate-300 rounded px-1.5 py-1 tabular-nums text-slate-900 text-xs" />
+                        <div className="text-[11px] text-slate-500 mt-0.5">{f.max.toLocaleString()} available</div>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <button type="submit" disabled={submittingAssign || allocation.length === 0}
-                  className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors">
-                  <Send className="w-4 h-4 text-sky-400" />
+                  className="w-full py-2.5 bg-navy hover:bg-navy-dark disabled:opacity-50 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                  <Send className="w-4 h-4" />
                   {submittingAssign ? 'Notifying Provider…' : 'Notify Provider'}
                 </button>
                 {assignError && (
@@ -1384,8 +1390,8 @@ export const MapLibreMap: React.FC<MapProps> = ({
                       </a>
 
                       <button onClick={handleCompleteDelivery} disabled={submittingDelivery}
-                        className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                        className="w-full py-2.5 bg-navy hover:bg-navy-dark disabled:opacity-50 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                        <CheckCircle2 className="w-4 h-4" />
                         {submittingDelivery ? 'Confirming Delivery…' : 'Confirm Ground Delivery'}
                       </button>
                     </>
@@ -1406,7 +1412,7 @@ export const MapLibreMap: React.FC<MapProps> = ({
       {!isOverlayOpen && (
         <button
           onClick={() => setIsOverlayOpen(true)}
-          className="pointer-events-auto hidden md:flex px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-lg items-center gap-1.5 transition-colors"
+          className="pointer-events-auto hidden md:flex px-3 py-2 bg-navy hover:bg-navy-dark text-white text-xs font-bold rounded-lg shadow-lg items-center gap-1.5 transition-colors"
         >
           <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
           <span>Open Command Panel</span>

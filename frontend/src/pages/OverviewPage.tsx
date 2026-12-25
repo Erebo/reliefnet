@@ -6,7 +6,6 @@ import {
   Loader2,
   MapPin,
   RefreshCw,
-  Sparkles,
 } from 'lucide-react';
 
 import { apiClient } from '../api/client';
@@ -506,7 +505,7 @@ export const OverviewPage: React.FC = () => {
             )}
           </div>
 
-          <span className="font-mono tabular-nums text-slate-500 flex-shrink-0">
+          <span className="tabular-nums text-slate-500 flex-shrink-0">
             {formatTimeAgo(rep.created_at)}
           </span>
         </div>
@@ -527,7 +526,7 @@ export const OverviewPage: React.FC = () => {
                 e.stopPropagation();
                 handleJumpToReportLocation(rep);
               }}
-              className="min-h-[32px] px-3 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-colors"
+              className="min-h-[32px] px-3 py-1 rounded-md bg-navy hover:bg-navy-dark text-white text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-colors"
             >
               {isPending ? 'Verify on map' : 'View on map'}
             </button>
@@ -539,7 +538,7 @@ export const OverviewPage: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
             className="pt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 cursor-default"
           >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
               <span>#{rep.id}</span>
               <span>{formatDate(rep.created_at)}</span>
               {rep.sender_phone && <span>{rep.sender_phone}</span>}
@@ -573,14 +572,14 @@ export const OverviewPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto w-full space-y-5">
+    <div className="w-full space-y-5">
       {/* ── Slim Header ─────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
           <h1 className="text-lg font-semibold text-slate-900 tracking-tight">
             Command Overview
           </h1>
-          <span className="text-xs text-slate-500 font-mono tabular-nums">
+          <span className="text-xs text-slate-500 tabular-nums">
             {metrics?.last_updated ? `Synced ${formatDate(metrics.last_updated)}` : 'Live DB'}
           </span>
 
@@ -643,14 +642,13 @@ export const OverviewPage: React.FC = () => {
             aria-haspopup="dialog"
             className="min-h-[34px] px-3 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <Sparkles className="w-3.5 h-3.5 text-sky-700" aria-hidden="true" />
             <span>Intelligence</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate('/map')}
-            className="min-h-[34px] px-3.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            className="min-h-[34px] px-3.5 py-1.5 rounded-md bg-navy hover:bg-navy-dark text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
             <span>Open Response Map</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -699,9 +697,9 @@ export const OverviewPage: React.FC = () => {
                   type="button"
                   onClick={() => handleFilterChange(tab.id)}
                   aria-pressed={active}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  className={`px-3.5 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? 'bg-slate-900 text-white'
+                      ? 'bg-navy text-white'
                       : tab.isUrgent
                       ? 'text-red-700 hover:bg-red-50'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -849,7 +847,7 @@ export const OverviewPage: React.FC = () => {
               {inspectedReport.is_trapped && (
                 <span className="text-xs font-semibold text-red-700">TRAPPED</span>
               )}
-              <span className="text-xs text-slate-500 font-mono tabular-nums ml-auto">
+              <span className="text-xs text-slate-500 tabular-nums ml-auto">
                 {formatTimeAgo(inspectedReport.created_at)} · {formatDate(inspectedReport.created_at)}
               </span>
             </div>
@@ -861,13 +859,13 @@ export const OverviewPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-3 bg-white border border-slate-200 rounded p-3">
               <div>
                 <span className="text-xs text-slate-500 block">Households</span>
-                <strong className="font-mono tabular-nums text-sm text-slate-900">
+                <strong className="tabular-nums text-sm text-slate-900">
                   {inspectedReport.households_affected ?? 'Not enough data'}
                 </strong>
               </div>
               <div>
                 <span className="text-xs text-slate-500 block">People</span>
-                <strong className="font-mono tabular-nums text-sm text-slate-900">
+                <strong className="tabular-nums text-sm text-slate-900">
                   {inspectedReport.people_affected ?? 'Not enough data'}
                 </strong>
               </div>
@@ -877,7 +875,7 @@ export const OverviewPage: React.FC = () => {
               </div>
               <div>
                 <span className="text-xs text-slate-500 block">Sender Phone</span>
-                <strong className="font-mono tabular-nums text-slate-900">
+                <strong className="tabular-nums text-slate-900">
                   {inspectedReport.sender_phone || 'Protected'}
                 </strong>
               </div>
@@ -898,7 +896,7 @@ export const OverviewPage: React.FC = () => {
                   closeReportModal();
                   handleJumpToReportLocation(target);
                 }}
-                className="min-h-[34px] px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[34px] px-3.5 py-1.5 bg-navy hover:bg-navy-dark text-white rounded text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <MapPin className="w-3.5 h-3.5 text-red-400" aria-hidden="true" />
                 <span>View on map</span>
