@@ -10,6 +10,7 @@ from backend.app.models.user import User
 from backend.app.models.enums import ReportStatus, SeverityLevel, ReportSource, UserRole
 from backend.app.schemas.report import ReportOut, ReportCreate, ReportUpdate
 from backend.app.services.audit_service import log_audit_event
+from backend.app.services.evidence_service import confirm
 
 router = APIRouter()
 
@@ -66,8 +67,8 @@ def export_reports_geojson(
             "type": "Feature",
             "geometry": {
                 "type": "Point",
-                "coordinates": [r.longitude or 91.39, r.latitude or 22.85]
-            },
+                "coordinates": [r.longitude, r.latitude]
+            } if r.longitude is not None and r.latitude is not None else None,
             "properties": {
                 "id": r.id,
                 "status": r.status.value,
@@ -140,18 +141,18 @@ def create_report(
         sender_phone=report_in.sender_phone,
         reporter_name=report_in.reporter_name,
         raw_message=report_in.raw_message,
-        division=report_in.division or "Chittagong",
-        district=report_in.district or "Feni",
-        upazila=report_in.upazila or "Sonagazi",
+        division=report_in.division,
+        district=report_in.district,
+        upazila=report_in.upazila,
         union=report_in.union,
         locality_details=report_in.locality_details,
-        latitude=report_in.latitude or 22.8500,
-        longitude=report_in.longitude or 91.3900,
-        location_confidence=report_in.location_confidence or "MEDIUM",
-        need_type=report_in.need_type or "Food, Drinking Water",
+        latitude=report_in.latitude,
+        longitude=report_in.longitude,
+        location_confidence=(report_in.location_confidence or "MEDIUM") if report_in.upazila else "LOW",
+        need_type=report_in.need_type,
         severity=report_in.severity,
-        people_affected=report_in.people_affected or 40,
-        households_affected=report_in.households_affected or 10,
+        people_affected=report_in.people_affected,
+        households_affected=report_in.households_affected,
         is_water_available=report_in.is_water_available,
         is_food_available=report_in.is_food_available,
         is_medical_needed=report_in.is_medical_needed,
@@ -159,6 +160,8 @@ def create_report(
         status=ReportStatus.UNVERIFIED,
         notes=report_in.notes
     )
+    if current_user.role in (UserRole.ADMIN, UserRole.OPERATOR, UserRole.VERIFIER):
+        confirm(report, report_in.model_dump(exclude_unset=True, exclude_none=True))
     db.add(report)
     db.commit()
     db.refresh(report)
@@ -170,7 +173,7 @@ def create_report(
         entity_id=report.id,
         user_id=current_user.id,
         actor_name=current_user.full_name,
-        details=f"Created report #{report.id} in {report.upazila}, {report.district}"
+        details=f"Created report #{report.id} in {report.upazila or 'an unstated location'}"
     )
 
     return _serialize_report_for_user(report, current_user)
@@ -204,6 +207,7 @@ def update_report(
     update_data = report_update.model_dump(exclude_unset=True)
     for field, val in update_data.items():
         setattr(report, field, val)
+    confirm(report, update_data)
 
     db.commit()
     db.refresh(report)

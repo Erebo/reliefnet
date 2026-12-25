@@ -87,10 +87,15 @@ class Settings(BaseSettings):
     MAP_STYLE_URL: str = "https://demotiles.maplibre.org/style.json"
 
     # NLP Configuration
-    # NLP_MODEL_ENABLED: use the learned BanglaBERT NLU model for SMS parsing.
+    # NLP_MODEL_ENABLED: use the learned model (BanglishBERT, fine-tuned) for SMS parsing.
     # When false — or when the artifacts are missing — the regex parser is used.
     NLP_MODEL_ENABLED: bool = True
     NLP_ARTIFACTS_DIR: str = ""
+
+    # LLM for the Intelligence panel. Without a key the panel uses its rules.
+    # Models are tried in order; free ones are often busy.
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODELS: str = "gemini-helium,gemini-3.8-flash,gemini-3.6-flash"
 
     model_config = SettingsConfigDict(
         env_file=".env",

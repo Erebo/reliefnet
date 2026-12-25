@@ -54,6 +54,8 @@ class ReportOut(ReportBase):
     id: int
     status: ReportStatus
     assignment_id: Optional[int] = None
+    is_demo_data: bool = False
+    confirmed_fields: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 

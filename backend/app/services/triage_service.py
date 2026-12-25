@@ -85,6 +85,14 @@ class TriageScore:
     priority: AssignmentPriority
     rationale: str
     signals: List[TriageSignal] = field(default_factory=list)
+    source: str = "RULES"
+
+    def apply_llm(self, urgency: int, reason: str) -> None:
+        self.score = float(urgency)
+        self.priority = _priority_for_score(self.score)
+        self.rationale = reason
+        self.signals = []
+        self.source = "LLM"
 
     def to_dict(self) -> Dict[str, object]:
         return {
@@ -93,6 +101,7 @@ class TriageScore:
             "priority": self.priority.value,
             "rationale": self.rationale,
             "signals": [s.to_dict() for s in self.signals],
+            "source": self.source,
         }
 
 
@@ -154,7 +163,7 @@ def score_report(report: CommunityReport) -> TriageScore:
         TriageSignal(
             "People affected",
             people_points,
-            f"{people} people reported affected",
+            f"{people} people reported affected" if people else "Number of people not stated",
         )
     )
 
@@ -170,17 +179,20 @@ def score_report(report: CommunityReport) -> TriageScore:
         detail = f"Material need: {', '.join(needs)}"
     else:
         need_points = 0.0
-        detail = "No need category recorded"
+        detail = "No specific need stated"
     signals.append(TriageSignal("Needs", need_points, detail))
 
     # 5. Location confidence
     confidence = (report.location_confidence or "MEDIUM").upper()
     confidence_points = WEIGHT_CONFIDENCE * CONFIDENCE_POINTS.get(confidence, 0.6)
+    if not (report.upazila or report.district):
+        confidence_points = 0.0
     signals.append(
         TriageSignal(
             "Location confidence",
             confidence_points,
-            f"{confidence.title()} confidence in the reported location",
+            f"{confidence.title()} confidence in the reported location"
+            if report.upazila or report.district else "Location not stated",
         )
     )
 
@@ -219,10 +231,13 @@ def score_report(report: CommunityReport) -> TriageScore:
 
 
 def triage_pending_reports(
-    db: Session, limit: int = 50, upazila: Optional[str] = None
+    db: Session, limit: Optional[int] = 50, upazila: Optional[str] = None,
 ) -> List[TriageScore]:
     """
-    Score the reports that are still awaiting a dispatch decision.
+    Score the reports still awaiting a dispatch decision, most urgent first.
+
+    Every open report is scored before `limit` applies, so an old critical
+    report is never pushed out by newer, less urgent ones.
 
     Reports already assigned or resolved are excluded: they are out of the
     queue, not low priority.
@@ -243,37 +258,6 @@ def triage_pending_reports(
     )
     if upazila and upazila.strip():
         query = query.filter(CommunityReport.upazila.ilike(upazila.strip()))
-    reports = query.order_by(CommunityReport.created_at.desc()).limit(limit).all()
-    return [score_report(r) for r in reports]
-
-
-def priority_for_assignment(
-    db: Session, destination_upazila: str, target_households: Optional[int] = None
-) -> AssignmentPriority:
-    """
-    Suggest a dispatch priority for a new assignment.
-
-    Uses the highest-scoring open report in the destination sector, because
-    an assignment serves the worst situation in that sector.  Falls back to
-    MEDIUM when the sector has no scored reports, which is a safe default:
-    it neither hides the assignment nor over-escalates it.
-    """
-    reports = (
-        db.query(CommunityReport)
-        .filter(
-            CommunityReport.upazila.ilike(destination_upazila),
-            CommunityReport.assignment_id.is_(None),
-            CommunityReport.status.in_(
-                [
-                    ReportStatus.UNVERIFIED,
-                    ReportStatus.PENDING_VERIFICATION,
-                    ReportStatus.VERIFIED,
-                    ReportStatus.PARTIALLY_VERIFIED,
-                ]
-            ),
-        )
-        .all()
-    )
-    if not reports:
-        return AssignmentPriority.MEDIUM
-    return max((score_report(r) for r in reports), key=lambda s: s.score).priority
+    reports = query.order_by(CommunityReport.created_at.desc()).all()
+    scores = sorted((score_report(r) for r in reports), key=lambda s: s.score, reverse=True)
+    return scores[:limit]

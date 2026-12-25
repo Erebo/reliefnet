@@ -1,3 +1,4 @@
+import threading
 import time
 import logging
 from pathlib import Path
@@ -9,9 +10,10 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from backend.app.core.config import settings
-from backend.app.core.database import engine, Base, SessionLocal
+from backend.app.core.database import SessionLocal, upgrade_schema
 from backend.app.api.v1.api import api_router
 from backend.app.models import *  # Load all models
+from backend.app.nlp.inference import get_engine
 from backend.app.geo.boundary_loader import seed_geographic_data_if_empty
 
 # Configure logging
@@ -26,7 +28,7 @@ logger = logging.getLogger("reliefnet")
 async def lifespan(app: FastAPI):
     # Startup: Ensure tables are created and seed data if empty
     logger.info("Initializing ReliefNet database schema and foundation data...")
-    Base.metadata.create_all(bind=engine)
+    upgrade_schema()
 
     try:
         if settings.ENVIRONMENT.lower() == "production":
@@ -42,6 +44,10 @@ async def lifespan(app: FastAPI):
             logger.info("Database initial seed verified successfully.")
     except Exception as e:
         logger.error(f"Error seeding database scenario: {e}", exc_info=True)
+
+    if settings.NLP_MODEL_ENABLED:
+        # Loading takes seconds; do it now so the first message does not wait.
+        threading.Thread(target=lambda: get_engine().available, daemon=True).start()
 
     logger.info("ReliefNet platform ready.")
     yield

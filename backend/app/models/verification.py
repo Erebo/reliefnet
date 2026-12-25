@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, DateTime, Enum, ForeignKey, Text
+from sqlalchemy import Boolean, Column, Integer, String, DateTime, Enum, ForeignKey, Text, false
 from sqlalchemy.orm import relationship
 from backend.app.core.database import Base
 from backend.app.models.enums import VerificationCondition, VerificationStatus
@@ -19,6 +19,8 @@ class VerificationRecord(Base):
     access_road_status = Column(String(100), nullable=True)   # e.g., "Cut off - Boat only", "Partial truck access"
     shelter_occupancy = Column(Integer, nullable=True)
     notes = Column(Text, nullable=True)
+    # Seeded samples and simulator output; never shown as real need.
+    is_demo_data = Column(Boolean, default=False, server_default=false(), nullable=False)
     verified_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     # Relationships

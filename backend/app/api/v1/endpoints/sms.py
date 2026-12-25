@@ -7,12 +7,11 @@ from backend.app.core.config import settings
 from backend.app.core.database import get_db
 from backend.app.core.security import require_role
 from backend.app.models.sms import SMSMessage
-from backend.app.models.report import CommunityReport
 from backend.app.models.user import User
-from backend.app.models.enums import ReportSource, ReportStatus, SeverityLevel
+from backend.app.models.enums import ReportSource
 from backend.app.schemas.sms import SMSSimulationRequest, SMSMessageOut, SMSParseResult
-from backend.app.nlp.inference import parse_sms_report
 from backend.app.services.audit_service import log_audit_event
+from backend.app.services.intake_service import add_report_from_message
 from backend.app.sms.provider import verify_infobip_signature, verify_twilio_signature
 
 router = APIRouter()
@@ -116,6 +115,7 @@ def simulate_sms(
         db=db,
         user_id=current_user.id,
         actor_name=current_user.full_name,
+        is_demo_data=True,
     )
     return result
 
@@ -126,51 +126,35 @@ def process_inbound_sms(
     message_sid: str,
     db: Session,
     user_id: int = None,
-    actor_name: str = "SMS Ingestion Gateway"
+    actor_name: str = "SMS Ingestion Gateway",
+    is_demo_data: bool = False,
 ) -> SMSParseResult:
     """Core deterministic processing pipeline for inbound SMS messages."""
-    parsed = parse_sms_report(sender=sender, raw_message=body)
-
-    # 1. Store raw SMS record in audit table
     sms_record = SMSMessage(
         message_sid=message_sid,
         sender=sender,
-        recipient="+8801700000000",
+        recipient=settings.SMS_FROM_NUMBER,
         body=body,
         direction="INBOUND",
         is_processed=True,
-        parsed_location=parsed.get("location"),
-        parsed_need=parsed.get("need_type_string"),
-        parsed_severity=parsed.get("severity"),
-        parsed_people=parsed.get("people_affected"),
-        parsed_households=parsed.get("households_affected"),
-        processing_notes=f"Location confidence: {parsed.get('location_confidence')}"
     )
     db.add(sms_record)
     db.flush()
 
-    # 2. Create CommunityReport in database
-    report = CommunityReport(
+    report, parsed = add_report_from_message(
+        db,
+        body=body,
+        sender=sender,
         source=ReportSource.SMS,
-        sender_phone=sender,
-        reporter_name=f"SMS Sender ({sender[-4:]})",
-        raw_message=body,
-        division=parsed.get("division"),
-        district=parsed.get("district"),
-        upazila=parsed.get("upazila"),
-        union=parsed.get("union"),
-        latitude=parsed.get("lat"),
-        longitude=parsed.get("lon"),
-        location_confidence=parsed.get("location_confidence"),
-        need_type=parsed.get("need_type_string"),
-        severity=SeverityLevel(parsed.get("severity")),
-        people_affected=parsed.get("people_affected"),
-        households_affected=parsed.get("households_affected"),
-        is_trapped=parsed.get("is_trapped", False),
-        status=ReportStatus.UNVERIFIED,
-        notes=f"Ingested via SMS Pipeline (Message ID #{sms_record.id})"
+        is_demo_data=is_demo_data,
+        notes=f"Ingested via SMS Pipeline (Message ID #{sms_record.id})",
     )
-    db.add(report)
+    sms_record.parsed_location = parsed.get("location")
+    sms_record.parsed_need = report.need_type
+    sms_record.parsed_severity = parsed.get("severity")
+    sms_record.parsed_people = parsed.get("people_affected")
+    sms_record.parsed_households = parsed.get("households_affected")
+    sms_record.processing_notes = f"Location confidence: {parsed.get('location_confidence')}"
     db.commit()
     db.refresh(report)
 
@@ -182,7 +166,7 @@ def process_inbound_sms(
         entity_id=report.id,
         user_id=user_id,
         actor_name=actor_name,
-        details=f"Ingested SMS from {sender} -> {parsed.get('upazila')}, {parsed.get('district')} ({parsed.get('severity')})"
+        details=f"Ingested SMS from {sender} -> {parsed.get('location') or 'location not stated'} ({parsed.get('severity')})"
     )
 
     return SMSParseResult(

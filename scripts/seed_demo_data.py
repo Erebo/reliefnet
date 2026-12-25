@@ -7,7 +7,7 @@ from datetime import datetime, timezone, timedelta
 sys.path.insert(0, os.path.abspath("."))
 
 from backend.app.core.config import settings
-from backend.app.core.database import SessionLocal, Base, engine
+from backend.app.core.database import SessionLocal, upgrade_schema
 from backend.app.core.security import get_password_hash
 from backend.app.models import (
     User, UserRole, AdministrativeArea, Institution,
@@ -22,7 +22,7 @@ from backend.app.geo.boundary_loader import seed_geographic_data_if_empty
 
 def seed_demo_scenario():
     print("=== [ReliefNet] Initializing Database & Demonstration Scenario ===")
-    Base.metadata.create_all(bind=engine)
+    upgrade_schema()
     db = SessionLocal()
 
     # 1. Geographic & Institution Data
@@ -173,7 +173,8 @@ def seed_demo_scenario():
                 households_affected=r_item["hh"],
                 people_affected=r_item["hh"] * 4,
                 is_trapped=r_item["sev"] == SeverityLevel.CRITICAL,
-                status=r_item["status"]
+                status=r_item["status"],
+                is_demo_data=True
             )
             db.add(rep)
         db.commit()
@@ -191,6 +192,7 @@ def seed_demo_scenario():
             water_level_estimate="3.5 - 4.5 feet",
             access_road_status="Cut off - Boat required",
             shelter_occupancy=140,
+            is_demo_data=True,
             notes="Ground floor submerged. 142 affected households in union verified needing urgent food and clean water."
         )
         db.add(v_rec)

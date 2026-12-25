@@ -26,6 +26,7 @@ from backend.app.models.communication import Communication
 from backend.app.models.sms import SMSMessage
 from backend.app.models.audit import AuditLog
 from backend.app.models.flood import FloodSimulation
+from backend.app.models.llm_reading import LLMReading
 
 __all__ = [
     "UserRole",
@@ -56,4 +57,5 @@ __all__ = [
     "SMSMessage",
     "AuditLog",
     "FloodSimulation",
+    "LLMReading",
 ]

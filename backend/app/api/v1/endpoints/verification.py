@@ -64,8 +64,10 @@ def get_area_need_signals(
 
     signals = []
     for row in report_groups:
-        district = row.district or "Feni"
-        upazila = row.upazila or "Sonagazi"
+        district = row.district or ""
+        upazila = row.upazila
+        if not upazila:
+            continue  # no area to verify until someone locates the report
 
         # Check if there are verifications in this upazila
         institutions = db.query(Institution).filter(
@@ -98,9 +100,9 @@ def get_area_need_signals(
             "upazila": upazila,
             "district": district,
             "report_count": row.report_count,
-            "estimated_households": row.total_households or (row.report_count * 12),
-            "estimated_people": row.total_people or (row.report_count * 48),
-            "needs": list(needs_set) or ["Food", "Drinking Water", "Medicine"],
+            "estimated_households": row.total_households or 0,
+            "estimated_people": row.total_people or 0,
+            "needs": sorted(needs_set),
             "verification_status": status_label,
             "nearby_institutions": [
                 {

@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Boolean, Float, DateTime, Enum, Text, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, Float, DateTime, Enum, Text, ForeignKey, false
 from sqlalchemy.orm import relationship
 from backend.app.core.database import Base
 from backend.app.models.enums import ReportSource, ReportStatus, SeverityLevel
@@ -38,6 +38,10 @@ class CommunityReport(Base):
     status = Column(Enum(ReportStatus), default=ReportStatus.UNVERIFIED, nullable=False, index=True)
     assignment_id = Column(Integer, ForeignKey("relief_assignments.id", ondelete="SET NULL"), nullable=True, index=True)
     notes = Column(Text, nullable=True)
+    # Seeded samples and simulator output; never shown as real need.
+    # Details staff entered or confirmed, comma separated: location, needs, severity, people, trapped.
+    confirmed_fields = Column(String(100), nullable=True)
+    is_demo_data = Column(Boolean, default=False, server_default=false(), nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 

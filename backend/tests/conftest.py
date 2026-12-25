@@ -4,6 +4,9 @@ import sys
 # Ensure root directory is on sys.path
 sys.path.insert(0, os.path.abspath("."))
 
+# Tests never call the LLM, even when the developer's .env has a key.
+os.environ["GEMINI_API_KEY"] = ""
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
