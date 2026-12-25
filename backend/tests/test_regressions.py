@@ -133,3 +133,101 @@ def test_verification_reports_are_linked_to_open_reports(client):
 
     rep = client.get(f"/api/v1/reports/{report_id}").json()
     assert rep["status"] == "VERIFIED"
+
+
+def test_institution_backed_verify_assign_deliver_persistence(client):
+    """Verify -> assign (using real institution fields) -> confirm delivery persists."""
+    headers = _login_admin(client)
+
+    # Pick a real non-Sonagazi institution (e.g., Feni Sadar) to ensure
+    # destination_division/district/upazila come from the institution record.
+    inst_res = client.get("/api/v1/institutions?district=Feni")
+    assert inst_res.status_code == 200
+    institutions = inst_res.json()
+    target_inst = next(i for i in institutions if i["upazila"] == "Feni Sadar")
+
+    verify_res = client.post("/api/v1/verification", json={
+        "institution_id": target_inst["id"],
+        "reported_condition": "SEVERELY_FLOODED",
+        "status": "VERIFIED",
+        "notes": "Verified from test",
+    }, headers=headers)
+    assert verify_res.status_code == 201, verify_res.text
+
+    prov_res = client.post("/api/v1/providers", json={
+        "name": "Step1 Flow Provider",
+        "type": "LOCAL_NGO",
+        "contact_person": "Flow Lead",
+        "phone": "+8801811999999",
+        "operating_upazilas": '["Feni Sadar"]',
+    }, headers=headers)
+    assert prov_res.status_code == 201
+    prov_id = prov_res.json()["id"]
+
+    assign_res = client.post("/api/v1/assignments", json={
+        "provider_id": prov_id,
+        "destination_division": target_inst["division"],
+        "destination_district": target_inst["district"],
+        "destination_upazila": target_inst["upazila"],
+        "destination_union": target_inst.get("union"),
+        "destination_locality": target_inst["name"],
+        "destination_lat": target_inst["latitude"],
+        "destination_lon": target_inst["longitude"],
+        "target_households": 25,
+        "target_people": 100,
+        "priority": "HIGH",
+        "allocated_resources": json.dumps([
+            {"category": "FOOD", "item_name": "Emergency Food Packs", "quantity": 50, "unit": "packages"},
+        ]),
+    }, headers=headers)
+    assert assign_res.status_code == 201, assign_res.text
+    created_asg = assign_res.json()
+    assert created_asg["destination_division"] == target_inst["division"]
+    assert created_asg["destination_district"] == target_inst["district"]
+    assert created_asg["destination_upazila"] == "Feni Sadar"
+
+    deliv_res = client.post("/api/v1/deliveries", json={
+        "assignment_id": created_asg["id"],
+        "people_served": 100,
+        "households_served": 25,
+        "distribution_point": target_inst["name"],
+        "status": "DELIVERED",
+        "items": [
+            {"resource_category": "FOOD", "item_name": "Emergency Food Packs", "quantity_delivered": 50, "unit": "packages"},
+        ],
+    }, headers=headers)
+    assert deliv_res.status_code == 201, deliv_res.text
+
+    # Re-read from API to verify persistence across reloads
+    listed = client.get("/api/v1/assignments").json()
+    persisted = next(a for a in listed if a["id"] == created_asg["id"])
+    assert persisted["status"] == "DELIVERED"
+    assert persisted["destination_upazila"] == "Feni Sadar"
+
+    deliveries = client.get(f"/api/v1/deliveries?assignment_id={created_asg['id']}").json()
+    assert len(deliveries) == 1
+    assert deliveries[0]["households_served"] == 25
+
+
+def test_assignment_missing_division_422_and_missing_delivery_404(client):
+    """Pin the backend validation contracts that caused silent frontend failures."""
+    headers = _login_admin(client)
+
+    bad_assign = client.post("/api/v1/assignments", json={
+        "provider_id": 1,
+        "destination_district": "Feni",
+        "destination_upazila": "Sonagazi",
+        "allocated_resources": "[]",
+    }, headers=headers)
+    assert bad_assign.status_code == 422
+
+    bad_delivery = client.post("/api/v1/deliveries", json={
+        "assignment_id": 999999,
+        "people_served": 10,
+        "households_served": 3,
+        "status": "DELIVERED",
+        "items": [
+            {"resource_category": "FOOD", "item_name": "Food", "quantity_delivered": 5, "unit": "packs"},
+        ],
+    }, headers=headers)
+    assert bad_delivery.status_code == 404

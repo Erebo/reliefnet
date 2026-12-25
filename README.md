@@ -1,3 +1,13 @@
+---
+title: ReliefNet
+emoji: 🌊
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 <p align="center">
   <h1 align="center">ReliefNet (ত্রাণনেট)</h1>
   <strong>Production-Grade AI Emergency Coordination & Spatial Gap Intelligence Platform</strong><br>

@@ -1,9 +1,11 @@
 import time
 import logging
+from pathlib import Path
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from backend.app.core.config import settings
@@ -75,11 +77,15 @@ async def add_process_time_header(request: Request, call_next):
         )
 
 
-from fastapi.responses import JSONResponse, RedirectResponse
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+FRONTEND_INDEX = FRONTEND_DIST / "index.html"
+
 
 # Root Landing & Documentation Redirect
 @app.get("/", tags=["Root"])
 def root_index():
+    if FRONTEND_INDEX.is_file():
+        return FileResponse(FRONTEND_INDEX)
     return {
         "message": "Welcome to ReliefNet (ত্রাণনেট) Bangladesh API",
         "documentation": "/api/v1/docs",
@@ -121,3 +127,18 @@ def root_ready():
 
 # Mount versioned API routes
 app.include_router(api_router, prefix=settings.API_V1_STR)
+
+# Serve built React SPA when frontend/dist is present (e.g., single-container HF Space)
+if FRONTEND_DIST.is_dir() and FRONTEND_INDEX.is_file():
+    assets_dir = FRONTEND_DIST / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str):
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        if candidate.is_relative_to(FRONTEND_DIST.resolve()) and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(FRONTEND_INDEX)

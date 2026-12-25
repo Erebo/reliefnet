@@ -18,6 +18,8 @@ import {
 import { Institution, FloodSimulation, ReliefAssignment, ReliefProvider } from '../../types';
 import { apiClient } from '../../api/client';
 import { StatusBadge } from '../../components/ui/StatusBadge';
+import { InlineErrorAlert } from '../../components/ui/InlineErrorAlert';
+import { getApiErrorMessage } from '../../lib/utils';
 import { useScenario } from '../../context/ScenarioContext';
 import { useMapState } from '../../context/MapStateContext';
 import { feniSarData, noakhaliSarData, sylhetSarData } from './sarFloodData';
@@ -50,6 +52,7 @@ const FLOOD_SCENARIOS = [
   {
     id: 'feni',
     name: 'Feni & Muhuri River Flood',
+    division: 'Chittagong',
     district: 'Feni',
     severity: 'CRITICAL',
     severityColor: 'bg-red-600',
@@ -93,6 +96,7 @@ const FLOOD_SCENARIOS = [
   {
     id: 'noakhali',
     name: 'Meghna Coastal Surge – Noakhali',
+    division: 'Chittagong',
     district: 'Noakhali',
     severity: 'SEVERE',
     severityColor: 'bg-orange-600',
@@ -122,6 +126,7 @@ const FLOOD_SCENARIOS = [
   {
     id: 'sylhet',
     name: 'Sylhet Surma River Flash Flood',
+    division: 'Sylhet',
     district: 'Sylhet',
     severity: 'HIGH',
     severityColor: 'bg-amber-500',
@@ -204,18 +209,22 @@ export const MapLibreMap: React.FC<MapProps> = ({
 
   const activeScenario = FLOOD_SCENARIOS.find(s => s.id === activeScenarioId) || FLOOD_SCENARIOS[0];
 
-  // Local institutions from active scenario
-  const [institutions, setInstitutions] = useState<any[]>(activeScenario.institutions);
+  // Real institutions from backend for active scenario (fallback list used only until API responds)
+  const [institutions, setInstitutions] = useState<Institution[]>([]);
+  const [institutionsError, setInstitutionsError] = useState<string | null>(null);
   const [providers, setProviders] = useState<ReliefProvider[]>([]);
-
-  const initialTargetInst = initialInstId 
-    ? activeScenario.institutions.find(i => i.id === initialInstId)
-    : null;
+  const [providersError, setProvidersError] = useState<string | null>(null);
 
   const [submittingVerify, setSubmittingVerify] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
   const [submittingAssign, setSubmittingAssign] = useState(false);
+  const [assignError, setAssignError] = useState<string | null>(null);
+  const [submittingDelivery, setSubmittingDelivery] = useState(false);
+  const [deliveryError, setDeliveryError] = useState<string | null>(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isRadarMode, setIsRadarMode] = useState(false);
+
+  const MAP_ASSIGNMENT_STORAGE_KEY = 'reliefnet_map_assignment_id';
 
   // Dynamic radar mode layer styling
   useEffect(() => {
@@ -256,32 +265,94 @@ export const MapLibreMap: React.FC<MapProps> = ({
       const scenario = FLOOD_SCENARIOS.find(s => s.id === initialScenario);
       if (scenario) {
         setActiveScenarioId(initialScenario);
-        setInstitutions(scenario.institutions);
       }
     }
   }, [initialScenario]);
 
+  const loadInstitutions = async (districtName: string) => {
+    setInstitutionsError(null);
+    try {
+      const res = await apiClient.get<Institution[]>('/institutions', {
+        params: { district: districtName, limit: 200 },
+      });
+      if (Array.isArray(res.data)) {
+        setInstitutions(res.data);
+      } else {
+        throw new Error('Unexpected response from institutions service');
+      }
+    } catch (err) {
+      setInstitutionsError(getApiErrorMessage(err, 'Failed to load verification institutions.'));
+    }
+  };
+
   useEffect(() => {
-    if (initialInstId) {
-      const scen = FLOOD_SCENARIOS.find(s => s.id === (initialScenario || activeScenarioId)) || FLOOD_SCENARIOS[0];
-      const target = scen.institutions.find(i => i.id === initialInstId);
-      if (target) {
-        setSelectedInst(target);
-        setPanelMode('INSTITUTION_DETAILS');
-        setIsOverlayOpen(true);
-        if (initialArea) setTargetedPlaceName(initialArea);
-        if (map.current) {
-          map.current.flyTo({ center: [target.longitude, target.latitude], zoom: 14.5, essential: true });
-        }
+    const scenario = FLOOD_SCENARIOS.find(s => s.id === activeScenarioId) || FLOOD_SCENARIOS[0];
+    void loadInstitutions(scenario.district);
+  }, [activeScenarioId]);
+
+  useEffect(() => {
+    if (!initialInstId || institutions.length === 0) return;
+    const byId = institutions.find(i => i.id === initialInstId);
+    const byArea = initialArea
+      ? institutions.find(i =>
+          initialArea.toLowerCase().includes(i.upazila.toLowerCase()) ||
+          (i.union && initialArea.toLowerCase().includes(i.union.toLowerCase())) ||
+          i.name.toLowerCase().includes(initialArea.toLowerCase())
+        )
+      : undefined;
+    const target = byId || byArea;
+    if (target) {
+      setSelectedInst(target);
+      setPanelMode('INSTITUTION_DETAILS');
+      setIsOverlayOpen(true);
+      if (initialArea) setTargetedPlaceName(initialArea);
+      if (map.current) {
+        map.current.flyTo({ center: [target.longitude, target.latitude], zoom: 14.5, essential: true });
       }
     }
-  }, [initialInstId, initialScenario, initialArea, isMapLoaded]);
+  }, [initialInstId, initialArea, institutions, isMapLoaded]);
 
   // Load providers from API
+  const loadProviders = async () => {
+    setProvidersError(null);
+    try {
+      const res = await apiClient.get<ReliefProvider[]>('/providers');
+      if (Array.isArray(res.data)) {
+        setProviders(res.data);
+        if (res.data.length > 0 && !res.data.some(p => p.id === selectedProviderId)) {
+          setSelectedProviderId(res.data[0].id);
+        }
+      }
+    } catch (err) {
+      setProvidersError(getApiErrorMessage(err, 'Failed to load relief providers.'));
+    }
+  };
+
   useEffect(() => {
-    apiClient.get<ReliefProvider[]>('/providers').then(r => {
-      if (Array.isArray(r.data) && r.data.length) setProviders(r.data);
-    }).catch(() => {});
+    void loadProviders();
+  }, []);
+
+  // Rehydrate an active assignment created from /map across page reloads from the real backend
+  useEffect(() => {
+    const savedId = sessionStorage.getItem(MAP_ASSIGNMENT_STORAGE_KEY);
+    if (!savedId || activeAssignment) return;
+    const parsedId = parseInt(savedId, 10);
+    if (Number.isNaN(parsedId)) {
+      sessionStorage.removeItem(MAP_ASSIGNMENT_STORAGE_KEY);
+      return;
+    }
+    apiClient
+      .get<ReliefAssignment>(`/assignments/${parsedId}`)
+      .then((res) => {
+        if (res.data && typeof res.data === 'object' && 'id' in res.data) {
+          setActiveAssignment(res.data);
+          setPanelMode('TRACK_OPERATION');
+          setIsOverlayOpen(true);
+        }
+      })
+      .catch(() => {
+        sessionStorage.removeItem(MAP_ASSIGNMENT_STORAGE_KEY);
+      });
   }, []);
 
   // ─── Switch scenario ────────────────────────────────────────────────────────
@@ -289,11 +360,15 @@ export const MapLibreMap: React.FC<MapProps> = ({
     const scenario = FLOOD_SCENARIOS.find(s => s.id === scenarioId);
     if (!scenario || !map.current) return;
 
+    sessionStorage.removeItem(MAP_ASSIGNMENT_STORAGE_KEY);
+    setActiveAssignment(null);
     setActiveScenarioId(scenarioId);
     setShowScenarioPicker(false);
-    setInstitutions(scenario.institutions);
     setSelectedInst(null);
     setTargetedPlaceName(undefined);
+    setVerifyError(null);
+    setAssignError(null);
+    setDeliveryError(null);
     setPanelMode('AREA_OVERVIEW');
     setIsOverlayOpen(true);
     setMapViewState({
@@ -329,9 +404,9 @@ export const MapLibreMap: React.FC<MapProps> = ({
   useEffect(() => {
     if (!mapContainer.current) return;
 
-    const startLat = initialLat ?? (initialTargetInst ? initialTargetInst.latitude : (mapViewState ? mapViewState.lat : activeScenario.center.lat));
-    const startLon = initialLon ?? (initialTargetInst ? initialTargetInst.longitude : (mapViewState ? mapViewState.lon : activeScenario.center.lon));
-    const startZoom = initialZoom ?? (initialTargetInst ? 14.2 : (mapViewState ? mapViewState.zoom : activeScenario.center.zoom));
+    const startLat = initialLat ?? (mapViewState ? mapViewState.lat : activeScenario.center.lat);
+    const startLon = initialLon ?? (mapViewState ? mapViewState.lon : activeScenario.center.lon);
+    const startZoom = initialZoom ?? (mapViewState ? mapViewState.zoom : activeScenario.center.zoom);
 
     const mapInstance = new maplibregl.Map({
       container: mapContainer.current,
@@ -394,10 +469,8 @@ export const MapLibreMap: React.FC<MapProps> = ({
         });
       });
 
-      if (initialTargetInst) {
-        setSelectedInst(initialTargetInst);
-        setPanelMode('INSTITUTION_DETAILS');
-        setIsOverlayOpen(true);
+      if (initialLat && initialLon) {
+        mapInstance.flyTo({ center: [initialLon, initialLat], zoom: initialZoom || 14.2, essential: true });
       }
 
       mapInstance.on('click', 'flood-zones-fill', () => {
@@ -507,104 +580,132 @@ export const MapLibreMap: React.FC<MapProps> = ({
   }, [isMapLoaded, institutions, selectedInst, activeScenarioId, targetedPlaceName]);
 
   // Submit Verification
-  const handleConfirmVerification = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitVerification = async () => {
     if (!selectedInst) return;
     setSubmittingVerify(true);
+    setVerifyError(null);
     try {
-      // The backend exposes this collection at POST /verification and only
-      // accepts the VerificationCreate fields; anything else is rejected
-      // with a 422 and the verification would be silently dropped.
       await apiClient.post('/verification', {
         institution_id: selectedInst.id,
         reported_condition: verifyCondition,
         status: 'VERIFIED',
         notes: verifyNotes,
-      }).catch(() => {});
-    } catch {}
-    finally {
-      setSubmittingVerify(false);
+      });
+      const updated = { ...selectedInst, verification_status: 'VERIFIED' as const };
+      setSelectedInst(updated);
+      setInstitutions(prev => prev.map(i => (i.id === updated.id ? updated : i)));
+      setAssignError(null);
       setPanelMode('ASSIGN_RELIEF');
+    } catch (err) {
+      setVerifyError(getApiErrorMessage(err, 'Failed to submit ground verification.'));
+    } finally {
+      setSubmittingVerify(false);
     }
   };
 
-  // Submit Relief Assignment
-  const handleAssignRelief = async (e: React.FormEvent) => {
+  const handleConfirmVerification = async (e: React.FormEvent) => {
     e.preventDefault();
+    await submitVerification();
+  };
+
+  // Submit Relief Assignment
+  const submitAssignRelief = async () => {
+    if (!selectedInst) {
+      setAssignError('Please select a verified institution before assigning relief.');
+      return;
+    }
     setSubmittingAssign(true);
+    setAssignError(null);
     const totalPeople = verifyPeople + verifyChildren;
     const estHouseholds = Math.max(1, Math.round(totalPeople / 4));
-    const fallbackAssignment: ReliefAssignment = {
-      id: 101,
-      provider_id: selectedProviderId || 1,
-      provider_name: selectedProviderId === 2 ? 'BRAC Humanitarian Response Team' : selectedProviderId === 3 ? 'As-Sunnah Foundation Flood Relief' : 'BDRCS Relief Team',
-      destination_division: 'Chittagong',
-      destination_district: activeScenario.district,
-      destination_upazila: activeScenario.affected_upazilas[0],
-      priority: 'HIGH',
-      status: 'ASSIGNED',
-      allocated_resources: JSON.stringify([
-        { category: 'FOOD', item_name: 'Emergency Food Packs', quantity: foodQuantity, unit: 'packages' },
-        { category: 'WATER', item_name: 'Clean Drinking Water', quantity: waterQuantity, unit: 'liters' },
-        { category: 'MEDICINE', item_name: 'First Aid Kits', quantity: medQuantity, unit: 'kits' },
-      ]),
-      target_households: estHouseholds,
-      target_people: totalPeople,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
+
+    const destinationDivision = selectedInst.division || activeScenario.division;
+    const destinationDistrict = selectedInst.district || activeScenario.district;
+    const destinationUpazila = selectedInst.upazila || activeScenario.affected_upazilas[0];
 
     try {
       const res = await apiClient.post<ReliefAssignment>('/assignments', {
-        provider_id: selectedProviderId || 1,
-        destination_district: activeScenario.district,
-        destination_upazila: activeScenario.affected_upazilas[0],
+        provider_id: selectedProviderId,
+        destination_division: destinationDivision,
+        destination_district: destinationDistrict,
+        destination_upazila: destinationUpazila,
+        destination_union: selectedInst.union || undefined,
+        destination_locality: targetedPlaceName || selectedInst.name,
+        destination_lat: selectedInst.latitude,
+        destination_lon: selectedInst.longitude,
         target_households: estHouseholds,
+        target_people: totalPeople,
         priority: 'HIGH',
         allocated_resources: JSON.stringify([
           { category: 'FOOD', item_name: 'Emergency Food Packs', quantity: foodQuantity, unit: 'packages' },
           { category: 'WATER', item_name: 'Clean Drinking Water', quantity: waterQuantity, unit: 'liters' },
           { category: 'MEDICINE', item_name: 'First Aid Kits', quantity: medQuantity, unit: 'kits' },
         ]),
-      }).catch(() => ({ data: fallbackAssignment }));
+        notes: `Dispatched for verified anchor: ${selectedInst.name}`,
+      });
 
-      const asgData = (res?.data && typeof res.data === 'object' && 'status' in res.data)
-        ? res.data
-        : fallbackAssignment;
+      if (!res.data || typeof res.data !== 'object' || !('id' in res.data)) {
+        throw new Error('Unexpected response from assignment service.');
+      }
 
-      setActiveAssignment(asgData);
+      sessionStorage.setItem(MAP_ASSIGNMENT_STORAGE_KEY, String(res.data.id));
+      setDeliveryError(null);
+      setActiveAssignment(res.data);
       setPanelMode('TRACK_OPERATION');
-    } catch {
-      setActiveAssignment(fallbackAssignment);
-      setPanelMode('TRACK_OPERATION');
+    } catch (err) {
+      setAssignError(getApiErrorMessage(err, 'Failed to create relief assignment.'));
     } finally {
       setSubmittingAssign(false);
     }
   };
 
+  const handleAssignRelief = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitAssignRelief();
+  };
+
   const handleAdvanceStatus = async (newStatus: any) => {
     if (!activeAssignment) return;
-    await apiClient.patch(`/assignments/${activeAssignment.id}/status`, { status: newStatus }).catch(() => {});
-    setActiveAssignment({ ...activeAssignment, status: newStatus });
+    setDeliveryError(null);
+    try {
+      const res = await apiClient.patch<ReliefAssignment>(`/assignments/${activeAssignment.id}/status`, { status: newStatus });
+      setActiveAssignment(res.data);
+    } catch (err) {
+      setDeliveryError(getApiErrorMessage(err, 'Failed to update assignment status.'));
+    }
   };
 
   const handleCompleteDelivery = async () => {
     if (!activeAssignment) return;
-    const totalPeople = verifyPeople + verifyChildren;
-    const estHouseholds = Math.max(1, Math.round(totalPeople / 4));
-    await apiClient.post('/deliveries', {
-      assignment_id: activeAssignment.id,
-      people_served: totalPeople,
-      households_served: estHouseholds,
-      distribution_point: selectedInst?.name || `${activeScenario.district} Distribution Centre`,
-      status: 'DELIVERED',
-      items: [
-        { resource_category: 'FOOD', item_name: 'Food Packs', quantity_delivered: foodQuantity, unit: 'packages' },
-        { resource_category: 'WATER', item_name: 'Water', quantity_delivered: waterQuantity, unit: 'liters' },
-        { resource_category: 'MEDICINE', item_name: 'Med Kits', quantity_delivered: medQuantity, unit: 'kits' },
-      ],
-    }).catch(() => {});
-    setActiveAssignment({ ...activeAssignment, status: 'DELIVERED' });
+    setSubmittingDelivery(true);
+    setDeliveryError(null);
+    const totalPeople = activeAssignment.target_people || (verifyPeople + verifyChildren);
+    const estHouseholds = activeAssignment.target_households || Math.max(1, Math.round(totalPeople / 4));
+    try {
+      const res = await apiClient.post('/deliveries', {
+        assignment_id: activeAssignment.id,
+        people_served: totalPeople,
+        households_served: estHouseholds,
+        distribution_point:
+          selectedInst?.name ||
+          activeAssignment.destination_locality ||
+          `${activeAssignment.destination_upazila} Distribution Centre`,
+        status: 'DELIVERED',
+        items: [
+          { resource_category: 'FOOD', item_name: 'Food Packs', quantity_delivered: foodQuantity, unit: 'packages' },
+          { resource_category: 'WATER', item_name: 'Water', quantity_delivered: waterQuantity, unit: 'liters' },
+          { resource_category: 'MEDICINE', item_name: 'Med Kits', quantity_delivered: medQuantity, unit: 'kits' },
+        ],
+      });
+      setActiveAssignment({
+        ...activeAssignment,
+        status: res.data?.status || 'DELIVERED',
+      });
+    } catch (err) {
+      setDeliveryError(getApiErrorMessage(err, 'Failed to confirm ground delivery.'));
+    } finally {
+      setSubmittingDelivery(false);
+    }
   };
 
   const nearbyPoints = institutions
@@ -880,6 +981,12 @@ export const MapLibreMap: React.FC<MapProps> = ({
                     </div>
                     <span className="text-[10px] text-slate-500">Click dot or row to contact</span>
                   </div>
+                  {institutionsError && (
+                    <InlineErrorAlert
+                      message={institutionsError}
+                      onRetry={() => void loadInstitutions(activeScenario.district)}
+                    />
+                  )}
                   <div className="space-y-1.5 max-h-52 overflow-y-auto">
                     {nearbyPoints.map(inst => (
                       <div
@@ -1011,10 +1118,17 @@ export const MapLibreMap: React.FC<MapProps> = ({
                 </div>
 
                 <button type="submit" disabled={submittingVerify}
-                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
                   <CheckCircle2 className="w-4 h-4" />
                   {submittingVerify ? 'Submitting…' : 'Confirm Verification & Proceed'}
                 </button>
+                {verifyError && (
+                  <InlineErrorAlert
+                    message={verifyError}
+                    onRetry={() => void submitVerification()}
+                    disabled={submittingVerify}
+                  />
+                )}
               </form>
             )}
 
@@ -1026,22 +1140,26 @@ export const MapLibreMap: React.FC<MapProps> = ({
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Ground Verification Completed
                   </div>
                   <div className="text-[11px] text-emerald-700 mt-0.5">
-                    {activeScenario.district} • {verifyPeople} People (above 18) • {verifyChildren} Children (below 18)
+                    {selectedInst?.upazila || activeScenario.district}, {selectedInst?.district || activeScenario.district} • {verifyPeople} People (above 18) • {verifyChildren} Children (below 18)
                   </div>
                 </div>
+
+                {providersError && (
+                  <InlineErrorAlert
+                    message={providersError}
+                    onRetry={() => void loadProviders()}
+                  />
+                )}
 
                 <div>
                   <label className="block text-slate-800 font-bold mb-1">Select Relief Provider</label>
                   <select value={selectedProviderId} onChange={e => setSelectedProviderId(parseInt(e.target.value))}
+                    disabled={providers.length === 0}
                     className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 bg-white">
-                    {Array.isArray(providers) && providers.length > 0 ? providers.map(p => (
+                    {providers.length > 0 ? providers.map(p => (
                       <option key={p.id} value={p.id}>{p.name}</option>
                     )) : (
-                      <>
-                        <option value={1}>Bangladesh Red Crescent Society (BDRCS)</option>
-                        <option value={2}>BRAC Humanitarian Response Team</option>
-                        <option value={3}>As-Sunnah Foundation Flood Relief</option>
-                      </>
+                      <option value="">No verified providers available</option>
                     )}
                   </select>
                 </div>
@@ -1064,11 +1182,18 @@ export const MapLibreMap: React.FC<MapProps> = ({
                   </div>
                 </div>
 
-                <button type="submit" disabled={submittingAssign}
-                  className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                <button type="submit" disabled={submittingAssign || providers.length === 0}
+                  className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors">
                   <Send className="w-4 h-4 text-sky-400" />
                   {submittingAssign ? 'Notifying Provider…' : 'Notify Provider'}
                 </button>
+                {assignError && (
+                  <InlineErrorAlert
+                    message={assignError}
+                    onRetry={() => void submitAssignRelief()}
+                    disabled={submittingAssign}
+                  />
+                )}
               </form>
             )}
 
@@ -1077,16 +1202,31 @@ export const MapLibreMap: React.FC<MapProps> = ({
               <div className="space-y-3.5">
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900">Provider Notified</span>
-                    <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">Active</span>
+                    <span className="text-xs font-bold text-slate-900">
+                      {activeAssignment ? `Operation #${activeAssignment.id}` : 'Provider Notified'}
+                    </span>
+                    <StatusBadge status={activeAssignment?.status || 'ASSIGNED'} size="sm" />
                   </div>
 
                   <div className="text-xs space-y-1 pt-1 border-t border-slate-200">
-                    <div className="flex justify-between text-slate-600"><span>Destination:</span><strong className="text-slate-900">{activeScenario.district}</strong></div>
-                    <div className="flex justify-between text-slate-600"><span>Provider:</span><strong className="text-slate-900 text-right max-w-[60%] truncate">{activeAssignment?.provider_name || 'BDRCS Relief Unit'}</strong></div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Destination:</span>
+                      <strong className="text-slate-900 text-right">
+                        {activeAssignment ? `${activeAssignment.destination_upazila}, ${activeAssignment.destination_district}` : activeScenario.district}
+                      </strong>
+                    </div>
+                    <div className="flex justify-between text-slate-600"><span>Provider:</span><strong className="text-slate-900 text-right max-w-[60%] truncate">{activeAssignment?.provider_name || 'Relief Provider'}</strong></div>
                     <div className="flex justify-between text-slate-600"><span>Cargo:</span><strong className="text-slate-900">{foodQuantity} Food · {waterQuantity}L Water</strong></div>
                   </div>
                 </div>
+
+                {deliveryError && (
+                  <InlineErrorAlert
+                    message={deliveryError}
+                    onRetry={() => void handleCompleteDelivery()}
+                    disabled={submittingDelivery}
+                  />
+                )}
 
                 <div className="space-y-2">
                   {activeAssignment?.status !== 'DELIVERED' && (
@@ -1098,9 +1238,10 @@ export const MapLibreMap: React.FC<MapProps> = ({
                         <Phone className="w-3.5 h-3.5" /> Call Institution Now
                       </a>
 
-                      <button onClick={handleCompleteDelivery}
-                        className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Confirm Ground Delivery
+                      <button onClick={handleCompleteDelivery} disabled={submittingDelivery}
+                        className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                        {submittingDelivery ? 'Confirming Delivery…' : 'Confirm Ground Delivery'}
                       </button>
                     </>
                   )}

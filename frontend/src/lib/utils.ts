@@ -37,3 +37,30 @@ export function formatTimeAgo(dateString?: string | null): string {
     return dateString;
   }
 }
+
+export function getApiErrorMessage(err: unknown, fallback = 'Request failed. Please try again.'): string {
+  if (!err || typeof err !== 'object') return fallback;
+  const anyErr = err as {
+    message?: string;
+    response?: { data?: { detail?: unknown } };
+  };
+  const detail = anyErr.response?.data?.detail;
+  if (typeof detail === 'string' && detail.trim()) {
+    return detail;
+  }
+  if (Array.isArray(detail) && detail.length > 0) {
+    const parts = detail
+      .map((item) => {
+        if (!item || typeof item !== 'object') return String(item);
+        const rec = item as { loc?: unknown[]; msg?: string };
+        const field = Array.isArray(rec.loc) ? rec.loc.filter((x) => x !== 'body').join('.') : '';
+        return field && rec.msg ? `${field}: ${rec.msg}` : rec.msg || '';
+      })
+      .filter(Boolean);
+    if (parts.length > 0) return parts.join('; ');
+  }
+  if (typeof anyErr.message === 'string' && anyErr.message.trim()) {
+    return anyErr.message;
+  }
+  return fallback;
+}

@@ -19,139 +19,24 @@ import {
   Send
 } from 'lucide-react';
 import { apiClient } from '../api/client';
-import { ReliefAssignment, AssignmentStatus, ReliefProvider } from '../types';
+import { ReliefAssignment, AssignmentStatus, ReliefProvider, Institution } from '../types';
 import { StatusBadge } from '../components/ui/StatusBadge';
+import { InlineErrorAlert } from '../components/ui/InlineErrorAlert';
+import { getApiErrorMessage } from '../lib/utils';
 import { Modal } from '../components/ui/Modal';
 
-const INITIAL_PROVIDERS: ReliefProvider[] = [
-  {
-    id: 1,
-    name: 'Bangladesh Red Crescent Society (BDRCS) - Feni Unit',
-    bangla_name: 'বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি ফেনী ইউনিট',
-    type: 'LOCAL_NGO',
-    contact_person: 'Kamal Hossain',
-    phone: '+880 1819-876543',
-    email: 'feni@bdrcs.org',
-    address: 'Red Crescent Bhaban, Jail Road, Feni',
-    is_verified: true,
-    is_available: true,
-    is_demo_data: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    resources: [],
-  },
-  {
-    id: 2,
-    name: 'As-Sunnah Foundation Flood Relief Unit',
-    bangla_name: 'আস-সুন্নাহ ফাউন্ডেশন ত্রাণ টিম',
-    type: 'LOCAL_NGO',
-    contact_person: 'Shaykh Ahmadullah Relief Desk',
-    phone: '+880 1977-112233',
-    email: 'relief@assunnahfoundation.org',
-    address: 'Feni Relief Transit Hub',
-    is_verified: true,
-    is_available: true,
-    is_demo_data: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    resources: [],
-  },
-  {
-    id: 3,
-    name: 'BRAC Humanitarian Response Team',
-    bangla_name: 'ব্র্যাক হিউম্যানিটারিয়ান রেসপন্স',
-    type: 'INGO',
-    contact_person: 'Nasrin Sultana',
-    phone: '+880 1713-009988',
-    email: 'emergency@brac.net',
-    address: 'BRAC Feni Regional Office',
-    is_verified: true,
-    is_available: true,
-    is_demo_data: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    resources: [],
-  },
-];
-
-const INITIAL_ASSIGNMENTS: ReliefAssignment[] = [
-  {
-    id: 101,
-    provider_id: 1,
-    provider_name: 'Bangladesh Red Crescent Society (BDRCS)',
-    destination_division: 'Chittagong',
-    destination_district: 'Feni',
-    destination_upazila: 'Sonagazi',
-    destination_locality: 'Sonagazi Sadar & Char Chandia',
-    destination_lat: 22.85,
-    destination_lon: 91.39,
-    priority: 'CRITICAL',
-    status: 'DISPATCHED',
-    allocated_resources: JSON.stringify([
-      { category: 'FOOD', item_name: 'Emergency Food Packs', quantity: 500, unit: 'packs' },
-      { category: 'WATER', item_name: 'Purified Drinking Water', quantity: 1200, unit: 'liters' },
-      { category: 'MEDICINE', item_name: 'First Aid & Saline Kits', quantity: 150, unit: 'kits' },
-    ]),
-    target_households: 142,
-    target_people: 568,
-    notes: 'Priority Convoy 1 dispatched via speedboats from Feni hub to Sonagazi Sadar Shelter.',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: 102,
-    provider_id: 2,
-    provider_name: 'As-Sunnah Foundation Flood Relief Unit',
-    destination_division: 'Chittagong',
-    destination_district: 'Feni',
-    destination_upazila: 'Parshuram',
-    destination_locality: 'Parshuram Sadar & Mirzanagar',
-    destination_lat: 23.21,
-    destination_lon: 91.44,
-    priority: 'HIGH',
-    status: 'PREPARING',
-    allocated_resources: JSON.stringify([
-      { category: 'FOOD', item_name: 'Family Ration Bags', quantity: 300, unit: 'bags' },
-      { category: 'WATER', item_name: 'Clean Water Jerricans', quantity: 800, unit: 'liters' },
-    ]),
-    target_households: 90,
-    target_people: 360,
-    notes: 'Heavy ration convoy preparing at Feni bypass for northern embankment zones.',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: 103,
-    provider_id: 3,
-    provider_name: 'BRAC Humanitarian Response Team',
-    destination_division: 'Chittagong',
-    destination_district: 'Feni',
-    destination_upazila: 'Fulgazi',
-    destination_locality: 'Munshirhat & Fulgazi Pilot High School',
-    destination_lat: 23.14,
-    destination_lon: 91.43,
-    priority: 'HIGH',
-    status: 'DELIVERED',
-    allocated_resources: JSON.stringify([
-      { category: 'FOOD', item_name: 'Dry Rations & High-Calorie Biscuits', quantity: 400, unit: 'packs' },
-      { category: 'MEDICINE', item_name: 'Waterborne Disease Kits', quantity: 120, unit: 'kits' },
-    ]),
-    target_households: 80,
-    target_people: 320,
-    notes: 'Distribution successfully completed and verified at Fulgazi shelter ground.',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-];
-
 export const OperationsPage: React.FC = () => {
-  const [providers, setProviders] = useState<ReliefProvider[]>(INITIAL_PROVIDERS);
-  const [assignments, setAssignments] = useState<ReliefAssignment[]>(INITIAL_ASSIGNMENTS);
+  const [providers, setProviders] = useState<ReliefProvider[]>([]);
+  const [assignments, setAssignments] = useState<ReliefAssignment[]>([]);
+  const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [activeTab, setActiveTab] = useState<'ALL' | 'ACTIVE' | 'DELIVERED'>('ALL');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   // Add Provider Modal
   const [addProviderOpen, setAddProviderOpen] = useState(false);
+  const [addProviderError, setAddProviderError] = useState<string | null>(null);
   const [newOrgName, setNewOrgName] = useState('');
   const [newContactName, setNewContactName] = useState('');
   const [newPhone, setNewPhone] = useState('');
@@ -160,8 +45,9 @@ export const OperationsPage: React.FC = () => {
 
   // Quick Dispatch Modal
   const [dispatchModalOpen, setDispatchModalOpen] = useState(false);
+  const [dispatchError, setDispatchError] = useState<string | null>(null);
   const [selectedProviderId, setSelectedProviderId] = useState<number>(1);
-  const [targetUpazila, setTargetUpazila] = useState('Sonagazi');
+  const [targetInstitutionId, setTargetInstitutionId] = useState<number>(0);
   const [targetHouseholds, setTargetHouseholds] = useState(142);
   const [foodPacks, setFoodPacks] = useState(300);
   const [waterLiters, setWaterLiters] = useState(500);
@@ -169,156 +55,199 @@ export const OperationsPage: React.FC = () => {
 
   // Delivery Modal
   const [deliveryModalOpen, setDeliveryModalOpen] = useState(false);
+  const [deliveryError, setDeliveryError] = useState<string | null>(null);
   const [selectedAssignment, setSelectedAssignment] = useState<ReliefAssignment | null>(null);
   const [peopleServed, setPeopleServed] = useState(550);
   const [householdsServed, setHouseholdsServed] = useState(142);
-  const [distPoint, setDistPoint] = useState('Sonagazi Government College Ground');
+  const [distPoint, setDistPoint] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const fetchData = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
-      const [provRes, asgRes] = await Promise.all([
-        apiClient.get<ReliefProvider[]>('/providers').catch(() => ({ data: [] })),
-        apiClient.get<ReliefAssignment[]>('/assignments').catch(() => ({ data: [] })),
+      const [provRes, asgRes, instRes] = await Promise.all([
+        apiClient.get<ReliefProvider[]>('/providers'),
+        apiClient.get<ReliefAssignment[]>('/assignments'),
+        apiClient.get<Institution[]>('/institutions', { params: { limit: 200 } }),
       ]);
-      const provData = Array.isArray(provRes.data) && provRes.data.length > 0 ? provRes.data : INITIAL_PROVIDERS;
-      const asgData = Array.isArray(asgRes.data) && asgRes.data.length > 0 ? asgRes.data : INITIAL_ASSIGNMENTS;
+      const provData = Array.isArray(provRes.data) ? provRes.data : [];
+      const asgData = Array.isArray(asgRes.data) ? asgRes.data : [];
+      const instData = Array.isArray(instRes.data) ? instRes.data : [];
+
       setProviders(provData);
       setAssignments(asgData);
+      setInstitutions(instData);
+
+      if (provData.length > 0 && !provData.some(p => p.id === selectedProviderId)) {
+        setSelectedProviderId(provData[0].id);
+      }
+      if (instData.length > 0 && !instData.some(i => i.id === targetInstitutionId)) {
+        setTargetInstitutionId(instData[0].id);
+      }
     } catch (err) {
-      console.error('Failed to load operational data', err);
-      setProviders(INITIAL_PROVIDERS);
-      setAssignments(INITIAL_ASSIGNMENTS);
+      setLoadError(getApiErrorMessage(err, 'Failed to load operational data from the backend.'));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
+    void fetchData();
   }, []);
 
   const handleUpdateStatus = async (id: number, newStatus: AssignmentStatus) => {
+    setLoadError(null);
     try {
-      await apiClient.patch(`/assignments/${id}/status`, { status: newStatus }).catch(() => {});
-    } catch {}
-    setAssignments(prev => (Array.isArray(prev) ? prev : INITIAL_ASSIGNMENTS).map(a => a.id === id ? { ...a, status: newStatus } : a));
+      const res = await apiClient.patch<ReliefAssignment>(`/assignments/${id}/status`, { status: newStatus });
+      setAssignments(prev => prev.map(a => (a.id === id ? res.data : a)));
+      setActionSuccess(`Operation #${id} status updated to ${res.data.status}.`);
+    } catch (err) {
+      setLoadError(getApiErrorMessage(err, `Failed to update status for Operation #${id}.`));
+    }
   };
 
-  const handleAddProvider = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitAddProvider = async () => {
     setSubmitting(true);
-    const newProv: ReliefProvider = {
-      id: Date.now(),
-      name: newOrgName,
-      type: newProviderType,
-      contact_person: newContactName,
-      phone: newPhone,
-      email: newEmail,
-      is_verified: true,
-      is_available: true,
-      is_demo_data: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      resources: [],
-    };
+    setAddProviderError(null);
     try {
-      await apiClient.post('/providers', {
+      const res = await apiClient.post<ReliefProvider>('/providers', {
         name: newOrgName,
         type: newProviderType,
         contact_person: newContactName,
         phone: newPhone,
-        email: newEmail,
-        district: 'Feni',
-        upazila: 'Sonagazi',
-        is_verified: true,
-      }).catch(() => {});
-    } catch {}
-    setProviders(prev => [newProv, ...(Array.isArray(prev) ? prev : INITIAL_PROVIDERS)]);
-    setAddProviderOpen(false);
-    setNewOrgName('');
-    setNewContactName('');
-    setNewPhone('');
-    setNewEmail('');
-    setNewProviderType('LOCAL_NGO');
-    setSubmitting(false);
+        email: newEmail || undefined,
+        is_demo_data: false,
+      });
+      setProviders(prev => [res.data, ...prev]);
+      setSelectedProviderId(res.data.id);
+      setAddProviderOpen(false);
+      setNewOrgName('');
+      setNewContactName('');
+      setNewPhone('');
+      setNewEmail('');
+      setNewProviderType('LOCAL_NGO');
+      setActionSuccess(`Registered relief provider "${res.data.name}".`);
+    } catch (err) {
+      setAddProviderError(getApiErrorMessage(err, 'Failed to register relief provider.'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleCreateDispatch = async (e: React.FormEvent) => {
+  const handleAddProvider = async (e: React.FormEvent) => {
     e.preventDefault();
+    await submitAddProvider();
+  };
+
+  const submitCreateDispatch = async () => {
+    const targetInst = institutions.find(i => i.id === targetInstitutionId);
+    if (!targetInst) {
+      setDispatchError('Please select a valid target institution.');
+      return;
+    }
     setSubmitting(true);
+    setDispatchError(null);
     const allocated = [
       { category: 'FOOD', item_name: 'Emergency Food Packs', quantity: foodPacks, unit: 'packages' },
       { category: 'WATER', item_name: 'Clean Drinking Water', quantity: waterLiters, unit: 'liters' },
       { category: 'MEDICINE', item_name: 'First Aid Kits', quantity: medKits, unit: 'kits' },
     ];
-    const provList = Array.isArray(providers) ? providers : INITIAL_PROVIDERS;
-    const prov = provList.find(p => p.id === selectedProviderId);
-    const newAsg: ReliefAssignment = {
-      id: (Date.now() % 10000) + 100,
-      provider_id: selectedProviderId,
-      provider_name: prov ? prov.name : 'Humanitarian Relief Squad',
-      destination_division: 'Chittagong',
-      destination_district: 'Feni',
-      destination_upazila: targetUpazila,
-      priority: 'HIGH',
-      status: 'DISPATCHED',
-      allocated_resources: JSON.stringify(allocated),
-      target_households: targetHouseholds,
-      notes: `Quick dispatch for ${targetUpazila} verified flood zone.`,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
     try {
-      await apiClient.post('/assignments', {
+      const res = await apiClient.post<ReliefAssignment>('/assignments', {
         provider_id: selectedProviderId,
-        destination_district: 'Feni',
-        destination_upazila: targetUpazila,
+        destination_division: targetInst.division,
+        destination_district: targetInst.district,
+        destination_upazila: targetInst.upazila,
+        destination_union: targetInst.union || undefined,
+        destination_locality: targetInst.name,
+        destination_lat: targetInst.latitude,
+        destination_lon: targetInst.longitude,
         target_households: targetHouseholds,
+        target_people: targetHouseholds * 4,
         priority: 'HIGH',
         allocated_resources: JSON.stringify(allocated),
-        notes: `Quick dispatch for ${targetUpazila} verified flood zone.`,
-      }).catch(() => {});
-    } catch {}
-    setAssignments(prev => [newAsg, ...(Array.isArray(prev) ? prev : INITIAL_ASSIGNMENTS)]);
-    setDispatchModalOpen(false);
-    setSubmitting(false);
+        notes: `Dispatched to ${targetInst.name} (${targetInst.upazila}, ${targetInst.district}).`,
+      });
+      setAssignments(prev => [res.data, ...prev]);
+      setDispatchModalOpen(false);
+      setActionSuccess(`Operation #${res.data.id} created and provider notified for ${res.data.destination_upazila}, ${res.data.destination_district}.`);
+    } catch (err) {
+      setDispatchError(getApiErrorMessage(err, 'Failed to notify provider and create assignment.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCreateDispatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitCreateDispatch();
   };
 
   const handleOpenDeliveryModal = (asg: ReliefAssignment) => {
+    const hh = asg.target_households || 1;
     setSelectedAssignment(asg);
+    setHouseholdsServed(hh);
+    setPeopleServed(asg.target_people || hh * 4);
+    setDistPoint(asg.destination_locality || `${asg.destination_upazila} Relief Center`);
+    setDeliveryError(null);
     setDeliveryModalOpen(true);
   };
 
-  const handleConfirmDelivery = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildDeliveryItems = (asg: ReliefAssignment) => {
+    try {
+      const parsed = JSON.parse(asg.allocated_resources || '[]');
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((itm: any) => ({
+          resource_category: String(itm.category || 'FOOD').toUpperCase(),
+          item_name: String(itm.item_name || itm.category || 'Relief Item'),
+          quantity_delivered: Math.max(1, parseInt(String(itm.quantity ?? 1), 10) || 1),
+          unit: String(itm.unit || 'units'),
+        }));
+      }
+    } catch {
+      // Fall back to default manifest item if allocated_resources is unparseable
+    }
+    return [
+      { resource_category: 'FOOD', item_name: 'Food Rations', quantity_delivered: 1, unit: 'packs' },
+    ];
+  };
+
+  const submitConfirmDelivery = async () => {
     if (!selectedAssignment) return;
     setSubmitting(true);
+    setDeliveryError(null);
 
     try {
-      await apiClient.post('/deliveries', {
+      const res = await apiClient.post('/deliveries', {
         assignment_id: selectedAssignment.id,
         people_served: peopleServed,
         households_served: householdsServed,
         proof_notes: 'Ground distribution verified with local institution coordinator.',
         distribution_point: distPoint,
         status: 'DELIVERED',
-        items: [
-          { resource_category: 'FOOD', item_name: 'Food Rations', quantity_delivered: 300, unit: 'packs' },
-          { resource_category: 'WATER', item_name: 'Purified Water', quantity_delivered: 500, unit: 'liters' },
-          { resource_category: 'MEDICINE', item_name: 'Emergency Med Kits', quantity_delivered: 50, unit: 'kits' },
-        ],
-      }).catch(() => {});
-    } catch {}
+        items: buildDeliveryItems(selectedAssignment),
+      });
+      const confirmedStatus: AssignmentStatus = res.data?.status || 'DELIVERED';
+      setAssignments(prev =>
+        prev.map(a => (a.id === selectedAssignment.id ? { ...a, status: confirmedStatus } : a))
+      );
+      setDeliveryModalOpen(false);
+      setActionSuccess(`Delivery confirmed for Operation #${selectedAssignment.id} (${householdsServed} households served).`);
+    } catch (err) {
+      setDeliveryError(getApiErrorMessage(err, 'Failed to confirm ground delivery.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-    setAssignments(prev => (Array.isArray(prev) ? prev : INITIAL_ASSIGNMENTS).map(a => a.id === selectedAssignment.id ? { ...a, status: 'DELIVERED' } : a));
-    setDeliveryModalOpen(false);
-    setSubmitting(false);
+  const handleConfirmDelivery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitConfirmDelivery();
   };
 
   // Filtered assignments
-  const safeAssignments = Array.isArray(assignments) ? assignments : INITIAL_ASSIGNMENTS;
+  const safeAssignments = Array.isArray(assignments) ? assignments : [];
   const filteredAssignments = safeAssignments.filter(a => {
     if (activeTab === 'ACTIVE') return a.status !== 'DELIVERED';
     if (activeTab === 'DELIVERED') return a.status === 'DELIVERED';
@@ -345,7 +274,10 @@ export const OperationsPage: React.FC = () => {
 
         <div className="flex items-center gap-2.5">
           <button
-            onClick={() => setAddProviderOpen(true)}
+            onClick={() => {
+              setAddProviderError(null);
+              setAddProviderOpen(true);
+            }}
             className="px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm"
           >
             <Plus className="w-3.5 h-3.5 text-slate-600" />
@@ -353,7 +285,10 @@ export const OperationsPage: React.FC = () => {
           </button>
 
           <button
-            onClick={() => setDispatchModalOpen(true)}
+            onClick={() => {
+              setDispatchError(null);
+              setDispatchModalOpen(true);
+            }}
             className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-md shadow-slate-900/10 hover:scale-105 transition-all"
           >
             <Send className="w-4 h-4 text-sky-400" />
@@ -361,6 +296,33 @@ export const OperationsPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <InlineErrorAlert
+          message={loadError}
+          onRetry={() => void fetchData()}
+          disabled={loading}
+        />
+      )}
+
+      {actionSuccess && (
+        <div
+          role="status"
+          className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 font-semibold flex items-center justify-between gap-2"
+        >
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+            {actionSuccess}
+          </span>
+          <button
+            type="button"
+            onClick={() => setActionSuccess(null)}
+            className="text-emerald-700 hover:text-emerald-900 text-[11px] font-bold"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* 🏢 SECTION 1: Relief Providers Fleet */}
       <section className="space-y-3.5">
@@ -376,7 +338,7 @@ export const OperationsPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {(Array.isArray(providers) ? providers : INITIAL_PROVIDERS).map((p) => {
+          {providers.map((p) => {
             const activeCount = safeAssignments.filter(a => a.provider_id === p.id && a.status !== 'DELIVERED').length;
             return (
               <div 
@@ -623,6 +585,14 @@ export const OperationsPage: React.FC = () => {
             </div>
           </div>
 
+          {addProviderError && (
+            <InlineErrorAlert
+              message={addProviderError}
+              onRetry={() => void submitAddProvider()}
+              disabled={submitting}
+            />
+          )}
+
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <button
               type="button"
@@ -651,16 +621,22 @@ export const OperationsPage: React.FC = () => {
       >
         <form onSubmit={handleCreateDispatch} className="space-y-4">
           <div>
-            <label className="block text-slate-700 font-bold text-xs mb-1">Target Destination Upazila</label>
+            <label className="block text-slate-700 font-bold text-xs mb-1">Target Institution / Destination</label>
             <select
-              value={targetUpazila}
-              onChange={(e) => setTargetUpazila(e.target.value)}
+              value={targetInstitutionId}
+              onChange={(e) => setTargetInstitutionId(parseInt(e.target.value, 10))}
+              disabled={institutions.length === 0}
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"
             >
-              <option value="Sonagazi">Sonagazi, Feni (142 Households - Severely Flooded)</option>
-              <option value="Fulgazi">Fulgazi, Feni (65 Households - Flash Flooded)</option>
-              <option value="Parshuram">Parshuram, Feni (90 Households - Embankment Breach)</option>
-              <option value="Feni Sadar">Feni Sadar, Feni (110 Households - Waterlogging)</option>
+              {institutions.length > 0 ? (
+                institutions.map((inst) => (
+                  <option key={inst.id} value={inst.id}>
+                    {inst.name} — {inst.upazila}, {inst.district} ({inst.division})
+                  </option>
+                ))
+              ) : (
+                <option value={0}>No institutions loaded</option>
+              )}
             </select>
           </div>
 
@@ -669,11 +645,16 @@ export const OperationsPage: React.FC = () => {
             <select
               value={selectedProviderId}
               onChange={(e) => setSelectedProviderId(parseInt(e.target.value))}
+              disabled={providers.length === 0}
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"
             >
-              {(Array.isArray(providers) ? providers : INITIAL_PROVIDERS).map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
+              {providers.length > 0 ? (
+                providers.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))
+              ) : (
+                <option value={0}>No providers available</option>
+              )}
             </select>
           </div>
 
@@ -713,6 +694,14 @@ export const OperationsPage: React.FC = () => {
             </div>
           </div>
 
+          {dispatchError && (
+            <InlineErrorAlert
+              message={dispatchError}
+              onRetry={() => void submitCreateDispatch()}
+              disabled={submitting}
+            />
+          )}
+
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <button
               type="button"
@@ -723,8 +712,8 @@ export const OperationsPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              disabled={submitting}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              disabled={submitting || institutions.length === 0 || providers.length === 0}
+              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5 text-sky-400" />
               {submitting ? 'Notifying...' : 'Confirm & Notify'}
@@ -777,6 +766,14 @@ export const OperationsPage: React.FC = () => {
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900"
             />
           </div>
+
+          {deliveryError && (
+            <InlineErrorAlert
+              message={deliveryError}
+              onRetry={() => void submitConfirmDelivery()}
+              disabled={submitting}
+            />
+          )}
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <button
