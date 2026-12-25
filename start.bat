@@ -12,11 +12,16 @@ set "VIRTUAL_ENV="
 set "PYTHONHOME="
 set "PYTHONPATH="
 
+rem Look for uv first: a missing program in a pipe would end this script.
+set "UV_FOUND="
+for %%U in (uv.exe) do set "UV_FOUND=%%~$PATH:U"
+if not defined UV_FOUND goto own_uv
 uv pip install --help 2>nul | findstr /c:"--torch-backend" >nul
-if not errorlevel 1 (
-  set "RELIEFNET_UV=uv"
-  goto run
-)
+if errorlevel 1 goto own_uv
+set "RELIEFNET_UV=%UV_FOUND%"
+goto run
+
+:own_uv
 if exist "%RELIEFNET_UV%" goto run
 echo Getting ready. The first run can take a few minutes.
 set "UV_INSTALL_DIR=%CD%\.tools\uv-%UV_VERSION%"

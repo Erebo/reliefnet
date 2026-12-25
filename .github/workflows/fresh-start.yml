@@ -36,6 +36,10 @@ jobs:
       - name: Start on Linux or macOS
         if: runner.os != 'Windows'
         run: ./start.sh --check
+      - name: Start again on Windows, with everything already there
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call start.bat --check
       - name: Start again, with everything already there
         if: runner.os != 'Windows'
         run: ./start.sh --check
