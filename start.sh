@@ -3,6 +3,11 @@
 set -eu
 cd "$(dirname "$0")"
 
+# In Git Bash on Windows, start.bat does the work.
+case "$(uname -s)" in
+  MINGW* | MSYS* | CYGWIN*) exec cmd //c start.bat "$@" ;;
+esac
+
 UV_VERSION=0.14.0
 RELIEFNET_UV="$PWD/.tools/uv-$UV_VERSION/uv"
 # uv finds the computer's own Python, and only downloads one if there is none to use.
