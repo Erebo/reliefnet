@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_db
 from backend.app.core.security import get_current_user
+from backend.app.models.enums import UserRole
 from backend.app.models.user import User
 from backend.app.services.duplicate_service import cluster_duplicates, find_duplicates
 from backend.app.services.forecast_service import forecast_summary
@@ -72,10 +73,14 @@ def get_resource_recommendations(
     requirements = sector_requirements(db, upazila)
     providers = recommend_providers(db, upazila, limit=limit)
     coverage = coverage_summary(db, upazila)
+    provider_dicts = [p.to_dict() for p in providers]
+    if current_user.role == UserRole.VIEWER:
+        for p in provider_dicts:
+            p["phone"] = ""
     return {
         "upazila": upazila,
         "requirements": [r.to_dict() for r in requirements],
-        "providers": [p.to_dict() for p in providers],
+        "providers": provider_dicts,
         "coverage": coverage,
     }
 
@@ -147,11 +152,15 @@ def get_intelligence_dashboard(
         requirements = sector_requirements(db, upazila)
         providers = recommend_providers(db, upazila, limit=5)
         coverage = coverage_summary(db, upazila)
+        provider_dicts = [p.to_dict() for p in providers]
+        if current_user.role == UserRole.VIEWER:
+            for p in provider_dicts:
+                p["phone"] = ""
         recommendations = [
             {
                 "upazila": upazila,
                 "requirements": [r.to_dict() for r in requirements],
-                "providers": [p.to_dict() for p in providers],
+                "providers": provider_dicts,
             }
         ]
 

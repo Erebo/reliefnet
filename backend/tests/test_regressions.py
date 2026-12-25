@@ -7,29 +7,13 @@ but was not covered by the existing suites.
 import json
 
 
-def _login_admin(client):
-    """Register and sign in an admin, returning auth headers."""
-    client.post("/api/v1/auth/register", json={
-        "email": "regression_admin@reliefnet.bd",
-        "password": "regression123",
-        "full_name": "Regression Admin",
-        "role": "ADMIN",
-    })
-    res = client.post("/api/v1/auth/login", json={
-        "email": "regression_admin@reliefnet.bd",
-        "password": "regression123",
-    })
-    assert res.status_code == 200
-    return {"Authorization": f"Bearer {res.json()['access_token']}"}
-
-
-def test_assignment_auto_link_does_not_crash(client):
+def test_assignment_auto_link_does_not_crash(client, auth_headers_factory):
     """Creating an assignment without explicit report_ids must not 500.
 
     The auto-link branch used to call Query.update() after .limit(), which
     SQLAlchemy 2.0 rejects, so every auto-linked dispatch returned a 500.
     """
-    headers = _login_admin(client)
+    headers = auth_headers_factory("ADMIN", email="regression_admin@reliefnet.bd")
 
     prov_res = client.post("/api/v1/providers", json={
         "name": "Regression Relief Unit",
@@ -84,14 +68,14 @@ def test_assignment_auto_link_does_not_crash(client):
     assert food["reserved_qty"] == 50
 
 
-def test_flood_simulations_endpoint_serializes(client):
+def test_flood_simulations_endpoint_serializes(client, auth_headers_factory):
     """GET /flood/simulations must serialize the ORM rows.
 
     The response model declared fields (title, affected_upazila) that the
     ORM entity never had, so FastAPI raised ResponseValidationError and the
     endpoint answered 500.
     """
-    headers = _login_admin(client)
+    headers = auth_headers_factory("ADMIN", email="regression_admin@reliefnet.bd")
     res = client.get("/api/v1/flood/simulations", headers=headers)
 
     assert res.status_code == 200, res.text
@@ -109,9 +93,9 @@ def test_flood_simulations_endpoint_serializes(client):
     assert first["geojson_polygon"]
 
 
-def test_verification_reports_are_linked_to_open_reports(client):
+def test_verification_reports_are_linked_to_open_reports(client, auth_headers_factory):
     """Verification must cascade VERIFIED status onto local open reports."""
-    headers = _login_admin(client)
+    headers = auth_headers_factory("ADMIN", email="regression_admin@reliefnet.bd")
 
     sms_res = client.post("/api/v1/sms/simulate", json={
         "sender": "+8801811000002",
@@ -120,7 +104,7 @@ def test_verification_reports_are_linked_to_open_reports(client):
     assert sms_res.status_code == 200
     report_id = sms_res.json()["report_id"]
 
-    signals = client.get("/api/v1/verification/signals").json()
+    signals = client.get("/api/v1/verification/signals", headers=headers).json()
     target = next(i for s in signals if s["upazila"] == "Sonagazi" for i in s["nearby_institutions"])
 
     verify_res = client.post("/api/v1/verification", json={
@@ -131,17 +115,17 @@ def test_verification_reports_are_linked_to_open_reports(client):
     }, headers=headers)
     assert verify_res.status_code == 201, verify_res.text
 
-    rep = client.get(f"/api/v1/reports/{report_id}").json()
+    rep = client.get(f"/api/v1/reports/{report_id}", headers=headers).json()
     assert rep["status"] == "VERIFIED"
 
 
-def test_institution_backed_verify_assign_deliver_persistence(client):
+def test_institution_backed_verify_assign_deliver_persistence(client, auth_headers_factory):
     """Verify -> assign (using real institution fields) -> confirm delivery persists."""
-    headers = _login_admin(client)
+    headers = auth_headers_factory("ADMIN", email="regression_admin@reliefnet.bd")
 
     # Pick a real non-Sonagazi institution (e.g., Feni Sadar) to ensure
     # destination_division/district/upazila come from the institution record.
-    inst_res = client.get("/api/v1/institutions?district=Feni")
+    inst_res = client.get("/api/v1/institutions?district=Feni", headers=headers)
     assert inst_res.status_code == 200
     institutions = inst_res.json()
     target_inst = next(i for i in institutions if i["upazila"] == "Feni Sadar")
@@ -199,19 +183,19 @@ def test_institution_backed_verify_assign_deliver_persistence(client):
     assert deliv_res.status_code == 201, deliv_res.text
 
     # Re-read from API to verify persistence across reloads
-    listed = client.get("/api/v1/assignments").json()
+    listed = client.get("/api/v1/assignments", headers=headers).json()
     persisted = next(a for a in listed if a["id"] == created_asg["id"])
     assert persisted["status"] == "DELIVERED"
     assert persisted["destination_upazila"] == "Feni Sadar"
 
-    deliveries = client.get(f"/api/v1/deliveries?assignment_id={created_asg['id']}").json()
+    deliveries = client.get(f"/api/v1/deliveries?assignment_id={created_asg['id']}", headers=headers).json()
     assert len(deliveries) == 1
     assert deliveries[0]["households_served"] == 25
 
 
-def test_assignment_missing_division_422_and_missing_delivery_404(client):
+def test_assignment_missing_division_422_and_missing_delivery_404(client, auth_headers_factory):
     """Pin the backend validation contracts that caused silent frontend failures."""
-    headers = _login_admin(client)
+    headers = auth_headers_factory("ADMIN", email="regression_admin@reliefnet.bd")
 
     bad_assign = client.post("/api/v1/assignments", json={
         "provider_id": 1,

@@ -25,7 +25,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const fetchMe = async () => {
       if (token) {
-        if (token.startsWith('demo-')) {
+        if (import.meta.env.DEV && token.startsWith('demo-')) {
           setIsLoading(false);
           return;
         }

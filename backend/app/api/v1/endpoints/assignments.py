@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_db
-from backend.app.core.security import get_current_user
+from backend.app.core.security import require_role
 from backend.app.models.assignment import ReliefAssignment
 from backend.app.models.provider import ReliefProvider, ReliefResource
 from backend.app.models.report import CommunityReport
@@ -22,7 +22,8 @@ def list_assignments(
     status_filter: Optional[AssignmentStatus] = Query(None, alias="status"),
     provider_id: Optional[int] = None,
     upazila: Optional[str] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER", "RELIEF_PROVIDER"])),
 ):
     """Retrieve relief assignments and dispatch orders."""
     query = db.query(ReliefAssignment)
@@ -47,7 +48,7 @@ def list_assignments(
 def create_assignment(
     assign_in: AssignmentCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR"])),
 ):
     """
     Creates a new relief assignment order.
@@ -134,7 +135,11 @@ def create_assignment(
 
 
 @router.get("/{assignment_id}", response_model=AssignmentOut)
-def get_assignment(assignment_id: int, db: Session = Depends(get_db)):
+def get_assignment(
+    assignment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER", "RELIEF_PROVIDER"])),
+):
     """Retrieve single assignment details."""
     assignment = db.query(ReliefAssignment).filter(ReliefAssignment.id == assignment_id).first()
     if not assignment:
@@ -150,7 +155,7 @@ def update_assignment_status(
     assignment_id: int,
     status_update: AssignmentStatusUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
     """
     Updates the operational lifecycle state of an assignment

@@ -6,6 +6,7 @@ from datetime import datetime, timezone, timedelta
 # Add root directory to sys.path
 sys.path.insert(0, os.path.abspath("."))
 
+from backend.app.core.config import settings
 from backend.app.core.database import SessionLocal, Base, engine
 from backend.app.core.security import get_password_hash
 from backend.app.models import (
@@ -26,6 +27,11 @@ def seed_demo_scenario():
 
     # 1. Geographic & Institution Data
     seed_geographic_data_if_empty(db, data_dir="data")
+
+    if settings.ENVIRONMENT.lower() == "production":
+        print("Production environment detected: skipping demo users and default passwords.")
+        db.close()
+        return
 
     # 2. System Users
     users_data = [

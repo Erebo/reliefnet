@@ -2,24 +2,13 @@ import json
 from backend.app.models.enums import AssignmentStatus, ReportStatus
 
 
-def test_full_operational_loop(client):
+def test_full_operational_loop(client, auth_headers_factory):
     """
     Validates the end-to-end humanitarian disaster coordination loop:
     SMS -> Report -> Verification -> Assignment -> Dispatch -> Delivery -> Gap Update
     """
     # 0. Setup Operator Account
-    client.post("/api/v1/auth/register", json={
-        "email": "lead_operator@reliefnet.bd",
-        "password": "securepassword",
-        "full_name": "Chief EOC Operator",
-        "role": "OPERATOR"
-    })
-    login_res = client.post("/api/v1/auth/login", json={
-        "email": "lead_operator@reliefnet.bd",
-        "password": "securepassword"
-    })
-    token = login_res.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
+    headers = auth_headers_factory("OPERATOR", email="lead_operator@reliefnet.bd")
 
     # 1. Step 1: Ingest Distress SMS from Sonagazi, Feni
     sms_res = client.post("/api/v1/sms/simulate", json={
@@ -31,13 +20,13 @@ def test_full_operational_loop(client):
     assert report_id is not None
 
     # Verify report status is UNVERIFIED
-    rep_res = client.get(f"/api/v1/reports/{report_id}")
+    rep_res = client.get(f"/api/v1/reports/{report_id}", headers=headers)
     assert rep_res.status_code == 200
     assert rep_res.json()["status"] == "UNVERIFIED"
     assert rep_res.json()["upazila"] == "Sonagazi"
 
     # 2. Step 2: Check Area Signals & Verification Required
-    signals_res = client.get("/api/v1/verification/signals")
+    signals_res = client.get("/api/v1/verification/signals", headers=headers)
     assert signals_res.status_code == 200
     signals = signals_res.json()
     sonagazi_signal = next((s for s in signals if s["upazila"] == "Sonagazi"), None)
@@ -57,7 +46,7 @@ def test_full_operational_loop(client):
     assert verify_res.status_code == 201
 
     # Check report status is now VERIFIED
-    rep_res_after = client.get(f"/api/v1/reports/{report_id}")
+    rep_res_after = client.get(f"/api/v1/reports/{report_id}", headers=headers)
     assert rep_res_after.json()["status"] == "VERIFIED"
 
     # 4. Step 4: Provider Creation & Inventory Stocking
@@ -111,7 +100,7 @@ def test_full_operational_loop(client):
     assignment_id = assign_res.json()["id"]
 
     # Check that provider available inventory was reserved
-    prov_check = client.get(f"/api/v1/providers/{prov_id}")
+    prov_check = client.get(f"/api/v1/providers/{prov_id}", headers=headers)
     food_res = next(r for r in prov_check.json()["resources"] if r["category"] == "FOOD")
     assert food_res["available_qty"] == 400
     assert food_res["reserved_qty"] == 100
@@ -149,20 +138,20 @@ def test_full_operational_loop(client):
     assert deliv_res.status_code == 201
 
     # Verify inventory ledger adjusted (reserved -> delivered)
-    prov_after_deliv = client.get(f"/api/v1/providers/{prov_id}")
+    prov_after_deliv = client.get(f"/api/v1/providers/{prov_id}", headers=headers)
     food_after = next(r for r in prov_after_deliv.json()["resources"] if r["category"] == "FOOD")
     assert food_after["reserved_qty"] == 0
     assert food_after["delivered_qty"] == 100
 
     # Verify report status is now RESOLVED
-    rep_final = client.get(f"/api/v1/reports/{report_id}")
+    rep_final = client.get(f"/api/v1/reports/{report_id}", headers=headers)
     assert rep_final.json()["status"] == "RESOLVED"
 
     # 8. Step 8: Verify Gap Engine and Audit Trail
-    overview_res = client.get("/api/v1/overview/metrics")
+    overview_res = client.get("/api/v1/overview/metrics", headers=headers)
     assert overview_res.status_code == 200
     assert overview_res.json()["delivered_aid"] >= 1
 
-    audit_res = client.get("/api/v1/audit")
+    audit_res = client.get("/api/v1/audit", headers=headers)
     assert audit_res.status_code == 200
     assert len(audit_res.json()) >= 4

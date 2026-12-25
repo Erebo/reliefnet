@@ -4,7 +4,13 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_db
-from backend.app.core.security import verify_password, get_password_hash, create_access_token, get_current_user
+from backend.app.core.security import (
+    verify_password,
+    get_password_hash,
+    create_access_token,
+    get_current_user,
+    require_role,
+)
 from backend.app.core.config import settings
 from backend.app.models.user import User
 from backend.app.models.enums import UserRole
@@ -16,7 +22,53 @@ router = APIRouter()
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register_user(user_in: UserCreate, db: Session = Depends(get_db)):
-    """Register a new system user."""
+    """Public self-registration (restricted strictly to the VIEWER role)."""
+    if user_in.role != UserRole.VIEWER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Public registration only permits the VIEWER role. Privileged roles must be assigned by an administrator."
+        )
+
+    existing_user = db.query(User).filter(User.email == user_in.email.lower().strip()).first()
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A user with this email address is already registered."
+        )
+
+    user = User(
+        email=user_in.email.lower().strip(),
+        full_name=user_in.full_name.strip(),
+        phone_number=user_in.phone_number,
+        hashed_password=get_password_hash(user_in.password),
+        role=UserRole.VIEWER,
+        organization_name=user_in.organization_name,
+        is_active=True
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    log_audit_event(
+        db=db,
+        action="USER_REGISTERED",
+        entity_type="User",
+        entity_id=user.id,
+        user_id=user.id,
+        actor_name=user.full_name,
+        details=f"Registered with role {user.role.value}"
+    )
+
+    return user
+
+
+@router.post("/users", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+def admin_create_user(
+    user_in: UserCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN"])),
+):
+    """Admin-only user creation supporting privileged operational roles."""
     existing_user = db.query(User).filter(User.email == user_in.email.lower().strip()).first()
     if existing_user:
         raise HTTPException(
@@ -39,12 +91,12 @@ def register_user(user_in: UserCreate, db: Session = Depends(get_db)):
 
     log_audit_event(
         db=db,
-        action="USER_REGISTERED",
+        action="USER_PROVISIONED",
         entity_type="User",
         entity_id=user.id,
-        user_id=user.id,
-        actor_name=user.full_name,
-        details=f"Registered with role {user.role.value}"
+        user_id=current_user.id,
+        actor_name=current_user.full_name,
+        details=f"Provisioned user {user.email} with role {user.role.value}"
     )
 
     return user

@@ -7,7 +7,7 @@ from backend.app.core.database import get_db
 from backend.app.core.security import get_current_user, require_role
 from backend.app.models.provider import ReliefProvider, ReliefResource
 from backend.app.models.user import User
-from backend.app.models.enums import ProviderType, ResourceCategory
+from backend.app.models.enums import ProviderType, ResourceCategory, UserRole
 from backend.app.schemas.provider import (
     ProviderOut, ProviderCreate, ProviderUpdate,
     ResourceOut, ResourceCreate, ResourceUpdate
@@ -17,12 +17,21 @@ from backend.app.services.audit_service import log_audit_event
 router = APIRouter()
 
 
+def _serialize_provider_for_user(provider: ReliefProvider, current_user: User) -> ProviderOut:
+    out = ProviderOut.model_validate(provider)
+    if current_user.role == UserRole.VIEWER:
+        out.phone = ""
+        out.email = None
+    return out
+
+
 @router.get("", response_model=List[ProviderOut])
 def list_providers(
     type: Optional[ProviderType] = None,
     upazila: Optional[str] = None,
     is_available: Optional[bool] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Retrieve list of relief providers and their real-time inventory balances."""
     query = db.query(ReliefProvider)
@@ -43,16 +52,16 @@ def list_providers(
                     filtered.append(p)
             except Exception:
                 filtered.append(p)
-        return filtered
+        return [_serialize_provider_for_user(p, current_user) for p in filtered]
 
-    return providers
+    return [_serialize_provider_for_user(p, current_user) for p in providers]
 
 
 @router.post("", response_model=ProviderOut, status_code=status.HTTP_201_CREATED)
 def create_provider(
     provider_in: ProviderCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
     """Create a new relief provider organization."""
     provider = ReliefProvider(
@@ -90,12 +99,16 @@ def create_provider(
 
 
 @router.get("/{provider_id}", response_model=ProviderOut)
-def get_provider(provider_id: int, db: Session = Depends(get_db)):
+def get_provider(
+    provider_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Get single provider details."""
     provider = db.query(ReliefProvider).filter(ReliefProvider.id == provider_id).first()
     if not provider:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Relief Provider not found")
-    return provider
+    return _serialize_provider_for_user(provider, current_user)
 
 
 @router.put("/{provider_id}", response_model=ProviderOut)
@@ -103,7 +116,7 @@ def update_provider(
     provider_id: int,
     provider_update: ProviderUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
     """Update relief provider details."""
     provider = db.query(ReliefProvider).filter(ReliefProvider.id == provider_id).first()
@@ -162,7 +175,7 @@ def add_provider_resource(
     provider_id: int,
     res_in: ResourceCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
     """Add a resource inventory item to a provider."""
     provider = db.query(ReliefProvider).filter(ReliefProvider.id == provider_id).first()
@@ -201,7 +214,7 @@ def update_provider_resource(
     resource_id: int,
     res_update: ResourceUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
     """Update stock counts for a provider resource."""
     resource = db.query(ReliefResource).filter(
@@ -236,7 +249,7 @@ def delete_provider_resource(
     provider_id: int,
     resource_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
     """Delete a resource inventory item."""
     resource = db.query(ReliefResource).filter(

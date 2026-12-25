@@ -4,14 +4,24 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
 from backend.app.core.database import get_db
-from backend.app.core.security import get_current_user_optional, get_current_user
+from backend.app.core.security import get_current_user, require_role
 from backend.app.models.report import CommunityReport
 from backend.app.models.user import User
-from backend.app.models.enums import ReportStatus, SeverityLevel, ReportSource
+from backend.app.models.enums import ReportStatus, SeverityLevel, ReportSource, UserRole
 from backend.app.schemas.report import ReportOut, ReportCreate, ReportUpdate
 from backend.app.services.audit_service import log_audit_event
 
 router = APIRouter()
+
+_CITIZEN_PHONE_ROLES = {UserRole.ADMIN, UserRole.OPERATOR, UserRole.VERIFIER}
+
+
+def _serialize_report_for_user(report: CommunityReport, current_user: User) -> ReportOut:
+    """Redact citizen sender_phone for roles that should not view reporter PII."""
+    out = ReportOut.model_validate(report)
+    if current_user.role not in _CITIZEN_PHONE_ROLES:
+        out.sender_phone = None
+    return out
 
 
 @router.get("", response_model=List[ReportOut])
@@ -22,7 +32,8 @@ def list_reports(
     district: Optional[str] = None,
     source: Optional[ReportSource] = None,
     limit: int = Query(100, ge=1, le=500),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Retrieve filtered community flood distress reports."""
     query = db.query(CommunityReport)
@@ -38,11 +49,15 @@ def list_reports(
     if source:
         query = query.filter(CommunityReport.source == source)
 
-    return query.order_by(CommunityReport.created_at.desc()).limit(limit).all()
+    reports = query.order_by(CommunityReport.created_at.desc()).limit(limit).all()
+    return [_serialize_report_for_user(r, current_user) for r in reports]
 
 
 @router.get("/export/geojson")
-def export_reports_geojson(db: Session = Depends(get_db)):
+def export_reports_geojson(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER"])),
+):
     """Export all community distress reports as a standardized GeoJSON FeatureCollection."""
     reports = db.query(CommunityReport).all()
     features = []
@@ -74,7 +89,10 @@ def export_reports_geojson(db: Session = Depends(get_db)):
 
 
 @router.get("/export/csv")
-def export_reports_csv(db: Session = Depends(get_db)):
+def export_reports_csv(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER"])),
+):
     """Export reports as CSV."""
     import csv
     import io
@@ -114,7 +132,7 @@ def export_reports_csv(db: Session = Depends(get_db)):
 def create_report(
     report_in: ReportCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional)
+    current_user: User = Depends(get_current_user),
 ):
     """Create a new community distress report (via Web Form or Operator intake)."""
     report = CommunityReport(
@@ -150,21 +168,25 @@ def create_report(
         action="REPORT_CREATED",
         entity_type="CommunityReport",
         entity_id=report.id,
-        user_id=current_user.id if current_user else None,
-        actor_name=current_user.full_name if current_user else "Public Web Portal",
+        user_id=current_user.id,
+        actor_name=current_user.full_name,
         details=f"Created report #{report.id} in {report.upazila}, {report.district}"
     )
 
-    return report
+    return _serialize_report_for_user(report, current_user)
 
 
 @router.get("/{report_id}", response_model=ReportOut)
-def get_report(report_id: int, db: Session = Depends(get_db)):
+def get_report(
+    report_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Retrieve details for a single community report."""
     report = db.query(CommunityReport).filter(CommunityReport.id == report_id).first()
     if not report:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
-    return report
+    return _serialize_report_for_user(report, current_user)
 
 
 @router.patch("/{report_id}", response_model=ReportOut)
@@ -172,7 +194,7 @@ def update_report(
     report_id: int,
     report_update: ReportUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER"])),
 ):
     """Update report status, location triage, or assignment linking."""
     report = db.query(CommunityReport).filter(CommunityReport.id == report_id).first()

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
 
 from backend.app.core.database import get_db
-from backend.app.core.security import get_current_user
+from backend.app.core.security import require_role
 from backend.app.models.verification import VerificationRecord
 from backend.app.models.institution import Institution
 from backend.app.models.report import CommunityReport
@@ -20,7 +20,8 @@ router = APIRouter()
 def list_verifications(
     institution_id: Optional[int] = None,
     report_id: Optional[int] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER", "RELIEF_PROVIDER"])),
 ):
     """List ground-truth verification records."""
     query = db.query(VerificationRecord)
@@ -42,7 +43,10 @@ def list_verifications(
 
 
 @router.get("/signals")
-def get_area_need_signals(db: Session = Depends(get_db)):
+def get_area_need_signals(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER"])),
+):
     """
     Aggregates community reports by upazila to produce Area Need Signals
     and identifies nearby educational institutions for ground-truthing.
@@ -117,7 +121,7 @@ def get_area_need_signals(db: Session = Depends(get_db)):
 def submit_verification(
     verification_in: VerificationCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER"])),
 ):
     """
     Submits a ground-truth flood verification report.

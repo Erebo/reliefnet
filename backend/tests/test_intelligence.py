@@ -582,26 +582,8 @@ def test_forecast_reports_need_categories(db_session):
 # ── HTTP surface ───────────────────────────────────────────────────────────
 
 
-def _login_admin(client):
-    client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": "intel_admin@reliefnet.bd",
-            "password": "IntelTest123!",
-            "full_name": "Intel Admin",
-            "role": "ADMIN",
-        },
-    )
-    res = client.post(
-        "/api/v1/auth/login",
-        json={"email": "intel_admin@reliefnet.bd", "password": "IntelTest123!"},
-    )
-    assert res.status_code == 200
-    return {"Authorization": f"Bearer {res.json()['access_token']}"}
-
-
-def test_intelligence_triage_endpoint(client):
-    headers = _login_admin(client)
+def test_intelligence_triage_endpoint(client, auth_headers_factory):
+    headers = auth_headers_factory("ADMIN", email="intel_admin@reliefnet.bd")
     res = client.get("/api/v1/intelligence/triage", headers=headers)
 
     assert res.status_code == 200, res.text
@@ -616,8 +598,8 @@ def test_intelligence_triage_endpoint(client):
         assert item["signals"]
 
 
-def test_intelligence_forecast_endpoint(client):
-    headers = _login_admin(client)
+def test_intelligence_forecast_endpoint(client, auth_headers_factory):
+    headers = auth_headers_factory("ADMIN", email="intel_admin@reliefnet.bd")
     res = client.get("/api/v1/intelligence/forecast", headers=headers)
 
     assert res.status_code == 200, res.text
@@ -632,8 +614,8 @@ def test_intelligence_forecast_endpoint(client):
         assert key in body
 
 
-def test_intelligence_duplicates_endpoint(client):
-    headers = _login_admin(client)
+def test_intelligence_duplicates_endpoint(client, auth_headers_factory):
+    headers = auth_headers_factory("ADMIN", email="intel_admin@reliefnet.bd")
     res = client.get("/api/v1/intelligence/duplicates", headers=headers)
 
     assert res.status_code == 200, res.text
@@ -648,8 +630,8 @@ def test_intelligence_duplicates_endpoint(client):
         assert pair["reason"]
 
 
-def test_intelligence_recommendations_endpoint(client):
-    headers = _login_admin(client)
+def test_intelligence_recommendations_endpoint(client, auth_headers_factory):
+    headers = auth_headers_factory("ADMIN", email="intel_admin@reliefnet.bd")
     res = client.get(
         "/api/v1/intelligence/recommendations?upazila=Sonagazi", headers=headers
     )
@@ -662,9 +644,9 @@ def test_intelligence_recommendations_endpoint(client):
     assert "coverage" in body
 
 
-def test_intelligence_dashboard_endpoint(client):
+def test_intelligence_dashboard_endpoint(client, auth_headers_factory):
     """The dashboard payload must carry every section the UI renders."""
-    headers = _login_admin(client)
+    headers = auth_headers_factory("ADMIN", email="intel_admin@reliefnet.bd")
     res = client.get("/api/v1/intelligence/dashboard", headers=headers)
 
     assert res.status_code == 200, res.text

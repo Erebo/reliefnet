@@ -29,9 +29,17 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
 
     try:
-        from scripts.seed_demo_data import seed_demo_scenario
-        seed_demo_scenario()
-        logger.info("Database initial seed verified successfully.")
+        if settings.ENVIRONMENT.lower() == "production":
+            db = SessionLocal()
+            try:
+                seed_geographic_data_if_empty(db, data_dir="data")
+            finally:
+                db.close()
+            logger.info("Production foundation geographic data verified (demo accounts skipped).")
+        else:
+            from scripts.seed_demo_data import seed_demo_scenario
+            seed_demo_scenario()
+            logger.info("Database initial seed verified successfully.")
     except Exception as e:
         logger.error(f"Error seeding database scenario: {e}", exc_info=True)
 

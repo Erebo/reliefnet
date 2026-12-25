@@ -61,3 +61,37 @@ def client(db_session):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def auth_headers_factory(client, db_session):
+    """Create a user of the requested role in the test DB and return Bearer headers."""
+    from backend.app.core.security import get_password_hash
+    from backend.app.models.enums import UserRole
+    from backend.app.models.user import User
+
+    counter = {"n": 0}
+
+    def _make(role: str = "ADMIN", email: str | None = None, password: str = "TestPass123!", full_name: str | None = None):
+        counter["n"] += 1
+        role_enum = UserRole(role)
+        user_email = (email or f"test_{role.lower()}_{counter['n']}@reliefnet.bd").lower()
+        existing = db_session.query(User).filter(User.email == user_email).first()
+        if not existing:
+            user = User(
+                email=user_email,
+                full_name=full_name or f"Test {role.title()}",
+                hashed_password=get_password_hash(password),
+                role=role_enum,
+                is_active=True,
+            )
+            db_session.add(user)
+            db_session.commit()
+        login_res = client.post(
+            "/api/v1/auth/login",
+            json={"email": user_email, "password": password},
+        )
+        assert login_res.status_code == 200, login_res.text
+        return {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    return _make

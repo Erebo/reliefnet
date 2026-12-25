@@ -3,11 +3,13 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from backend.app.core.database import get_db
+from backend.app.core.security import get_current_user, require_role
 from backend.app.models.report import CommunityReport
 from backend.app.models.verification import VerificationRecord
 from backend.app.models.assignment import ReliefAssignment
 from backend.app.models.provider import ReliefProvider
 from backend.app.models.audit import AuditLog
+from backend.app.models.user import User
 from backend.app.models.enums import ReportStatus, SeverityLevel, AssignmentStatus, VerificationStatus
 from backend.app.services.gap_service import detect_operational_gaps
 
@@ -15,7 +17,10 @@ router = APIRouter()
 
 
 @router.get("/metrics")
-def get_overview_metrics(db: Session = Depends(get_db)):
+def get_overview_metrics(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """
     Real-time KPI metrics calculated directly from database entities:
     - Critical Needs
@@ -70,6 +75,9 @@ def get_overview_metrics(db: Session = Depends(get_db)):
 
 
 @router.get("/recent-activity")
-def get_recent_activity(db: Session = Depends(get_db)):
+def get_recent_activity(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER"])),
+):
     """Retrieve top 10 most recent operational activities."""
     return db.query(AuditLog).order_by(AuditLog.created_at.desc()).limit(10).all()

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_db
-from backend.app.core.security import get_current_user
+from backend.app.core.security import require_role
 from backend.app.models.delivery import ReliefDelivery, DeliveryItem
 from backend.app.models.assignment import ReliefAssignment
 from backend.app.models.provider import ReliefResource
@@ -21,7 +21,8 @@ router = APIRouter()
 @router.get("", response_model=List[DeliveryOut])
 def list_deliveries(
     assignment_id: Optional[int] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "VERIFIER", "RELIEF_PROVIDER"])),
 ):
     """Retrieve ground-truth relief deliveries."""
     query = db.query(ReliefDelivery)
@@ -34,7 +35,7 @@ def list_deliveries(
 def record_delivery_confirmation(
     delivery_in: DeliveryCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role(["ADMIN", "OPERATOR", "RELIEF_PROVIDER"])),
 ):
     """
     Submits ground delivery confirmation with actual quantities served.

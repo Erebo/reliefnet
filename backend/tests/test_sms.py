@@ -14,12 +14,13 @@ def test_bangla_sms_deterministic_parser():
     assert parsed["is_trapped"] is True
 
 
-def test_sms_simulator_endpoint(client):
+def test_sms_simulator_endpoint(client, auth_headers_factory):
+    headers = auth_headers_factory("OPERATOR")
     payload = {
         "sender": "+8801711223344",
         "message": "জরুরী সাহায্য দরকার! পরশুরাম বাজারে পানি বুক সমান। ১০ পরিবার ঘরে আটকে আছে, দ্রুত উদ্ধার বোট পাঠান।"
     }
-    res = client.post("/api/v1/sms/simulate", json=payload)
+    res = client.post("/api/v1/sms/simulate", json=payload, headers=headers)
     assert res.status_code == 200
     data = res.json()
     assert data["upazila"] == "Parshuram"
@@ -28,7 +29,7 @@ def test_sms_simulator_endpoint(client):
     assert data["report_id"] is not None
 
     # Check that report is queryable
-    rep_res = client.get(f"/api/v1/reports/{data['report_id']}")
+    rep_res = client.get(f"/api/v1/reports/{data['report_id']}", headers=headers)
     assert rep_res.status_code == 200
     assert rep_res.json()["upazila"] == "Parshuram"
     assert rep_res.json()["status"] == "UNVERIFIED"

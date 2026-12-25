@@ -89,10 +89,9 @@ def get_current_user(
 
 def require_role(allowed_roles: list[str]):
     def role_checker(current_user=Depends(get_current_user)):
-        # ADMIN can do everything
-        if current_user.role.value == "ADMIN" or "ADMIN" in allowed_roles:
-            if current_user.role.value == "ADMIN":
-                return current_user
+        # ADMIN can access all role-restricted endpoints
+        if current_user.role.value == "ADMIN":
+            return current_user
         if current_user.role.value not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

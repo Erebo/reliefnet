@@ -5,6 +5,10 @@ from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEFAULT_JWT_SECRET = "reliefnet-super-secret-production-jwt-key-2026-bangladesh-relief"
+_PLACEHOLDER_JWT_SECRETS = {
+    _DEFAULT_JWT_SECRET,
+    "super-secret-reliefnet-jwt-key-change-in-production-min-32-chars",
+}
 
 
 class Settings(BaseSettings):
@@ -23,14 +27,13 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://127.0.0.1:5173",
         "http://127.0.0.1:3000",
-        "*"
     ]
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
         if isinstance(v, str) and not v.startswith("["):
-            return [i.strip() for i in v.split(",")]
+            return [i.strip() for i in v.split(",") if i.strip()]
         elif isinstance(v, str) and v.startswith("["):
             try:
                 return json.loads(v)
@@ -38,7 +41,7 @@ class Settings(BaseSettings):
                 return [v]
         elif isinstance(v, list):
             return v
-        return ["*"]
+        return []
 
     # Security
     JWT_SECRET: str = _DEFAULT_JWT_SECRET
@@ -47,13 +50,27 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_security(self):
-        is_default = self.JWT_SECRET == _DEFAULT_JWT_SECRET
-        too_short = len(self.JWT_SECRET or "") < 32
-        if self.ENVIRONMENT.lower() == "production" and (is_default or too_short):
-            raise ValueError(
-                "JWT_SECRET must be set to a secure random value (min 32 chars) when ENVIRONMENT=production."
-            )
-        if is_default:
+        secret = self.JWT_SECRET or ""
+        is_placeholder = (
+            secret in _PLACEHOLDER_JWT_SECRETS
+            or "change-in-production" in secret.lower()
+            or "super-secret" in secret.lower()
+        )
+        too_short = len(secret) < 32
+        if self.ENVIRONMENT.lower() == "production":
+            if is_placeholder or too_short:
+                raise ValueError(
+                    "JWT_SECRET must be set to a secure random value (min 32 chars, non-default) when ENVIRONMENT=production."
+                )
+            if not (self.SMS_WEBHOOK_SECRET or "").strip() or len(self.SMS_WEBHOOK_SECRET.strip()) < 16:
+                raise ValueError(
+                    "SMS_WEBHOOK_SECRET must be set (min 16 chars) when ENVIRONMENT=production."
+                )
+            if "*" in self.CORS_ORIGINS:
+                raise ValueError(
+                    "CORS_ORIGINS must not contain '*' when ENVIRONMENT=production."
+                )
+        elif is_placeholder:
             logging.getLogger("reliefnet").warning(
                 "Using default development JWT_SECRET; set JWT_SECRET in environment/Secrets before public deployment."
             )
