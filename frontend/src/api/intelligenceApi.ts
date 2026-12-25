@@ -10,6 +10,7 @@ import type {
   DuplicateReport,
   ForecastSummary,
   IntelligenceDashboard,
+  ReportAnalysis,
   ResourceRecommendation,
   TriageQueue,
 } from './intelligence';
@@ -23,6 +24,10 @@ export const intelligenceApi = {
     return apiClient.get('/intelligence/recommendations', {
       params: { upazila, limit },
     });
+  },
+
+  analyze(reportId: number): Promise<{ data: ReportAnalysis }> {
+    return apiClient.get(`/intelligence/analyze/${reportId}`);
   },
 
   duplicates(upazila?: string, threshold?: number): Promise<{ data: DuplicateReport }> {

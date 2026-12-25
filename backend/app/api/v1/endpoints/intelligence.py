@@ -8,32 +8,113 @@ the dashboard can render them together:
   * `/intelligence/recommendations` — resource & provider recommendation
   * `/intelligence/duplicates`    — cross-report duplicate detection
   * `/intelligence/forecast`      — demand vs capacity forecasting
+  * `/intelligence/analyze/{id}`  — re-run the SMS parser on a stored report
   * `/intelligence/dashboard`     — all of the above, for one request
+
+Seeded samples and SMS simulator output are included and carry `is_demo_data`.
+Dispatch plans never put real stock against a sample report, or the reverse.
 """
 
 from datetime import datetime, timezone
-from typing import List, Optional
+from functools import lru_cache
+from typing import Dict, List, Optional, Tuple
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from backend.app.core.config import settings
 from backend.app.core.database import get_db
 from backend.app.core.security import get_current_user
 from backend.app.models.enums import UserRole
+from backend.app.models.provider import ReliefProvider
+from backend.app.models.report import CommunityReport
 from backend.app.models.user import User
+from backend.app.nlp.inference import get_engine, parse_sms_report
+from backend.app.services import llm_service
 from backend.app.services.duplicate_service import cluster_duplicates, find_duplicates
+from backend.app.services.evidence_service import (
+    compare,
+    reading_from_rules,
+    unconfirmed_details,
+)
 from backend.app.services.forecast_service import forecast_summary
 from backend.app.services.gap_service import detect_operational_gaps
+from backend.app.services.metrics_service import operational_metrics
 from backend.app.services.recommendation_service import (
     coverage_summary,
+    plan_dispatch,
     recommend_providers,
     sector_requirements,
 )
 from backend.app.services.triage_service import (
     triage_pending_reports,
 )
+from backend.app.services.urgency_service import urgency
 
 router = APIRouter()
+
+
+@lru_cache(maxsize=2048)
+def _local_parse(message: str, model_ready: bool) -> dict:
+    """The local parser, remembered per message. `model_ready` keeps answers from before it loaded apart."""
+    return parse_sms_report(sender="", raw_message=message)
+
+
+def _analysis(db: Session, report: CommunityReport, reading: Optional[dict]) -> dict:
+    """What the message says: the LLM's reading if there is one, else the local parser's."""
+    parsed = _local_parse(report.raw_message, settings.NLP_MODEL_ENABLED and get_engine().available)
+    if reading:
+        return {"parser": "LLM", **llm_service.as_analysis(db, reading, parsed)}
+    return {
+        "parser": parsed["parser"],
+        "missing_fields": parsed["missing_fields"],
+        "extracted": {
+            "division": parsed.get("division"),
+            "district": parsed.get("district"),
+            "upazila": parsed.get("upazila"),
+            "latitude": parsed.get("lat"),
+            "longitude": parsed.get("lon"),
+            "location_confidence": parsed.get("location_confidence"),
+            "need_type": parsed.get("need_type_string"),
+            "severity": parsed.get("severity"),
+            "people_affected": parsed.get("people_affected"),
+            "households_affected": parsed.get("households_affected"),
+            "is_trapped": bool(parsed.get("is_trapped")),
+        },
+    }
+
+
+def _rank(db: Session, upazila: Optional[str] = None) -> Tuple[List[dict], dict, Dict[str, int]]:
+    """
+    Open reports, most urgent first; what ranked them; and unconfirmed households per area.
+
+    Saved details that neither the message nor staff back up are listed on the
+    item instead of raising its score.
+    """
+    reports = {
+        r.id: r for r in db.query(CommunityReport).filter(
+            CommunityReport.id.in_([t.report_id for t in triage_pending_reports(db, limit=None, upazila=upazila)])
+        )
+    }
+    scores, ai = urgency(db, reports.values())
+    ranked, issues, unconfirmed_households = [], {}, {}
+    for report in reports.values():
+        reading = ai["readings"].get(report.id) or reading_from_rules(report.raw_message)
+        score = scores[report.id]
+        details = unconfirmed_details(report, reading)
+        analysis = _analysis(db, report, ai["readings"].get(report.id))
+        issues[report.id] = list(compare(report, analysis)["issues"].values())
+        ranked.append((score, details))
+        if "people" in details and report.upazila:
+            area = report.upazila.strip().lower()
+            unconfirmed_households[area] = unconfirmed_households.get(area, 0) + (report.households_affected or 0)
+    ranked.sort(key=lambda pair: (-pair[0].score, -pair[0].report_id))
+    items = [
+        {**score.to_dict(), "unconfirmed": list(details.values()), "issues": issues[score.report_id]}
+        for score, details in ranked
+    ]
+    status = {"status": ai["status"], "model": ai["model"], "ranked": len(ai["answers"])}
+    return items, status, unconfirmed_households
 
 
 @router.get("/triage")
@@ -49,12 +130,8 @@ def get_triage_queue(
     affected, life-safety needs, and location confidence.  The contributing
     signals are returned with each score so the ranking can be explained.
     """
-    scores = triage_pending_reports(db, limit=limit)
-    scores.sort(key=lambda s: s.score, reverse=True)
-    return {
-        "queue_length": len(scores),
-        "items": [s.to_dict() for s in scores],
-    }
+    items, ai, _ = _rank(db)
+    return {"queue_length": len(items), "ai": ai, "items": items[:limit]}
 
 
 @router.get("/recommendations")
@@ -74,7 +151,12 @@ def get_resource_recommendations(
     requirements = sector_requirements(db, upazila)
     providers = recommend_providers(db, upazila, limit=limit)
     coverage = coverage_summary(db, upazila)
-    provider_dicts = [p.to_dict() for p in providers]
+    sample_ids = {
+        pid for (pid,) in db.query(ReliefProvider.id).filter(ReliefProvider.is_demo_data.is_(True))
+    }
+    provider_dicts = [
+        {**p.to_dict(), "is_demo_data": p.provider_id in sample_ids, "plan": plan_dispatch(db, upazila, p.provider_id)} for p in providers
+    ]
     if current_user.role == UserRole.VIEWER:
         for p in provider_dicts:
             p["phone"] = ""
@@ -83,6 +165,34 @@ def get_resource_recommendations(
         "requirements": [r.to_dict() for r in requirements],
         "providers": provider_dicts,
         "coverage": coverage,
+    }
+
+
+@router.get("/analyze/{report_id}")
+def analyze_report(
+    report_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Re-run the SMS parser on a report's original message.
+
+    The report is not changed.  `parser` says what read it: the LLM, the local
+    model, or only keyword rules.  `issues` lists what still differs from the saved
+    record.  `ai_status` is "working" while the LLM's
+    answer is on its way.  `missing_fields` lists what the message does not state.
+    """
+    report = db.query(CommunityReport).filter(CommunityReport.id == report_id).first()
+    if not report:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    ai = llm_service.lookup(db, [report], "read")
+    analysis = _analysis(db, report, ai["readings"].get(report.id))
+    return {
+        "report_id": report.id,
+        "ai_status": ai["status"],
+        "model": ai["model"],
+        **analysis,
+        **compare(report, analysis),
     }
 
 
@@ -139,12 +249,13 @@ def get_intelligence_dashboard(
     Backs the Operations & Command dashboard so it renders from a single
     request rather than five.
     """
-    triage = triage_pending_reports(db, limit=limit, upazila=upazila)
-    triage.sort(key=lambda s: s.score, reverse=True)
+    triage, ai, unconfirmed_households = _rank(db, upazila)
 
     duplicates = find_duplicates(db, upazila=upazila)
     clusters = cluster_duplicates(db, upazila=upazila)
     forecast = forecast_summary(db, upazila=upazila)
+    for row in forecast["rows"]:
+        row["unconfirmed_households"] = unconfirmed_households.get(row["upazila"].strip().lower(), 0)
     gaps = detect_operational_gaps(db)
     if upazila and upazila.strip():
         target = upazila.strip().lower()
@@ -168,13 +279,18 @@ def get_intelligence_dashboard(
             }
         ]
 
+    to_review = [{"report_id": t["report_id"], "issues": t["issues"]} for t in triage if t["issues"]]
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "upazila": upazila,
+        "metrics": operational_metrics(db, forecast["rows"], upazila),
+        "provider_count": db.query(ReliefProvider).count(),
         "triage": {
             "queue_length": len(triage),
-            "items": [s.to_dict() for s in triage],
+            "ai": ai,
+            "items": triage[:limit],
         },
+        "review": {"count": len(to_review), "items": to_review[:limit]},
         "duplicates": {
             "duplicate_pair_count": len(duplicates),
             "cluster_count": len(clusters),

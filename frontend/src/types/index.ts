@@ -139,6 +139,9 @@ export interface CommunityReport {
   is_food_available: boolean;
   is_medical_needed: boolean;
   is_trapped: boolean;
+  is_demo_data?: boolean;
+  /** Details staff entered or confirmed, comma separated. */
+  confirmed_fields?: string | null;
   status: ReportStatus;
   assignment_id?: number;
   notes?: string;

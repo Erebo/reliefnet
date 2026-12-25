@@ -47,10 +47,15 @@ export async function checkLocalDemoBackend(): Promise<boolean> {
   }
 }
 
+/** The API sends UTC times without saying so; left alone, browsers read them as local. */
+function parseTime(value: string): Date {
+  return new Date(/T[\d:.]+$/.test(value) ? `${value}Z` : value);
+}
+
 export function formatDate(dateString?: string | null): string {
   if (!dateString) return "—";
   try {
-    const d = new Date(dateString);
+    const d = parseTime(dateString);
     return d.toLocaleString("en-GB", {
       day: "2-digit",
       month: "short",
@@ -66,7 +71,7 @@ export function formatTimeAgo(dateString?: string | null): string {
   if (!dateString) return "—";
   try {
     const now = new Date();
-    const past = new Date(dateString);
+    const past = parseTime(dateString);
     const diffMs = now.getTime() - past.getTime();
     const diffMins = Math.floor(diffMs / (1000 * 60));
     if (diffMins < 1) return "Just now";

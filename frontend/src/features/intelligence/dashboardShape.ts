@@ -12,6 +12,7 @@ import type { IntelligenceDashboard } from '../../api/intelligence';
 export const EMPTY_DASHBOARD: IntelligenceDashboard = {
   upazila: null,
   triage: { queue_length: 0, items: [] },
+  review: { count: 0, items: [] },
   duplicates: {
     threshold: 0,
     duplicate_pair_count: 0,
@@ -44,6 +45,7 @@ export function normaliseDashboard(payload: unknown): IntelligenceDashboard {
     ...EMPTY_DASHBOARD,
     ...raw,
     triage: { ...EMPTY_DASHBOARD.triage, ...(raw.triage ?? {}) },
+    review: { ...EMPTY_DASHBOARD.review, ...(raw.review ?? {}) },
     duplicates: { ...EMPTY_DASHBOARD.duplicates, ...(raw.duplicates ?? {}) },
     forecast: { ...EMPTY_DASHBOARD.forecast, ...(raw.forecast ?? {}) },
     recommendations: Array.isArray(raw.recommendations) ? raw.recommendations : [],

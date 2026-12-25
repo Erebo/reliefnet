@@ -11,13 +11,15 @@ import {
 
 import { apiClient } from '../api/client';
 import { intelligenceApi } from '../api/intelligenceApi';
+import { aiRetryDelay } from '../api/intelligence';
 import type { DuplicateCluster, IntelligenceDashboard } from '../api/intelligence';
 import { useScenario } from '../context/ScenarioContext';
+import { IntelligencePanel } from '../features/intelligence/IntelligencePanel';
 import { normaliseDashboard } from '../features/intelligence/dashboardShape';
 import { InlineErrorAlert } from '../components/ui/InlineErrorAlert';
 import { Modal } from '../components/ui/Modal';
-import { SideDrawer } from '../components/ui/SideDrawer';
 import { StatusBadge } from '../components/ui/StatusBadge';
+import { formatReportLocation, isReportPending, parseNeedsList } from '../lib/reports';
 import {
   formatDate,
   formatTimeAgo,
@@ -61,7 +63,6 @@ const FLOOD_SCENARIOS = [
 ];
 
 type InboxFilter = 'OPEN' | 'URGENT' | 'PENDING' | 'RESOLVED' | 'ALL';
-type DrawerSection = 'action' | 'duplicates' | 'analysis' | 'missing';
 
 interface ReportGroup {
   key: string;
@@ -84,21 +85,6 @@ const SEVERITY_STYLE: Record<string, { label: string; dot: string; text: string 
   LOW: { label: 'Low', dot: 'bg-slate-300', text: 'text-slate-500' },
 };
 
-function parseNeedsList(needType?: string | null): string[] {
-  if (!needType) return [];
-  return needType
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function formatReportLocation(rep: CommunityReport, fallback?: string): string {
-  const parts = [rep.locality_details, rep.union, rep.upazila, rep.district].filter(Boolean);
-  if (parts.length > 0) return parts.join(', ');
-  if (rep.division) return rep.division;
-  return fallback || 'Not enough data';
-}
-
 function findLinkedAssignment(
   report: CommunityReport,
   assignments: ReliefAssignment[]
@@ -117,10 +103,6 @@ function findLinkedAssignment(
 
 function isReportClosed(rep: CommunityReport): boolean {
   return rep.status === 'RESOLVED' || rep.status === 'REJECTED';
-}
-
-function isReportPending(rep: CommunityReport): boolean {
-  return rep.status === 'UNVERIFIED' || rep.status === 'PENDING_VERIFICATION';
 }
 
 function isReportUrgent(rep: CommunityReport): boolean {
@@ -163,10 +145,10 @@ export const OverviewPage: React.FC = () => {
   const [expandedDuplicateGroups, setExpandedDuplicateGroups] = useState<Record<string, boolean>>({});
   const [histDetailsOpen, setHistDetailsOpen] = useState(false);
 
-  // Slide-over Intelligence drawer state
-  const [intelDrawerOpen, setIntelDrawerOpen] = useState(false);
-  const [openDrawerSection, setOpenDrawerSection] = useState<DrawerSection | null>('action');
+  // Intelligence dashboard state
+  const [intelOpen, setIntelOpen] = useState(false);
   const [intelSector, setIntelSector] = useState('');
+  const intelRequest = useRef(0);
   const [intelSectors, setIntelSectors] = useState<string[]>([]);
   const [intelData, setIntelData] = useState<IntelligenceDashboard | null>(null);
   const [allDuplicateClusters, setAllDuplicateClusters] = useState<DuplicateCluster[]>([]);
@@ -200,10 +182,12 @@ export const OverviewPage: React.FC = () => {
   }, [histDetailsOpen]);
 
   const loadIntelligence = useCallback(async (sector: string) => {
+    const request = ++intelRequest.current;
     setIntelLoading(true);
     setIntelError(null);
     try {
-      const response = await intelligenceApi.dashboard(sector || undefined, 10);
+      const response = await intelligenceApi.dashboard(sector || undefined, 50);
+      if (request !== intelRequest.current) return; // a newer view was asked for
       const normalised = normaliseDashboard(response.data);
       setIntelData(normalised);
       if (!sector) {
@@ -214,9 +198,10 @@ export const OverviewPage: React.FC = () => {
         setIntelSectors((prev) => Array.from(new Set([...prev, ...rowSectors])).sort());
       }
     } catch (err) {
+      if (request !== intelRequest.current) return;
       setIntelError(getApiErrorMessage(err, 'Could not load Intelligence data.'));
     } finally {
-      setIntelLoading(false);
+      if (request === intelRequest.current) setIntelLoading(false);
     }
   }, []);
 
@@ -253,9 +238,21 @@ export const OverviewPage: React.FC = () => {
     void loadIntelligence(intelSector);
   }, [intelSector, loadIntelligence]);
 
-  const handleOpenIntelDrawer = () => {
-    setOpenDrawerSection('action');
-    setIntelDrawerOpen(true);
+  // The LLM answers in the background; look again until it is done.
+  useEffect(() => {
+    const delay = aiRetryDelay(intelData?.triage.ai?.status);
+    if (!intelOpen || intelLoading || delay === null) return;
+    const timer = setTimeout(() => void loadIntelligence(intelSector), delay);
+    return () => clearTimeout(timer);
+  }, [intelOpen, intelLoading, intelData, intelSector, loadIntelligence]);
+
+  const reloadAll = useCallback(async () => {
+    await Promise.all([loadOverviewData(), loadIntelligence(intelSector)]);
+  }, [loadOverviewData, loadIntelligence, intelSector]);
+
+  const openIntelligence = () => {
+    setIntelOpen(true);
+    void reloadAll();
   };
 
   const openReportDetail = useCallback(async (id: number) => {
@@ -335,7 +332,7 @@ export const OverviewPage: React.FC = () => {
     setActionError(null);
     try {
       await apiClient.patch(`/reports/${reportId}`, { status: 'VERIFIED' });
-      await Promise.all([loadOverviewData(), loadIntelligence(intelSector)]);
+      await reloadAll();
     } catch (err) {
       setActionError(getApiErrorMessage(err, `Failed to verify report #${reportId}.`));
     } finally {
@@ -448,100 +445,6 @@ export const OverviewPage: React.FC = () => {
     return filteredReports[0] ?? sortedReports[0] ?? null;
   }, [selectedReportId, reportById, filteredReports, sortedReports]);
 
-  const reliefNeedRows = useMemo(() => {
-    const relevant = sortedReports.filter((r) =>
-      ['VERIFIED', 'PARTIALLY_VERIFIED', 'IN_PROGRESS', 'RESOLVED'].includes(r.status)
-    );
-    const mapped = relevant.map((r) => {
-      const linkedAssignment = findLinkedAssignment(r, assignments);
-      let reliefStatus: 'AWAITING_RELIEF' | 'RELIEF_DISPATCHED' | 'DELIVERED' = 'AWAITING_RELIEF';
-      if (r.status === 'RESOLVED' || linkedAssignment?.status === 'DELIVERED') {
-        reliefStatus = 'DELIVERED';
-      } else if (r.status === 'IN_PROGRESS' || linkedAssignment) {
-        reliefStatus = 'RELIEF_DISPATCHED';
-      }
-      return {
-        report: r,
-        area: formatReportLocation(r),
-        needs: parseNeedsList(r.need_type),
-        reliefStatus,
-        providerName: linkedAssignment?.provider_name || null,
-      };
-    });
-
-    const statusOrder = { AWAITING_RELIEF: 0, RELIEF_DISPATCHED: 1, DELIVERED: 2 };
-    return mapped.sort((a, b) => statusOrder[a.reliefStatus] - statusOrder[b.reliefStatus]);
-  }, [sortedReports, assignments]);
-
-  const drawerDuplicateInsights = useMemo(() => {
-    const clusters = intelData?.duplicates?.clusters ?? [];
-    if (clusters.length > 0) {
-      return clusters.map((c) => {
-        const matchedReports = c.report_ids
-          .map((id) => reportById.get(id))
-          .filter((r): r is CommunityReport => Boolean(r));
-        const places = Array.from(
-          new Set(matchedReports.map((r) => formatReportLocation(r)).filter(Boolean))
-        );
-        const messages = Array.from(
-          new Set(matchedReports.map((r) => r.raw_message.trim()).filter(Boolean))
-        );
-        return {
-          key: `c-${c.cluster_id}`,
-          placesText: places.length > 0 ? places.join(' & ') : 'same area',
-          ids: c.report_ids,
-          scorePct: Math.round(c.max_score * 100),
-          messages,
-          reason: c.reason,
-          targetId: c.representative_report_id,
-        };
-      });
-    }
-
-    const pairs = intelData?.duplicates?.pairs ?? [];
-    return pairs.map((p, idx) => {
-      const repA = reportById.get(p.report_a_id);
-      const repB = reportById.get(p.report_b_id);
-      const matchedReports = [repA, repB].filter((r): r is CommunityReport => Boolean(r));
-      const places = Array.from(
-        new Set(matchedReports.map((r) => formatReportLocation(r)).filter(Boolean))
-      );
-      const messages = Array.from(
-        new Set(matchedReports.map((r) => r.raw_message.trim()).filter(Boolean))
-      );
-      return {
-        key: `p-${p.report_a_id}-${p.report_b_id}-${idx}`,
-        placesText: places.length > 0 ? places.join(' & ') : 'matched location',
-        ids: [p.report_a_id, p.report_b_id],
-        scorePct: Math.round(p.score * 100),
-        messages,
-        reason: p.reason,
-        targetId: p.report_a_id,
-      };
-    });
-  }, [intelData, reportById]);
-
-  const priorityItems = useMemo(() => intelData?.triage?.items ?? [], [intelData]);
-
-  const missingReliefInsights = useMemo(() => {
-    const rows = intelData?.forecast?.rows ?? [];
-    const targetLower = intelSector.trim().toLowerCase();
-    const sectorsMissing = rows.filter((row) => {
-      if (targetLower && row.upazila.toLowerCase() !== targetLower) return false;
-      return row.projected_shortfall > 0 || (row.required_quantity > 0 && row.delivered_quantity === 0);
-    });
-    const awaitingDispatch = reliefNeedRows.filter((item) => {
-      if (item.reliefStatus !== 'AWAITING_RELIEF') return false;
-      if (targetLower && (item.report.upazila || '').toLowerCase() !== targetLower) return false;
-      return true;
-    });
-    return { sectorsMissing, awaitingDispatch };
-  }, [intelData, reliefNeedRows, intelSector]);
-
-  const toggleDrawerSection = (sec: DrawerSection) => {
-    setOpenDrawerSection((prev) => (prev === sec ? null : sec));
-  };
-
   const handleFilterChange = (next: InboxFilter) => {
     setInboxFilter(next);
     setVisibleLimit(5);
@@ -565,7 +468,7 @@ export const OverviewPage: React.FC = () => {
     if (groupIdx >= visibleLimit) {
       setVisibleLimit(groupIdx + 1);
     }
-    setIntelDrawerOpen(false);
+    setIntelOpen(false);
   };
 
   const renderReportRow = (rep: CommunityReport, isNested = false) => {
@@ -725,7 +628,7 @@ export const OverviewPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
           <button
             type="button"
-            onClick={() => void Promise.all([loadOverviewData(), loadIntelligence(intelSector)])}
+            onClick={() => void reloadAll()}
             disabled={loading}
             aria-label="Refresh overview data"
             className="min-h-[34px] px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
@@ -736,8 +639,8 @@ export const OverviewPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleOpenIntelDrawer}
-            aria-expanded={intelDrawerOpen}
+            onClick={openIntelligence}
+            aria-haspopup="dialog"
             className="min-h-[34px] px-3 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
             <Sparkles className="w-3.5 h-3.5 text-sky-700" aria-hidden="true" />
@@ -891,409 +794,27 @@ export const OverviewPage: React.FC = () => {
         )}
       </section>
 
-      {/* ── Slide-Over Intelligence Drawer ──────────────────────────────── */}
-      <SideDrawer
-        isOpen={intelDrawerOpen}
-        onClose={() => setIntelDrawerOpen(false)}
+      {/* ── Intelligence Dashboard ──────────────────────────────── */}
+      <Modal
+        isOpen={intelOpen}
+        onClose={() => setIntelOpen(false)}
         title="Intelligence"
-        subtitle="Plain-language insights from live reports, NLP and stock records"
-        width="lg"
+        subtitle="Current reports, stock and deliveries, and what to do next"
+        maxWidth="dashboard"
       >
-        <div className="space-y-4">
-          {/* Sector filter defaulting to All sectors */}
-          <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
-            <label htmlFor="drawer-sector-select" className="text-xs font-medium text-slate-600">
-              Sector
-            </label>
-            <div className="flex items-center gap-2">
-              {intelLoading && (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" aria-hidden="true" />
-              )}
-              <select
-                id="drawer-sector-select"
-                value={intelSector}
-                onChange={(e) => setIntelSector(e.target.value)}
-                className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-md text-xs text-slate-800 font-medium"
-              >
-                <option value="">All sectors</option>
-                {intelSectors.map((sec) => (
-                  <option key={sec} value={sec}>
-                    {sec}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {intelError && (
-            <InlineErrorAlert
-              message={intelError}
-              onRetry={() => void loadIntelligence(intelSector)}
-              disabled={intelLoading}
-            />
-          )}
-
-          {/* Dropdown sections (only first one open by default; plain sentences, no stat boxes) */}
-          <div className="bg-white rounded-lg border border-slate-200/80 divide-y divide-slate-100 text-sm">
-            {/* 1. What needs action first, and why (OPEN BY DEFAULT) */}
-            <div>
-              <button
-                type="button"
-                onClick={() => toggleDrawerSection('action')}
-                aria-expanded={openDrawerSection === 'action'}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/60 transition-colors"
-              >
-                <span className="text-xs font-semibold text-slate-900">
-                  What needs action first
-                </span>
-                <span className="inline-flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
-                  <span>{priorityItems.length}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${
-                      openDrawerSection === 'action' ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </span>
-              </button>
-
-              {openDrawerSection === 'action' && (
-                <div className="px-4 pb-4 space-y-3 text-xs leading-relaxed text-slate-700">
-                  {intelLoading && !intelData ? (
-                    <p className="text-slate-500">Checking priority reports…</p>
-                  ) : priorityItems.length === 0 ? (
-                    <p className="text-slate-500">No open reports currently require action.</p>
-                  ) : (
-                    <ul className="space-y-3">
-                      {priorityItems.slice(0, 5).map((item, idx) => {
-                        const rep = reportById.get(item.report_id);
-                        const place = rep ? formatReportLocation(rep) : `Report #${item.report_id}`;
-                        const needs = rep ? parseNeedsList(rep.need_type) : [];
-                        const whyParts: string[] = [];
-                        if (rep?.severity) {
-                          whyParts.push(`${rep.severity.toLowerCase()} severity`);
-                        }
-                        if (rep?.is_trapped) {
-                          whyParts.push('people are reported trapped');
-                        }
-                        if (rep?.people_affected) {
-                          whyParts.push(`${rep.people_affected} people affected`);
-                        }
-                        if (needs.length > 0) {
-                          whyParts.push(`requests ${needs.join(' and ')}`);
-                        }
-
-                        return (
-                          <li key={item.report_id} className="space-y-1">
-                            <p>
-                              <span className="font-semibold text-slate-900">
-                                {idx + 1}. {place} (#{item.report_id})
-                              </span>{' '}
-                              <span
-                                className={
-                                  item.priority === 'CRITICAL'
-                                    ? 'text-red-700 font-semibold'
-                                    : 'text-slate-700 font-medium'
-                                }
-                              >
-                                is {item.priority.toLowerCase()} priority ({Math.round(item.score)}/100)
-                              </span>
-                              {whyParts.length > 0
-                                ? ` because it has ${whyParts.join(', ')}.`
-                                : ` — ${item.rationale}.`}
-                            </p>
-                            <div className="flex items-center gap-3">
-                              <button
-                                type="button"
-                                onClick={() => revealReportInList(item.report_id)}
-                                className="text-sky-700 hover:text-sky-900 font-medium"
-                              >
-                                Select in list
-                              </button>
-                              {rep && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setIntelDrawerOpen(false);
-                                    handleJumpToReportLocation(rep);
-                                  }}
-                                  className="text-slate-600 hover:text-slate-900 font-medium"
-                                >
-                                  Open on map
-                                </button>
-                              )}
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* 2. Duplicate reports: which places and which messages match */}
-            <div>
-              <button
-                type="button"
-                onClick={() => toggleDrawerSection('duplicates')}
-                aria-expanded={openDrawerSection === 'duplicates'}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/60 transition-colors"
-              >
-                <span className="text-xs font-semibold text-slate-900">
-                  Duplicate reports
-                </span>
-                <span className="inline-flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
-                  <span>{drawerDuplicateInsights.length}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${
-                      openDrawerSection === 'duplicates' ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </span>
-              </button>
-
-              {openDrawerSection === 'duplicates' && (
-                <div className="px-4 pb-4 space-y-3 text-xs leading-relaxed text-slate-700">
-                  {intelLoading && !intelData ? (
-                    <p className="text-slate-500">Checking for matching reports…</p>
-                  ) : !intelData || reports.length < 2 ? (
-                    <p className="text-slate-500">Not enough data to check for duplicates.</p>
-                  ) : drawerDuplicateInsights.length === 0 ? (
-                    <p className="text-slate-500">No duplicate report groups found.</p>
-                  ) : (
-                    <ul className="space-y-3">
-                      {drawerDuplicateInsights.map((d) => (
-                        <li key={d.key} className="space-y-1">
-                          <p>
-                            <span className="font-semibold text-slate-900">
-                              {d.ids.length} reports in {d.placesText}
-                            </span>{' '}
-                            ({d.ids.map((id) => `#${id}`).join(', ')}) closely match at{' '}
-                            {d.scorePct}% similarity.{' '}
-                            {d.messages.length === 1
-                              ? `They share the exact message: “${d.messages[0]}”.`
-                              : d.messages.length > 1
-                              ? `Matched messages include ${d.messages
-                                  .slice(0, 2)
-                                  .map((m) => `“${m}”`)
-                                  .join(' and ')}.`
-                              : null}{' '}
-                            <span className="text-slate-500">
-                              ({d.reason}. Kept separately — never deleted or merged automatically.)
-                            </span>
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => revealReportInList(d.targetId)}
-                            className="text-sky-700 hover:text-sky-900 font-medium"
-                          >
-                            Show grouped reports
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* 3. Message analysis of the selected report */}
-            <div>
-              <button
-                type="button"
-                onClick={() => toggleDrawerSection('analysis')}
-                aria-expanded={openDrawerSection === 'analysis'}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/60 transition-colors"
-              >
-                <span className="text-xs font-semibold text-slate-900">
-                  Message analysis
-                </span>
-                <span className="inline-flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
-                  <span>{selectedReport ? `#${selectedReport.id}` : '—'}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${
-                      openDrawerSection === 'analysis' ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </span>
-              </button>
-
-              {openDrawerSection === 'analysis' && (
-                <div className="px-4 pb-4 space-y-2.5 text-xs leading-relaxed text-slate-700">
-                  {!selectedReport ? (
-                    <p className="text-slate-500">
-                      Select a report from the list to inspect its automated extraction.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-900">
-                          Report #{selectedReport.id} ({selectedReport.source})
-                        </span>
-                        <span
-                          className={
-                            ['VERIFIED', 'RESOLVED', 'REJECTED'].includes(selectedReport.status)
-                              ? 'text-slate-600 font-medium'
-                              : 'text-amber-700 font-semibold'
-                          }
-                        >
-                          {['VERIFIED', 'RESOLVED', 'REJECTED'].includes(selectedReport.status)
-                            ? 'Reviewed'
-                            : 'Needs review'}
-                        </span>
-                      </div>
-
-                      <p className="text-slate-600 italic font-bangla">
-                        “{selectedReport.raw_message}”
-                      </p>
-
-                      <p>
-                        The NLP model places this report in{' '}
-                        <strong className="font-medium text-slate-900">
-                          {formatReportLocation(selectedReport)}
-                        </strong>{' '}
-                        at{' '}
-                        <strong
-                          className={`font-medium ${
-                            selectedReport.severity === 'CRITICAL' ? 'text-red-700' : 'text-slate-900'
-                          }`}
-                        >
-                          {selectedReport.severity || 'Not enough data'}
-                        </strong>{' '}
-                        severity, affecting{' '}
-                        <strong className="font-medium text-slate-900">
-                          {selectedReport.people_affected != null
-                            ? `${selectedReport.people_affected} people`
-                            : 'an unspecified number of people'}
-                          {selectedReport.households_affected != null
-                            ? ` (${selectedReport.households_affected} households)`
-                            : ''}
-                        </strong>
-                        . Needed relief identified by the model and text rules:{' '}
-                        <strong className="font-medium text-slate-900">
-                          {selectedReport.need_type || 'Not enough data'}
-                        </strong>
-                        .
-                        {selectedReport.is_trapped
-                          ? ' Text rules also detected a trapped-resident cue.'
-                          : ''}
-                      </p>
-
-                      <p className="text-slate-500">
-                        Needs review before dispatch — location, people counts, and severity come
-                        from the NLP model, while aid needs and trapped cues combine the model with
-                        text rules.
-                      </p>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* 4. Areas where relief is still missing */}
-            <div>
-              <button
-                type="button"
-                onClick={() => toggleDrawerSection('missing')}
-                aria-expanded={openDrawerSection === 'missing'}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/60 transition-colors"
-              >
-                <span className="text-xs font-semibold text-slate-900">
-                  Areas where relief is still missing
-                </span>
-                <span className="inline-flex items-center gap-2 text-xs font-mono tabular-nums">
-                  <span
-                    className={
-                      (intelData?.forecast?.sectors_in_shortfall ?? 0) > 0
-                        ? 'text-red-700 font-semibold'
-                        : 'text-slate-500'
-                    }
-                  >
-                    {missingReliefInsights.sectorsMissing.length}
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-slate-500 transition-transform ${
-                      openDrawerSection === 'missing' ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </span>
-              </button>
-
-              {openDrawerSection === 'missing' && (
-                <div className="px-4 pb-4 space-y-3 text-xs leading-relaxed text-slate-700">
-                  {intelLoading && !intelData ? (
-                    <p className="text-slate-500">Checking stock coverage and deliveries…</p>
-                  ) : missingReliefInsights.sectorsMissing.length === 0 &&
-                    missingReliefInsights.awaitingDispatch.length === 0 ? (
-                    <p className="text-slate-500">
-                      All checked areas currently have local stock and no pending shortfall.
-                    </p>
-                  ) : (
-                    <>
-                      <ul className="space-y-2.5">
-                        {missingReliefInsights.sectorsMissing.map((row) => {
-                          const pct = Math.min(100, Math.max(0, Math.round(row.coverage_ratio * 100)));
-                          if (row.projected_shortfall > 0) {
-                            return (
-                              <li key={row.upazila}>
-                                <strong className="font-semibold text-red-700">{row.upazila}</strong>{' '}
-                                is missing relief supplies: {row.required_quantity} units are needed
-                                and {row.delivered_quantity} have been delivered, leaving{' '}
-                                {row.projected_shortfall} units short of local provider stock ({pct}%
-                                covered locally).
-                              </li>
-                            );
-                          }
-                          return (
-                            <li key={row.upazila}>
-                              <strong className="font-semibold text-slate-900">{row.upazila}</strong>{' '}
-                              still needs {row.required_quantity} units delivered (0 delivered so
-                              far), though local providers hold enough stock to dispatch.
-                            </li>
-                          );
-                        })}
-                      </ul>
-
-                      {missingReliefInsights.awaitingDispatch.length > 0 && (
-                        <p className="text-slate-600 pt-1 border-t border-slate-100">
-                          Verified requests still awaiting dispatch:{' '}
-                          {missingReliefInsights.awaitingDispatch
-                            .slice(0, 4)
-                            .map(
-                              (item) =>
-                                `${item.area} (#${item.report.id}${
-                                  item.needs.length ? ` needing ${item.needs.join(', ')}` : ''
-                                })`
-                            )
-                            .join('; ')}
-                          .
-                        </p>
-                      )}
-                    </>
-                  )}
-
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIntelDrawerOpen(false);
-                        navigate('/operations');
-                      }}
-                      className="text-sky-700 hover:text-sky-900 font-medium"
-                    >
-                      Manage dispatch on Operations →
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </SideDrawer>
+        <IntelligencePanel
+          data={intelData}
+          loading={intelLoading}
+          error={intelError}
+          sector={intelSector}
+          sectors={intelSectors}
+          onSectorChange={setIntelSector}
+          reportById={reportById}
+          onShowInList={revealReportInList}
+          onOpenMap={handleJumpToReportLocation}
+          onChanged={reloadAll}
+        />
+      </Modal>
 
       {/* ── Report Detail Modal (/reports/:id) ─────────────────────────── */}
       <Modal
