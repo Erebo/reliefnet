@@ -47,19 +47,27 @@ export const LoginPage: React.FC = () => {
         const res = await apiClient.post<TokenResponse>('/auth/login', { email: demoEmail, password: demoPass });
         login(res.data.access_token, res.data.user);
         navigate('/overview');
-      } catch {
-        // Fallback for demo when backend is offline or on static Vercel hosting
-        const fallbackUser: User = {
-          id: 1,
-          email: demoEmail,
-          full_name: 'System Administrator',
-          role: 'ADMIN' as UserRole,
-          is_active: true,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        };
-        login('demo-jwt-token-reliefnet', fallbackUser);
-        navigate('/overview');
+      } catch (regErr: any) {
+        if (import.meta.env.DEV) {
+          // Dev-only offline fallback when local backend is not running
+          const fallbackUser: User = {
+            id: 1,
+            email: demoEmail,
+            full_name: 'System Administrator',
+            role: 'ADMIN' as UserRole,
+            is_active: true,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          };
+          login('demo-jwt-token-reliefnet', fallbackUser);
+          navigate('/overview');
+        } else {
+          setError(
+            regErr?.response?.data?.detail ||
+              regErr?.message ||
+              'Backend is unreachable. Please verify the API server is running.'
+          );
+        }
       }
     } finally {
       setLoading(false);

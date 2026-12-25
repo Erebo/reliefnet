@@ -41,7 +41,11 @@ const ProtectedRoute: React.FC<{ children: React.ReactElement }> = ({ children }
 };
 
 const RootRedirect: React.FC = () => {
-  return <Navigate to="/login" replace />;
+  const { token, isLoading } = useAuth();
+  if (isLoading) {
+    return null;
+  }
+  return <Navigate to={token ? '/overview' : '/login'} replace />;
 };
 
 export const App: React.FC = () => {
