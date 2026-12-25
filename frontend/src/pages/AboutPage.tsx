@@ -18,6 +18,8 @@ import {
   Info
 } from 'lucide-react';
 
+import { AiSection } from '../features/about/AiSection';
+
 interface TechChipProps {
   icon: React.ElementType;
   label: string;
@@ -47,13 +49,12 @@ export const AboutPage: React.FC = () => {
             <Radio className="w-3.5 h-3.5 text-sky-400 animate-pulse" />
             Humanitarian GIS Platform
           </span>
-          <span className="text-xs text-slate-400 font-mono">v1.0.0 Production Architecture</span>
         </div>
         <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white">
-          ReliefNet (ত্রাণনেট) 🇧🇩
+          ReliefNet
         </h1>
         <p className="text-slate-300 text-sm md:text-base mt-2 max-w-3xl leading-relaxed">
-          Bangladesh Flood Relief Coordination & Automated Gap Detection Platform. Designed for acute flood crises (such as the Feni, Noakhali, and Comilla Eastern Basin Floods) to eliminate aid duplication in roadside hubs and redirect scarce relief to stranded, underserved communities.
+          When floods hit Bangladesh, some places get relief twice while others get none; ReliefNet helps relief coordinators see who is asking for help, check it locally, and send aid where it is missing.
         </p>
       </div>
 
@@ -111,10 +112,9 @@ export const AboutPage: React.FC = () => {
               <div className="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-xs mb-3">1</div>
               <h3 className="text-xs font-bold text-slate-900 mb-1">Inbound Distress</h3>
               <p className="text-[11px] text-slate-600 leading-relaxed">
-                SMS parser extracts Bangla numerals (০-৯), affected family counts, and critical need categories.
+                AI reads each SMS in Bangla, English or Bangla typed in English letters, and picks out the place, number of families, needs and danger.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-sky-700 mt-3 font-semibold">/api/v1/sms/webhook</span>
           </div>
 
           <div className="p-4 rounded-xl border border-amber-100 bg-amber-50/60 flex flex-col justify-between">
@@ -125,7 +125,6 @@ export const AboutPage: React.FC = () => {
                 Clusters linked to local schools and cyclone shelters; field verifiers log headmaster confirmations.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-amber-700 mt-3 font-semibold">/api/v1/verification</span>
           </div>
 
           <div className="p-4 rounded-xl border border-indigo-100 bg-indigo-50/60 flex flex-col justify-between">
@@ -136,7 +135,6 @@ export const AboutPage: React.FC = () => {
                 Matches verified demand with provider inventories (food, water, medicine, rescue boats).
               </p>
             </div>
-            <span className="text-[10px] font-mono text-indigo-700 mt-3 font-semibold">/api/v1/assignments</span>
           </div>
 
           <div className="p-4 rounded-xl border border-emerald-100 bg-emerald-50/60 flex flex-col justify-between">
@@ -147,7 +145,6 @@ export const AboutPage: React.FC = () => {
                 Tracks transition: ASSIGNED → DISPATCHED → IN_TRANSIT → DELIVERED with households served proof.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-emerald-700 mt-3 font-semibold">/api/v1/deliveries</span>
           </div>
 
           <div className="p-4 rounded-xl border border-rose-100 bg-rose-50/60 flex flex-col justify-between">
@@ -158,10 +155,11 @@ export const AboutPage: React.FC = () => {
                 Automated spatial engine calculates unserved critical gaps and flags duplicate dispatches.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-rose-700 mt-3 font-semibold">/api/v1/gaps</span>
           </div>
         </div>
       </section>
+
+      <AiSection />
 
       {/* Real vs Mock Data Lineage */}
       <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">

@@ -21,7 +21,7 @@ pinned: false
   <img src="https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-5.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/MapLibre_GL-4.1-3969E4?style=for-the-badge&logo=maplibre&logoColor=white" alt="MapLibre" />
-  <img src="https://img.shields.io/badge/BanglaBERT-csebuetnlp-FFB300?style=for-the-badge&logo=huggingface&logoColor=black" alt="BanglaBERT" />
+  <img src="https://img.shields.io/badge/BanglishBERT-csebuetnlp-FFB300?style=for-the-badge&logo=huggingface&logoColor=black" alt="BanglishBERT" />
   <img src="https://img.shields.io/badge/SAR-Sentinel--1_C-Band-003399?style=for-the-badge" alt="SAR Radar" />
   <img src="https://img.shields.io/badge/Protocol-MCP-8A2BE2?style=for-the-badge" alt="MCP" />
 </p>
@@ -29,7 +29,7 @@ pinned: false
 <p align="center">
   <a href="#table-of-contents">Contents</a> ·
   <a href="#system-architecture">Architecture</a> ·
-  <a href="#nlu-engine--banglabert-sms-model">NLU Model</a> ·
+  <a href="#nlu-engine--banglishbert-sms-model">NLU Model</a> ·
   <a href="#dataset">Dataset</a> ·
   <a href="#model-context-protocol-mcp-integration">MCP</a> ·
   <a href="#rest-api-specification">API</a> ·
@@ -49,8 +49,8 @@ ReliefNet integrates **Copernicus Sentinel-1 Synthetic Aperture Radar (SAR)** sa
 | Dimension | This Platform |
 | :--- | :--- |
 | **Ingestion** | Multilingual SMS (Bangla / Banglish / English) with Bengali numerals, typos, and code-switching |
-| **Understanding** | `csebuetnlp/banglabert` multi-task model — 6 heads, 1 shared label space |
-| **Corpus** | 6,000 synthetic labelled messages, stratified into 4 splits + a 16-message human-written golden set |
+| **Understanding** | Fine-tuned `csebuetnlp/banglishbert`: places, counts and nine facts per message |
+| **Corpus** | 801 written messages plus assembled ones for training; 105 for tuning, 210 for testing, 16 hand-written |
 | **Spatial** | 3 SAR flood scenarios, 43 BANBEIS ground-truth anchors, 4-level administrative hierarchy |
 | **Decision** | 4 explainable intelligence services + a 4-rule deterministic gap engine |
 | **Ledger** | Double-entry resource accounting — `available + reserved + delivered = total` |
@@ -71,7 +71,7 @@ ReliefNet integrates **Copernicus Sentinel-1 Synthetic Aperture Radar (SAR)** sa
   - [Automated Gap & Duplication Intelligence Engine](#automated-gap--duplication-intelligence-engine)
   - [Product Intelligence Layer](#product-intelligence-layer)
   - [Double-Entry Inventory Accounting Model](#double-entry-inventory-accounting-model)
-- [NLU Engine — BanglaBERT SMS Model](#nlu-engine--banglabert-sms-model)
+- [NLU Engine — BanglishBERT SMS Model](#nlu-engine--banglishbert-sms-model)
   - [Why Classification, Not Regression](#why-classification-not-regression)
   - [Architecture](#architecture)
   - [Training](#training)
@@ -140,7 +140,7 @@ ReliefNet solves these challenges through six foundational design principles:
 | Capability | Engineering Implementation | Operational Impact |
 | :--- | :--- | :--- |
 | **Monsoon-Proof SAR Sensing** | Copernicus Sentinel-1 C-Band SAR ($10\text{ m}$ GSD, dual-pol $\text{VV}+\text{VH}$, calibrated radiometric backscatter $\sigma^0 < -16.2\text{ dB}$) | 100% cloud & rain penetration; instant water classification during torrential storms. |
-| **Learned Bilingual NLU** | `csebuetnlp/banglabert` encoder with 6 task heads over one shared label space, trained on a 6,000-message corpus | 97.8% exact-match on household counts; 75.6% on location — versus 60.3% / 32.4% for the regex parser it replaces. |
+| **Learned Bilingual NLU** | Fine-tuned `csebuetnlp/banglishbert` that marks places and counts and finds nine facts per message | On 210 unseen test messages: place 99%, needs 80%, severity 80%, versus 39%, 58% and 64% for keyword rules alone. |
 | **BANBEIS Anchor Ground-Truthing** | Direct spatial snapping of citizen distress vectors to verified schools, colleges, and cyclone shelters | Prevents phantom runs; responders call pre-registered headmasters and union chairmen to verify conditions. |
 | **Heuristic Gap & Duplication Engine** | Real-time multi-variable scoring across demand ($R$), verification ($V$), allocation ($A$), and delivery ($D$) | Automatically flags unreached sectors as `CRITICAL_GAP` and over-served hubs as `AID_DUPLICATION`. |
 | **Double-Entry Relief Ledger** | Two-phase commit inventory reservation with append-only immutable audit trail | Mathematically guarantees zero resource double-spending and full financial transparency. |
@@ -177,7 +177,7 @@ graph TB
         direction TB
         subgraph NLP_SERVICE["Ingestion & Triage Pipeline"]
             SMS_NORM["Unicode & Bangla Numeral Normalizer<br/>Bengali digits to ASCII"]
-            NLU_MODEL["BanglaBERT Multi-Task NLU<br/>location · needs · severity · quantities"]
+            NLU_MODEL["BanglishBERT NLU<br/>places · counts · facts"]
             SEV_CLASSIFIER["Deterministic Urgency Classifier<br/>CRITICAL / SEVERE / MODERATE"]
         end
 
@@ -213,7 +213,7 @@ graph TB
         MAP_LIBRE["MapLibre GL GPU Engine<br/>SAR layers + cluster markers"]
         OVERVIEW_PIPE["Command Pipeline & SMS Triage Queue"]
         OPS_CONSOLE["Fleet Allocation & Ledger Reconciliation"]
-        INTEL_DRAWER["Intelligence Side Drawer<br/>triage, duplicates, forecast"]
+        INTEL_DRAWER["Intelligence Dashboard<br/>metrics, triage, duplicates, relief"]
     end
 
     %% Wiring Connections
@@ -302,7 +302,7 @@ sequenceDiagram
     participant C as Citizen<br/>(2G SMS)
     participant T as Telco Gateway
     participant API as FastAPI<br/>/sms/webhook
-    participant N as NLU Engine<br/>BanglaBERT
+    participant N as NLU Engine<br/>BanglishBERT
     participant G as Gap Engine
     participant L as Ledger Service
     participant P as Relief Provider
@@ -431,7 +431,7 @@ stateDiagram-v2
     [*] --> Available: Provider stocks resources<br/>quantity_available += q
     Available --> Reserved: Assignment created<br/>available -= q, reserved += q
     Reserved --> Delivered: Delivery confirmed<br/>reserved -= q, delivered += q
-    Reserved --> Available: Assignment cancelled<br/>reserved -= q, available += q
+    Reserved --> Available: Assignment cancelled or closed short<br/>reserved -= q, available += q
 
     Available --> [*]: Fully consumed
     Delivered --> [*]
@@ -458,7 +458,7 @@ stateDiagram-v2
 available + reserved + delivered  ==  total_ingested
 ```
 
-is asserted on every read path, so an accounting drift surfaces as an explicit error rather than a quietly wrong number. Every transition also appends an immutable `audit_logs` record with the actor, entity, and before/after quantities.
+is preserved by every movement in `backend/app/services/inventory_service.py`, the only place stock changes state. A reservation larger than the available stock, a delivery larger than the outstanding reservation, or a second delivery on a closed assignment is rejected with `409`. Every transition also appends an `audit_logs` record with the actor and entity.
 
 ---
 
@@ -511,209 +511,45 @@ is asserted on every read path, so an accounting drift surfaces as an explicit e
 
 ---
 
-## NLU Engine — BanglaBERT SMS Model
+## NLU Engine — BanglishBERT SMS Model
 
-The ingestion layer runs a **multi-task sequence classifier** fine-tuned from `csebuetnlp/banglabert`, a monolingual BERT checkpoint trained on 27.5 GB of Bangla text. One encoder, one forward pass, six prediction heads — all trained jointly against one shared label space.
+Incoming messages are read by a model fine-tuned from [`csebuetnlp/banglishbert`](https://huggingface.co/csebuetnlp/banglishbert), which was pretrained on Bangla and English. In a side-by-side trial it learned the task much faster than BanglaBERT (0.74 against 0.65 mean F1 after the same short training).
 
-| Property | Value |
+It finds facts; ordinary code turns them into a report:
+
+| The model finds | Then |
 | :--- | :--- |
-| Base encoder | [`csebuetnlp/banglabert`](https://huggingface.co/csebuetnlp/banglabert) |
-| Max sequence length | 96 tokens (truncating) |
-| Heads | location (BIO token), needs (multi-label), severity, confidence, households, people |
-| Pooling | mean ⊕ max ⊕ location-span soft attention → `3 × hidden_size` |
-| Dropout | 0.1 |
-| Parameters | shared encoder + 6 linear heads |
+| Which words name a place | `backend/app/nlp/places.py` looks them up by sound among the project's places and all 64 districts, 497 upazilas and 4,541 unions. A name shared by several places is left empty unless the message names the district. |
+| Which numbers count families or people | The number is read from the text, in digits or words, so any count works. |
+| Nine yes/no facts: needs water, food, medicine, a boat or rescue, shelter; people are trapped, in danger, ill; there is flooding | Severity follows from them by the one definition in `backend/app/core/severity.py`. |
 
-### Why Classification, Not Regression
+Without the weights, or with `NLP_MODEL_ENABLED=false`, the keyword rules in `backend/app/sms/parser.py` are used instead.
 
-The quantity heads are the part worth explaining, because the first implementation got it wrong.
+### Accuracy
 
-The corpus states household counts from a **fixed vocabulary** — the same 18 values recur across every split:
+On 210 messages kept out of training and tuning (`data/nlp/messages/test.jsonl`), scored once:
 
-```text
-households: 3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100, 120, 150, 200, 300
-people:     12, 20, 32, 40, 48, 60, 80, 100, 120, 160, 200, 240, 300, 400, 480, 600, 800, 1200
-```
+| Exactly right | Keyword rules | Previous model + rules | **Current model** |
+| :--- | ---: | ---: | ---: |
+| Place | 39% | 59% | **99%** |
+| All needs | 58% | 58% | **80%** |
+| Severity | 64% | 62% | **80%** |
+| Headcount | 92% | 92% | **94%** |
+| Critical messages not marked critical | 9 of 48 | 11 of 48 | **8 of 48** |
 
-(The people vocabulary is the household vocabulary × 4, the corpus's people-per-household convention.)
-
-Treating this as free regression asks a continuous output to land exactly on one of 18 integers. Measured on the golden set, the regression head produced predictions that were consistently **near** the target but almost never **on** it — a household MAE of 22.19 with only 23% exact-match. A coordinator reading "52 households" when the citizen wrote "50" has no way to tell that the model was close.
-
-Replacing both regression heads with **18-way classification** makes the model choose a member of the vocabulary directly. Out-of-vocabulary quantities are snapped to the nearest listed value at decode time, which is the correct behaviour for a discrete quantity space.
-
-```mermaid
-flowchart LR
-    subgraph REGRESSION["Before — free regression"]
-        R1["households_head<br/>scalar output"] --> R2["continuous value<br/>e.g. 52.4"] --> R3["rounded to 52<br/>exact-match 23%<br/>MAE 22.19"]
-    end
-
-    subgraph CLASSIFICATION["After — discrete classification"]
-        C1["households_logits<br/>18-class softmax"] --> C2["argmax over the<br/>fixed vocabulary"] --> C3["exact vocabulary value<br/>e.g. 50<br/>exact-match 97.8%<br/>MAE 1.76"]
-    end
-
-    REGRESSION -.->|"corpus is discrete,<br/>so the head must be too"| CLASSIFICATION
-
-    style REGRESSION fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
-    style CLASSIFICATION fill:#f0fdf4,stroke:#16a34a,color:#14532d
-```
-
-> **Reproducibility:** the vocabulary is defined once in `scripts/nlp/label_space.py` and imported by corpus generation, encoding, training, metadata writing, inference, evaluation, the REST API, and the MCP tool layer. There is no second copy to drift.
-
-### Architecture
-
-```mermaid
-graph TB
-    INPUT["Raw SMS<br/>Bangla / Banglish / English"] --> NORM["Unicode + Bangla numeral<br/>normalization (১২ → 12)"]
-    NORM --> TOK["AutoTokenizer<br/>csebuetnlp/banglabert<br/>max_len 96, offsets kept"]
-
-    TOK --> ENC["BanglaBERT Encoder<br/>shared backbone"]
-
-    ENC --> POOL["Pooling<br/>mean ⊕ max ⊕ span-attention"]
-    POOL --> DENSE["Dropout 0.1<br/>→ linear heads"]
-
-    DENSE --> H_LOC["Location head<br/>4 token labels<br/>PAD / O / B-LOC / I-LOC"]
-    DENSE --> H_NEED["Needs head<br/>5 classes, multi-label BCE"]
-    DENSE --> H_SEV["Severity head<br/>3 classes"]
-    DENSE --> H_CONF["Confidence head<br/>3 classes"]
-    DENSE --> H_HH["Households head<br/>18 classes"]
-    DENSE --> H_PP["People head<br/>18 classes"]
-
-    H_LOC --> DEC_LOC["Span decode →<br/>gazetteer resolution"]
-    H_NEED --> DEC_NEED["Threshold →<br/>need set"]
-    H_SEV --> DEC_SEV["Severity"]
-    H_CONF --> DEC_CONF["HIGH / MEDIUM / LOW"]
-    H_HH --> DEC_QTY["Vocabulary value<br/>(+ regex union)"]
-    H_PP --> DEC_QTY
-
-    DEC_LOC --> OUT["NluPrediction"]
-    DEC_NEED --> OUT
-    DEC_SEV --> OUT
-    DEC_CONF --> OUT
-    DEC_QTY --> OUT
-
-    style ENC fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#f8fafc
-    style POOL fill:#1e293b,stroke:#64748b,color:#f8fafc
-    style H_LOC fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
-    style H_NEED fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
-    style H_SEV fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
-    style H_CONF fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
-    style H_HH fill:#052e16,stroke:#16a34a,stroke-width:2px,color:#f8fafc
-    style H_PP fill:#052e16,stroke:#16a34a,stroke-width:2px,color:#f8fafc
-    style OUT fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc
-```
-
-**Loss composition.** The six heads are trained jointly with weighted cross-entropy:
-
-| Head | Loss | Weight |
-| :--- | :--- | ---: |
-| Location | Cross-entropy (`ignore_index=-100`) | 1.0 |
-| Needs | Binary cross-entropy with logits | 1.0 |
-| Severity | Cross-entropy | 1.0 |
-| Quantity (households + people) | Masked cross-entropy over class indices | 0.5 |
-| Confidence | Cross-entropy | 0.3 |
-
-The quantity loss is **masked**: a message that states no count is excluded from that term rather than being forced toward a default value.
+**Read these with care.** The test messages were written by an LLM to look like real ones; no real distress messages were available, and some training messages came from the same LLM, so expect lower numbers on real ones. A test message's place counts as right when it resolves to the same place as the labelled words do. The model still misses some critical messages, mostly people stuck without saying so, and tends to read good news ("20 families were given food") as a need. A person should confirm each report.
 
 ### Training
 
-| Hyper-parameter | Value |
-| :--- | :--- |
-| Optimizer | AdamW |
-| Learning rate | 3 × 10⁻⁵ |
-| Batch size | 16 |
-| Epochs | 5 |
-| Seed | 20260226 (fully deterministic) |
-| Best epoch | 5 |
-| Best `val_total` | **0.7080** |
-
-**Per-epoch convergence**
-
-| Epoch | `train_total` | `val_total` |
-| ---: | ---: | ---: |
-| 1 | 4.7664 | 3.6000 |
-| 2 | 3.4343 | 2.5231 |
-| 3 | 1.8506 | 0.9738 |
-| 4 | 1.0120 | 0.7296 |
-| 5 | 0.8788 | **0.7080** |
-
-```mermaid
-xychart-beta
-    title "Validation loss convergence (5 epochs)"
-    x-axis ["Epoch 1", "Epoch 2", "Epoch 3", "Epoch 4", "Epoch 5"]
-    y-axis "val_total" 0 --> 4
-    line [3.6000, 2.5231, 0.9738, 0.7296, 0.7080]
-```
-
-> **Operational hardening.** `training_history.json` is written after **every** epoch rather than once after the loop, so an externally killed run still leaves a usable record. `scripts/nlp/rebuild_meta.py` reconstructs `model_meta.json` from a surviving checkpoint, so a completed checkpoint never needs a full retrain to become usable.
-
-**Reproduce**
-
 ```bash
-python scripts/nlp/build_dataset.py --n 6000 --seed 20260226
-python scripts/nlp/split_dataset.py
-python scripts/nlp/train.py --epochs 5 --batch-size 16 --lr 3e-5
-python scripts/nlp/evaluate.py
+python -m scripts.nlp.train_sms --base csebuetnlp/banglishbert --epochs 9 --copies 4 --out /somewhere/round1
+python -m scripts.nlp.train_sms --base csebuetnlp/banglishbert --start-from /somewhere/round1 --epochs 5 --copies 4 --assembled 3000 --lr 2.5e-5 --seed 11 --out /somewhere/round2
+python -m scripts.nlp.score_sms dev --misses 20
 ```
 
-### Evaluation
+The weights in use are the average of the two rounds. Training messages come from `data/nlp/messages/train.jsonl` and are mixed each epoch with ones assembled from `scripts/nlp/phrases.py`, with new places, numbers and typing mistakes every time. Now that its mistakes have been read, `test.jsonl` should not be used to judge a later model: write a new one, ideally from real messages.
 
-Measured by `scripts/nlp/evaluate.py` against the held-out splits and the hand-written golden set.
-
-| Split | n | Location | Needs (exact) | Severity | Trapped | Households | People | HH MAE |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **test** | 599 | **0.756** | 0.192 | **1.000** | 0.935 | **0.978** | **0.978** | **1.76** |
-| **hard_test** | 353 | **0.691** | 0.198 | **1.000** | 0.960 | **0.989** | **0.989** | **1.73** |
-| **golden set** | 16 | **0.875** | 0.062 | **0.938** | **1.000** | **1.000** | **1.000** | **0.00** |
-
-**Model vs. the regex baseline it replaces**
-
-| Split | Metric | Model | Regex | Winner |
-| :--- | :--- | ---: | ---: | :--- |
-| test | Location exact | **0.756** | 0.324 | model, 2.3× |
-| test | Severity exact | **1.000** | 0.943 | model |
-| test | Trapped exact | **0.935** | 0.858 | model |
-| test | Households exact | **0.978** | 0.603 | model |
-| test | People exact | **0.978** | 0.577 | model |
-| test | Household MAE | **1.76** | 22.19 | model |
-| test | Needs exact | 0.192 | **0.351** | regex |
-
-### Model + Regex Union
-
-Production does not use the model alone. `backend/app/nlp/inference.py` computes the model's needs and unions them with the regex parser's needs, so a secondary need is never lost when the model's multi-label head is uncertain.
-
-```mermaid
-flowchart LR
-    SMS["Inbound SMS"] --> MODEL["BanglaBERT<br/>needs head"]
-    SMS --> REGEX["Regex parser<br/>keyword patterns"]
-    MODEL --> UNION{"Union<br/>model ∪ regex"}
-    REGEX --> UNION
-    UNION --> FIN["Final need set<br/>+ model location,<br/>severity, quantities"]
-    FIN --> REPORT["CommunityReport"]
-
-    style MODEL fill:#0f172a,stroke:#3b82f6,color:#f8fafc
-    style REGEX fill:#1e293b,stroke:#64748b,color:#f8fafc
-    style UNION fill:#1e1e38,stroke:#8b5cf6,color:#f8fafc
-```
-
-| Engine | Needs F1 (test) |
-| :--- | ---: |
-| Model only | 0.435 |
-| Regex only | 0.652 |
-| **Union (production)** | **0.656** |
-
-The union matches the regex baseline on its own while retaining every advantage the model brings on the other five fields.
-
-### The Known Weakness
-
-Needs extraction remains the one capability the model does not own. The global threshold sweep is already exhausted: lowering `NEEDS_THRESHOLD` from 0.30 raises recall but **halves exact-match**, because the model's secondary-need probabilities are not ranked high enough to be separated from noise. The threshold is a symptom, not the cause.
-
-The remaining options, in the order worth trying:
-
-1. **Relative decoding** — decode secondary needs against a ratio of the top-need probability rather than an absolute floor.
-2. **Needs-head-specific training** — a dedicated multi-label objective, or class-balanced sampling against the dominant `Water` class, instead of a 0.3-weighted term inside a shared loss.
-3. **Per-need thresholds** tuned on the validation split rather than one global value.
-
-Until one of these closes the gap, the union stays in production. It is documented in `docs/nlp-status.md` with the full metric breakdown.
+`scripts/nlp/build_dataset.py`, `train.py`, `evaluate.py` and `docs/nlp-status.md` belong to the first model and are kept for reference.
 
 ---
 
@@ -951,10 +787,10 @@ All five tools read live platform data. None of them returns a hardcoded or echo
 | `detect_spatial_gaps` | — | `district` | Gap alerts from the production gap engine; omit `district` for the global picture |
 | `parse_distress_sms` | `sms_body` | `sender` | Full NLU extraction — location, needs, severity, households, people, trapped flag |
 
-**Inventory arithmetic.** `free` is derived, not stored:
+**Inventory arithmetic.** `free` is an alias, not stored:
 
 ```text
-free = available - reserved
+free = available
 ```
 
 where `available` is the quantity still in stock after reservations, `reserved` is committed to assignments but not yet handed over, and `delivered` is field-confirmed. This mirrors the double-entry ledger exactly, so an agent can never infer a positive stock figure the platform would refuse to dispatch.
@@ -1074,7 +910,7 @@ ReliefNet/
 │   │   ├── sms/
 │   │   │   └── parser.py              # Deterministic regex NLU (fallback + union)
 │   │   ├── nlp/
-│   │   │   ├── inference.py           # BanglaBERT runtime + union strategy
+│   │   │   ├── inference.py           # Learned SMS reader
 │   │   │   └── artifacts/             # model_state.pt, model_meta.json (gitignored)
 │   │   └── mcp/
 │   │       ├── tools.py               # 5 MCP tool implementations
@@ -1096,7 +932,7 @@ ReliefNet/
 │   │   ├── context/                   # AuthContext, MapStateContext, ScenarioContext
 │   │   ├── features/
 │   │   │   ├── map/MapLibreMap.tsx    # SAR layers, clustering, verification
-│   │   │   └── intelligence/          # Dashboard content, drawer wrapper, shape guard
+│   │   │   └── intelligence/          # Dashboard numbers, decisions, shape guard
 │   │   ├── pages/                     # Overview, Map, Operations, About, Login
 │   │   ├── types/                     # Shared domain types
 │   │   └── lib/utils.ts
@@ -1203,7 +1039,12 @@ JWT_SECRET="change-me-in-production"
 JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES="60"
 MAP_STYLE_URL=https://demotiles.maplibre.org/style.json
+
+# LLM for the Intelligence panel (optional; free key from https://aistudio.google.com)
+GEMINI_API_KEY=
 ```
+
+With a Gemini key, the Intelligence panel ranks reports and reads messages with an LLM; without one, or when the service is busy, it uses the scoring formula and the local BanglishBERT model. Report messages are sent to Google with phone numbers removed, and on the free tier Google may use them to improve its products. Use a paid plan for real victims' messages.
 
 ### 2. Backend Initialization
 
@@ -1228,7 +1069,7 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 
 *API Swagger documentation:* `http://localhost:8000/api/v1/docs`
 
-> **The ML extras are optional.** `transformers` and `torch` are **not** declared in `backend/requirements.txt` — they are only needed for the BanglaBERT model. Without them the platform still runs, and the SMS parser falls back to the deterministic regex NLU. Install them when you want the model, and place a checkpoint at `backend/app/nlp/artifacts/model_state.pt`.
+> **The ML extras are optional.** `transformers` and `torch` are **not** declared in `backend/requirements.txt` — they are only needed for the learned SMS model. Without them the platform still runs, and the SMS parser falls back to the deterministic regex NLU. Install them when you want the model, and place a checkpoint at `backend/app/nlp/artifacts/model_state.pt`.
 
 ### 3. Frontend Initialization
 
