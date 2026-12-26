@@ -85,7 +85,7 @@ def test_message_check_keeps_only_what_the_message_says(client, db_session, auth
     body = client.get(path, headers=headers).json()
     assert body["parser"] == "LLM"
     x = body["extracted"]
-    assert (x["upazila"], x["district"], x["households_affected"], x["people_affected"]) == ("Sonagazi", "Feni", 37, 148)
+    assert (x["upazila"], x["district"], x["households_affected"], x["people_affected"]) == ("Sonagazi", "Feni", 37, None)
     assert x["latitude"] is not None
     # "oshudh" is not in the message, so Medicine is dropped.
     assert x["need_type"] == "Food"
@@ -198,7 +198,7 @@ def test_message_check_lists_reports_until_they_are_settled(client, db_session, 
         return client.get(path, headers=headers).json()["review"]
 
     agrees = _report(db_session, 97001, "Senbagh e 10 poribar, khabar lagbe", need_type="Food",
-                     households_affected=10, people_affected=40)
+                     households_affected=10)
     differs = _report(db_session, 97002, "Senbagh e pani barche", need_type="Clean Water",
                       households_affected=10, people_affected=40)
     for report in (agrees, differs):

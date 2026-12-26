@@ -2,16 +2,19 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowRight,
+  Bell,
   ChevronDown,
   Loader2,
   MapPin,
   RefreshCw,
+  X,
 } from 'lucide-react';
 
 import { apiClient } from '../api/client';
 import { intelligenceApi } from '../api/intelligenceApi';
 import { aiRetryDelay } from '../api/intelligence';
 import type { DuplicateCluster, IntelligenceDashboard } from '../api/intelligence';
+import { useAuth } from '../context/AuthContext';
 import { useScenario } from '../context/ScenarioContext';
 import { IntelligencePanel } from '../features/intelligence/IntelligencePanel';
 import { normaliseDashboard } from '../features/intelligence/dashboardShape';
@@ -125,6 +128,7 @@ function getReportPriorityTier(rep: CommunityReport, assignments: ReliefAssignme
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
   const { reportId: routeReportId } = useParams<{ reportId?: string }>();
+  const { loginPromptStage, advanceLoginPrompt, dismissLoginPrompt } = useAuth();
   const { activeScenarioId } = useScenario();
   const histPopoverRef = useRef<HTMLDivElement | null>(null);
 
@@ -159,6 +163,8 @@ export const OverviewPage: React.FC = () => {
   const [inspectedReport, setInspectedReport] = useState<CommunityReport | null>(null);
   const [inspectedLoading, setInspectedLoading] = useState(false);
   const [inspectedError, setInspectedError] = useState<string | null>(null);
+
+  const [closedLoginNotifs, setClosedLoginNotifs] = useState<Record<string, boolean>>({});
 
   const scenario = FLOOD_SCENARIOS.find((s) => s.id === activeScenarioId) || FLOOD_SCENARIOS[0];
 
@@ -364,6 +370,61 @@ export const OverviewPage: React.FC = () => {
   );
   const pendingReports = useMemo(() => openReports.filter((r) => isReportPending(r)), [openReports]);
   const resolvedReports = useMemo(() => sortedReports.filter((r) => isReportClosed(r)), [sortedReports]);
+
+  const newReportsForPopup = useMemo(() => {
+    const source = pendingReports.length > 0 ? pendingReports : openReports;
+    return [...source].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [pendingReports, openReports]);
+
+  const loginNotifications = useMemo(() => {
+    const latest = newReportsForPopup[0];
+    if (!latest || closedLoginNotifs['latest-report']) {
+      return [];
+    }
+
+    return [
+      {
+        id: 'latest-report',
+        tone: 'info' as const,
+        title: `Latest · ${formatReportLocation(latest)}`,
+        body: `“${latest.raw_message}”`,
+        actionLabel: 'Inspect',
+        onAction: () => {
+          setSelectedReportId(latest.id);
+          void openReportDetail(latest.id);
+        },
+      },
+    ];
+  }, [newReportsForPopup, closedLoginNotifs, openReportDetail]);
+
+  const closeLoginNotification = (id: string) => {
+    setClosedLoginNotifs((prev) => {
+      const next = { ...prev, [id]: true };
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!loading && loginPromptStage !== 'none' && !loadError && loginNotifications.length === 0) {
+      dismissLoginPrompt();
+    }
+  }, [loading, loginPromptStage, loadError, loginNotifications.length, dismissLoginPrompt]);
+
+  const isLoginCenteredModalOpen =
+    !loading &&
+    loginPromptStage === 'popup' &&
+    inspectedReportId === null &&
+    !intelOpen &&
+    newReportsForPopup.length > 0;
+
+  const showLoginMessageNotifs =
+    !loading &&
+    loginPromptStage === 'notifs' &&
+    inspectedReportId === null &&
+    !intelOpen &&
+    loginNotifications.length > 0;
 
   const filteredReports = useMemo(() => {
     switch (inboxFilter) {
@@ -905,6 +966,149 @@ export const OverviewPage: React.FC = () => {
           </div>
         )}
       </Modal>
+
+      {/* ── Step 1: Post-Login Centered Popup ─────────────────────────────── */}
+      <Modal
+        isOpen={isLoginCenteredModalOpen}
+        onClose={advanceLoginPrompt}
+        title={
+          pendingReports.length > 0
+            ? `${pendingReports.length} new unverified distress report${pendingReports.length === 1 ? '' : 's'}`
+            : `${openReports.length} open distress report${openReports.length === 1 ? '' : 's'}`
+        }
+        subtitle={`${openReports.length} open total · ${urgentReports.length} urgent · Close to view message notifications`}
+        maxWidth="md"
+      >
+        <div className="space-y-3">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="p-2.5 rounded border border-slate-200 bg-slate-50">
+              <div className="text-base font-bold text-slate-900 tabular-nums">
+                {pendingReports.length}
+              </div>
+              <div className="text-[11px] text-slate-600">Unverified</div>
+            </div>
+            <div className="p-2.5 rounded border border-red-200 bg-red-50">
+              <div className="text-base font-bold text-red-700 tabular-nums">
+                {urgentReports.length}
+              </div>
+              <div className="text-[11px] text-red-700">Urgent</div>
+            </div>
+            <div className="p-2.5 rounded border border-slate-200 bg-slate-50">
+              <div className="text-base font-bold text-slate-900 tabular-nums">
+                {openReports.length}
+              </div>
+              <div className="text-[11px] text-slate-600">Open Total</div>
+            </div>
+          </div>
+
+          <div className="divide-y divide-slate-100 border border-slate-200 rounded overflow-hidden">
+            {newReportsForPopup.slice(0, 3).map((rep) => {
+              const sev = SEVERITY_STYLE[rep.severity] || SEVERITY_STYLE.MODERATE;
+              return (
+                <button
+                  key={rep.id}
+                  type="button"
+                  onClick={() => {
+                    advanceLoginPrompt();
+                    setSelectedReportId(rep.id);
+                    void openReportDetail(rep.id);
+                  }}
+                  className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition-colors space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`inline-flex items-center gap-1.5 font-medium flex-shrink-0 ${sev.text}`}>
+                        <span className={`w-2 h-2 rounded-full ${sev.dot}`} aria-hidden="true" />
+                        <span>{sev.label}</span>
+                      </span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
+                      <span className="font-medium text-slate-900 truncate">
+                        {formatReportLocation(rep)}
+                      </span>
+                    </div>
+                    <span className="tabular-nums text-slate-500 flex-shrink-0">
+                      {formatTimeAgo(rep.created_at)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-700 font-bangla truncate">
+                    “{rep.raw_message}”
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={advanceLoginPrompt}
+              className="min-h-[34px] px-3 py-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 rounded text-xs font-semibold"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                advanceLoginPrompt();
+                handleFilterChange(pendingReports.length > 0 ? 'PENDING' : 'OPEN');
+              }}
+              className="min-h-[34px] px-3.5 py-1.5 bg-navy hover:bg-navy-dark text-white rounded text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <span>
+                {pendingReports.length > 0
+                  ? `Review pending (${pendingReports.length})`
+                  : `View open reports (${openReports.length})`}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* ── Step 2: Closeable Message Notifications (shown after popup closes) */}
+      {showLoginMessageNotifs && (
+        <aside
+          aria-label="Login notifications"
+          className="fixed top-20 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm space-y-2"
+        >
+          {loginNotifications.map((notif) => (
+            <div
+              key={notif.id}
+              role="status"
+              className="rounded-lg border border-slate-200 bg-white shadow-md p-3.5 flex items-start gap-2.5 animate-fade-in"
+            >
+              <Bell className="w-4 h-4 flex-shrink-0 mt-0.5 text-sky-700" aria-hidden="true" />
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="text-xs font-semibold text-slate-900">{notif.title}</div>
+                <p className="text-xs text-slate-600 font-bangla line-clamp-2">{notif.body}</p>
+                {notif.actionLabel && notif.onAction && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      notif.onAction?.();
+                      closeLoginNotification(notif.id);
+                    }}
+                    className="text-xs font-semibold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1 pt-0.5"
+                  >
+                    <span>{notif.actionLabel}</span>
+                    <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => closeLoginNotification(notif.id)}
+                aria-label={`Close ${notif.title}`}
+                className="text-slate-400 hover:text-slate-800 p-1 rounded hover:bg-slate-100 flex-shrink-0 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </aside>
+      )}
     </div>
   );
 };

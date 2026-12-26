@@ -215,15 +215,11 @@ def parse_sms_report(sender: str, raw_message: str) -> Dict[str, Any]:
         if any(p.search(normalized_text) for p in patterns)
     ]
 
-    # 3. Households / people
+    # 3. Households / people (keep only what the message states)
     hh_match = _HOUSEHOLDS_RE.search(normalized_text)
     people_match = _PEOPLE_RE.search(normalized_text)
     households = (int(hh_match.group(1)) if hh_match else 0) or None
     people = (int(people_match.group(1)) if people_match else 0) or None
-    if households and not people:
-        people = households * PEOPLE_PER_HOUSEHOLD
-    elif people and not households:
-        households = max(1, people // PEOPLE_PER_HOUSEHOLD)
 
     # 4. Severity
     trapped = is_trapped(raw_message)
@@ -232,7 +228,7 @@ def parse_sms_report(sender: str, raw_message: str) -> Dict[str, Any]:
         trapped=trapped,
         danger=_mentions(normalized_text, DANGER_CUES),
         ill=_mentions(normalized_text, ILLNESS_CUES) or bool(re.search(r"\b(?:sick|ill)\b", normalized_text)),
-        harm=bool(households) or _mentions(normalized_text, FLOOD_CUES),
+        harm=bool(households or people) or _mentions(normalized_text, FLOOD_CUES),
     )
 
     missing_fields = []
@@ -240,7 +236,7 @@ def parse_sms_report(sender: str, raw_message: str) -> Dict[str, Any]:
         missing_fields.append("location")
     if not detected_needs:
         missing_fields.append("needs")
-    if not households:
+    if not (households or people):
         missing_fields.append("people")
 
     return {

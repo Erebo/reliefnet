@@ -786,7 +786,7 @@ const MessageCheck: React.FC<{
     if (!analysis) return [];
     const x = analysis.extracted;
     const people = (p?: number | null, h?: number | null) =>
-      p || h ? `${h ?? '?'} households, ${p ?? '?'} people` : 'Not set';
+      [h ? `${h} households` : null, p ? `${p} people` : null].filter(Boolean).join(', ') || 'Not set';
     return [
       {
         key: 'location',

@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from backend.app.core.severity import decide_severity
 from backend.app.nlp.places import find_place
 from scripts.model_weights import resolve
-from backend.app.sms.parser import PEOPLE_PER_HOUSEHOLD, normalize_bangla_digits
+from backend.app.sms.parser import normalize_bangla_digits
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +74,7 @@ class NluPrediction:
 
     def to_parser_contract(self, sender: str, raw_message: str) -> Dict[str, Any]:
         """The same shape as backend.app.sms.parser.parse_sms_report."""
-        missing = [name for name, value in (("location", self.location), ("needs", self.needs), ("people", self.households)) if not value]
+        missing = [name for name, value in (("location", self.location), ("needs", self.needs), ("people", self.households or self.people)) if not value]
         return {
             "raw_message": raw_message,
             "sender": sender,
@@ -199,10 +199,6 @@ class SmsNluEngine:
             kind: next((n for words, _ in marked[kind] if (n := _count(words))), None) for kind in ("HOUSEHOLDS", "PEOPLE")
         }
         households, people = counts["HOUSEHOLDS"], counts["PEOPLE"]
-        if households and not people:
-            people = households * PEOPLE_PER_HOUSEHOLD
-        elif people and not households:
-            households = max(1, people // PEOPLE_PER_HOUSEHOLD)
 
         place = find_place(words for words, _ in marked["PLACE"]) or {}
         severity = decide_severity(needs, "trapped" in stated, "danger" in stated, "ill" in stated, "flood" in stated)

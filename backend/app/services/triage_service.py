@@ -156,14 +156,19 @@ def score_report(report: CommunityReport) -> TriageScore:
         signals.append(TriageSignal("Trapped", 0.0, "No trapped population reported"))
 
     # 3. Population affected
-    people = report.people_affected or 0
+    households = getattr(report, "households_affected", None)
+    people = report.people_affected or (households * 4 if households else 0)
     people_factor = min(1.0, math.log1p(people) / math.log1p(PEOPLE_SATURATION))
     people_points = WEIGHT_PEOPLE * people_factor
     signals.append(
         TriageSignal(
             "People affected",
             people_points,
-            f"{people} people reported affected" if people else "Number of people not stated",
+            f"{report.people_affected} people reported affected"
+            if report.people_affected
+            else f"{households} households reported affected"
+            if households
+            else "Number of people not stated",
         )
     )
 

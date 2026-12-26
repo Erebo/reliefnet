@@ -36,7 +36,7 @@ from backend.app.models.geo import AdministrativeArea
 from backend.app.models.llm_reading import LLMReading
 from backend.app.models.report import CommunityReport
 from backend.app.services.evidence_service import confirmed_record
-from backend.app.sms.parser import LOCATION_DICTIONARY, PEOPLE_PER_HOUSEHOLD, normalize_bangla_digits
+from backend.app.sms.parser import LOCATION_DICTIONARY, normalize_bangla_digits
 
 logger = logging.getLogger("reliefnet")
 
@@ -376,16 +376,12 @@ def as_analysis(db: Session, reading: Dict[str, Any], local: Dict[str, Any]) -> 
             "latitude": local["lat"], "longitude": local["lon"],
         }
     households, people = reading["households"], reading["people"]
-    if households and not people:
-        people = households * PEOPLE_PER_HOUSEHOLD
-    elif people and not households:
-        households = max(1, people // PEOPLE_PER_HOUSEHOLD)
     missing = []
     if not (place["upazila"] or place["district"]):
         missing.append("location")
     if not reading["needs"]:
         missing.append("needs")
-    if not households:
+    if not (households or people):
         missing.append("people")
     return {
         "missing_fields": missing,

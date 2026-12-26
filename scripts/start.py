@@ -87,7 +87,7 @@ def find_venv() -> tuple:
         python = folder / IN_VENV
         try:
             good = subprocess.run(
-                [str(python), "-c", "import sys; sys.exit(not (3, 11) <= sys.version_info[:2] <= (3, 14))"],
+                [str(python), "-c", "import sys; sys.exit(not (3, 12) <= sys.version_info[:2] <= (3, 14))"],
                 capture_output=True, timeout=60,
             ).returncode == 0
         except (OSError, subprocess.SubprocessError):

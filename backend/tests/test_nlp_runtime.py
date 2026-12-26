@@ -64,9 +64,11 @@ def test_nothing_is_invented(message):
 @needs_weights
 def test_any_count_is_read_in_digits_or_words():
     assert read("Sonagazi e 37 poribar, oshudh lagbe")["households_affected"] == 37
+    assert read("Sonagazi e 37 poribar, oshudh lagbe")["people_affected"] is None
     assert read("সোনাগাজীতে ১২৩ পরিবারের খাবার দরকার")["households_affected"] == 123
     assert read("dosh ta poribar er khabar lagbe")["households_affected"] == 10
     assert read("amra 7 jon chade atke achi")["people_affected"] == 7
+    assert read("amra 7 jon chade atke achi")["households_affected"] is None
 
 
 @needs_weights

@@ -11,6 +11,7 @@ def test_bangla_sms_deterministic_parser():
     assert "Food" in parsed["need_types"]
     assert "Water" in parsed["need_types"]
     assert parsed["households_affected"] == 50
+    assert parsed["people_affected"] is None
     assert parsed["is_trapped"] is True
 
 
@@ -33,3 +34,5 @@ def test_sms_simulator_endpoint(client, auth_headers_factory):
     assert rep_res.status_code == 200
     assert rep_res.json()["upazila"] == "Parshuram"
     assert rep_res.json()["status"] == "UNVERIFIED"
+    assert rep_res.json()["households_affected"] == 10
+    assert rep_res.json()["people_affected"] is None
